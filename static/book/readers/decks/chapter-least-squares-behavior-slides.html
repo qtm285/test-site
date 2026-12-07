@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>The Behavior of Least Squares Predictors</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="chapter-least-squares-behavior-slides_files/libs/clipboard/clipboard.min.js"></script>
+<script src="chapter-least-squares-behavior-slides_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="chapter-least-squares-behavior-slides_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="chapter-least-squares-behavior-slides_files/libs/quarto-html/popper.min.js"></script>
+<script src="chapter-least-squares-behavior-slides_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="chapter-least-squares-behavior-slides_files/libs/quarto-html/anchor.min.js"></script>
+<link href="chapter-least-squares-behavior-slides_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="chapter-least-squares-behavior-slides_files/libs/quarto-html/quarto-syntax-highlighting-2580600059c70f820f905c63c19e7fd5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="chapter-least-squares-behavior-slides_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="chapter-least-squares-behavior-slides_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="chapter-least-squares-behavior-slides_files/libs/bootstrap/bootstrap-4271b3f2f322423999a186ef12167630.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="chapter-least-squares-behavior-slides_files/libs/quarto-contrib/image-toggle-1.0.0/image-toggle.js"></script>
+<link href="chapter-least-squares-behavior-slides_files/libs/quarto-contrib/image-toggle-1.0.0/image-toggle.css" rel="stylesheet">
+<script src="chapter-least-squares-behavior-slides_files/libs/quarto-contrib/linetype-text-1.0.0/linetype-text.js"></script>
+<link href="chapter-least-squares-behavior-slides_files/libs/quarto-contrib/linetype-text-1.0.0/linetype-text.css" rel="stylesheet">
+<script src="chapter-least-squares-behavior-slides_files/libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="chapter-least-squares-behavior-slides_files/libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script src="chapter-least-squares-behavior-slides_files/libs/quarto-contrib/nsw-sequence-2.2/sequence.js"></script>
+<link href="chapter-least-squares-behavior-slides_files/libs/quarto-contrib/nsw-sequence-2.2/sequence.css" rel="stylesheet">
+<link href="chapter-least-squares-behavior-slides_files/libs/quarto-contrib/deck-reader-1.0.0/deck-reader.css" rel="stylesheet">
+<script type="module" src="chapter-least-squares-behavior-slides_files/libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="chapter-least-squares-behavior-slides_files/libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+<link href="chapter-least-squares-behavior-slides_files/libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="chapter-least-squares-behavior-slides_files/libs/pagedtable-1.1/js/pagedtable.js"></script>
+<script type="text/x-tex" id="qtm285-macros">
+% Course TeX defaults, shared through include-in-header (Skip, chat#9215600: "macros in
+% a tex file or whatever included in the like, config yaml file as
+% include-in-header"). Edit the definitions here; the script below hands them
+% to KaTeX.
+\providecommand{\invlogit}{\operatorname{logit}^{-1}}
+\providecommand{\E}{\operatorname{E}}
+\providecommand{\V}{\operatorname{V}}
+\providecommand{\Var}{\operatorname{V}}
+\providecommand{\sd}{\operatorname{sd}}
+\providecommand{\hVar}{\widehat{\operatorname{V}}}
+\providecommand{\bias}{\operatorname{bias}}
+\providecommand{\Cov}{\operatorname{Cov}}
+\providecommand{\argmin}{\operatorname*{argmin}}
+\providecommand{\qqtext}[1]{\quad\text{#1}\quad}
+\providecommand{\sb}[1]{[#1]}
+\providecommand{\p}[1]{(#1)}
+\providecommand{\cb}[1]{\{#1\}}
+\providecommand{\pp}[1]{\left(#1\right)}
+\providecommand{\sbb}[1]{\left[#1\right]}
+\providecommand{\cbb}[1]{\left\{#1\right\}}
+\newcommand{\se}[1]{\mathrm{se}_{#1}}
+\newcommand{\ind}[1]{1_{\{#1\}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\model}{\mathcal{M}}
+\newcommand{\all}{\text{all}}
+\newcommand{\lcb}[1]{\color{gray}\left\{ \color{black} #1 \color{gray} \right\} \color{black}}
+% KaTeX reads # inside a macro body as an argument marker, so colour hexes spell # as \hashmark.
+\newcommand{\hashmark}{#}
+\newcommand{\pcb}[1]{\color{\hashmark EF476F}\left\{ \color{black} #1 \color{\hashmark EF476F} \right\} \color{black}}
+\newcommand{\tcb}[1]{\color{\hashmark118AB2}\left\{ \color{black} #1 \color{\hashmark118AB2} \right\} \color{black}}
+
+\newcommand{\mapbg}{\color{\hashmark06D6A0}}
+\newcommand{\polla}{\color{\hashmark073B4C}}
+\newcommand{\pollb}{\color{\hashmark EF476F}}
+\newcommand{\pollc}{\color{\hashmark118AB2}}
+\newcommand{\polld}{\color{\hashmark06D6A0}}
+\newcommand{\polle}{\color{\hashmark FFD166}}
+\newcommand{\groupa}{\color{\hashmark F8766D}}
+\newcommand{\groupb}{\color{\hashmark00BFC4}}
+\newcommand{\faded}{\color{\hashmark404040}}
+
+\newcommand{\inmapbg}[1]{\textcolor{\hashmark06D6A0}{#1}}
+\newcommand{\inpolla}[1]{\textcolor{\hashmark073B4C}{#1}}
+\newcommand{\inpollb}[1]{\textcolor{\hashmark EF476F}{#1}}
+\newcommand{\inpollc}[1]{\textcolor{\hashmark118AB2}{#1}}
+\newcommand{\inpolld}[1]{\textcolor{\hashmark06D6A0}{#1}}
+\newcommand{\inpolle}[1]{\textcolor{\hashmark FFD166}{#1}}
+\newcommand{\ingroupa}[1]{\textcolor{\hashmark F8766D}{#1}}
+\newcommand{\ingroupb}[1]{\textcolor{\hashmark00BFC4}{#1}}
+
+\newcommand{\inred}[1]{\ingroupa{#1}}
+\newcommand{\ingreen}[1]{\ingroupb{#1}}
+\newcommand{\inblue}[1]{\textcolor{\hashmark0000FF}{#1}}
+\newcommand{\inmidnight}[1]{\inpolla{#1}}
+\newcommand{\inpink}[1]{\inpollb{#1}}
+\newcommand{\inteal}[1]{\inpollc{#1}}
+\newcommand{\inpurple}[1]{\textcolor{\hashmark A020F0}{#1}}
+\newcommand{\ingray}[1]{\textcolor{\hashmark969696}{#1}}
+
+\newcommand{\alert}[1]{\textcolor{\hashmark808080}{#1}}
+\newcommand{\faint}[1]{\textcolor{\hashmark808080}{#1}}
+\newcommand{\veryfaint}[1]{\textcolor{\hashmark C0C0C0}{#1}}
+
+\newcommand{\with}{\ingroupb{\text{degree}}}
+\newcommand{\without}{\ingroupa{\text{no degree}}}
+
+\newcommand{\explain}[2]{\overset{\texttip{\small{\text{?}}}{#2}}{#1}}
+\newcommand{\mathexplain}[2]{\overset{\mathtip{\small{\text{?}}}{#2}}{#1}}
+\newcommand{\explainwith}[3]{\overset{\texttip{\small{\text{#1}}}{#3}}{#2}}
+\newcommand{\mathexplainwith}[3]{\overset{\mathtip{\small{\text{#1}}}{#3}}{#2}}
+
+\newcommand{\wone}{\overset{\veryfaint{w}}{1}}
+\newcommand{\wzero}{\overset{\veryfaint{w}}{0}}
+\newcommand{\xone}{\overset{\veryfaint{x}}{1}}
+\newcommand{\xzero}{\overset{\veryfaint{x}}{0}}
+
+\newcommand{\Deltaall}{\Delta_{\text{all}}}
+\newcommand{\mua}[1]{\ingroupa{\mu(0, #1)}}
+\newcommand{\mub}[1]{\ingroupb{\mu(1, #1)}}
+\newcommand{\pa}[1]{\ingroupa{p_{#1 \mid 0}}}
+\newcommand{\pb}[1]{\ingroupb{p_{#1 \mid 1}}}
+\newcommand{\pall}[1]{\inpurple{p_{#1}}}
+\newcommand{\hmua}[1]{\ingroupa{\hat\mu(0, #1)}}
+\newcommand{\hmub}[1]{\ingroupb{\hat\mu(1, #1)}}
+\newcommand{\tmua}[1]{\ingroupa{\tilde\mu(0, #1)}}
+\newcommand{\tmub}[1]{\ingroupb{\tilde\mu(1, #1)}}
+\newcommand{\effect}[1]{\mub{#1}-\mua{#1}}
+\newcommand{\heffect}[1]{\hmub{#1}-\hmua{#1}}
+</script>
+<script>
+// Hand the definitions above to KaTeX.
+//
+// Pandoc's KaTeX loop and Quarto's typesetMath both call katex.render with an
+// empty macros object of their own, so no configuration reaches them; the seam
+// is katex.render itself. This wraps it once, before those loops run (a window
+// capture listener fires ahead of every document listener), and defines the
+// macros into whatever macros object each call carries. A page that also loads
+// the tlda base set wraps katex.render after this, so its shared object arrives
+// here and receives any course definitions it lacks.
+(function () {
+  var tex = document.getElementById('qtm285-macros').textContent
+  // Compile the defaults in their own KaTeX namespace. TeX parameter text
+  // preserves the declared arity even when the replacement ignores an argument.
+  var declarations = tex.replace(
+    /^[ \t]*\\(?:newcommand|providecommand|renewcommand)\s*\{\s*(\\[A-Za-z]+)\s*\}\s*(?:\[(\d)\])?/gm,
+    function (_, name, arity) {
+      var parameters = ''
+      for (var i = 1; i <= Number(arity || 0); i++) parameters += '#' + i
+      return '\\gdef' + name + parameters
+    }
+  )
+  var defaults
+  var seeded = typeof WeakSet === 'function' ? new WeakSet() : null
+  function seed(macros) {
+    if (seeded && seeded.has(macros)) return
+    if (!defaults) {
+      var compiled = {}
+      window.katex.renderToString(declarations, {
+        macros: compiled, globalGroup: true, throwOnError: true
+      })
+      defaults = compiled
+    }
+    for (var name of Object.keys(defaults)) {
+      if (!Object.prototype.hasOwnProperty.call(macros, name)) macros[name] = defaults[name]
+    }
+    if (seeded) seeded.add(macros)
+  }
+  function install() {
+    if (!window.katex || !window.katex.render || window.katex.render.__qtm285) return
+    var inner = window.katex.render
+    var wrapped = function (input, el, opts) {
+      opts = opts || {}
+      if (!opts.macros) opts.macros = {}
+      seed(opts.macros)
+      return inner.call(window.katex, input, el, opts)
+    }
+    wrapped.__qtm285 = true
+    window.katex.render = wrapped
+  }
+  window.addEventListener('DOMContentLoaded', install, true)
+})()
+</script>
+<script>
+// GENERATED by bin/generate-katex-macros.mjs from the tlda repo's
+// shared/katex-base-macros.mjs. Do not edit here -- edit the source and
+// re-run the generator, or the two copies drift and the book renders
+// different mathematics from the app.
+//
+// Course-side entries below are NOT generated and NOT in the tlda
+// source: \rmse, \MSE, \class, \texttip, \mathtip, \unicode. Edit them here.
+
+// Universal KaTeX base macros — given to everybody, superseded by a paper's own
+// extracted definitions.
+//
+// KaTeX has NO `\usepackage` mechanism and ships only a fixed built-in macro set
+// (plus the mhchem contrib). So commands provided by the LaTeX `physics` package
+// — \qty, \norm, \abs, \grad, the \q… text helpers, etc. — are unknown to KaTeX
+// unless we define them. This file is that physics.sty → KaTeX port.
+//
+// It contains ONLY commands that live in a package (nothing a paper writes in its
+// own preamble). Paper-specific macros (\chis, \hgamma, \dzetase, …) come from the
+// build's `*-macros.json` extraction and override anything here via merge order:
+//   { ...baseMacros, ...extractedPaperMacros }
+//
+// Single source of truth: imported by the browser renderer (src/katexMacros.ts)
+// and the server-side chat linter (mcp-server/fleet-tools.mjs).
+
+// Bare is fixed, starred stretches. KaTeX has no \DeclarePairedDelimiter and no
+// \@ifstar, so the star is read here by peeking at the next token.
+function pairedDelimiter(open, close) {
+  return (ctx) => {
+    const next = ctx.future()
+    if (next && next.text === "*") {
+      ctx.popToken()
+      return `\\left${open}#1\\right${close}`
+    }
+    return `${open}#1${close}`
+  }
+}
+
+// TeX source of a consumed group, spaces intact. Token texts alone lose
+// whitespace (the lexer skips it); the token offsets recover it exactly.
+// Falls back to joined texts if the lexer internals ever move.
+function groupSource(toks) {
+  // A group consumed inside a macro mixes tokens from two inputs: the macro
+  // body and the arguments substituted into it. \explainwith{🍽}… hands
+  // \texttip the group \small{\text{🍽}}, whose outer tokens come from the
+  // body and whose 🍽 comes from the page; slicing the body from the first
+  // token to the last returns \small{\text{#1}}, and KaTeX reads that #1 as
+  // a parameter of the expansion. So each token is taken from its own input,
+  // and the text between two tokens is kept only when both come from the
+  // same input and only whitespace lies between them.
+  let out = '';
+  let prev = null;
+  for (let i = toks.length - 1; i >= 0; i--) {
+    const t = toks[i];
+    const loc = t.loc;
+    const input = loc && loc.lexer && loc.lexer.input;
+    const own = typeof input === 'string' && loc.start != null && loc.end != null;
+    if (own && prev && prev.lexer === loc.lexer && loc.start >= prev.end) {
+      const gap = input.slice(prev.end, loc.start);
+      if (/^\s*$/.test(gap)) out += gap;
+      else if (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(t.text)) out += ' ';
+    } else if (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(t.text)) {
+      out += ' ';
+    }
+    out += own ? input.slice(loc.start, loc.end) : t.text;
+    prev = own ? loc : null;
+  }
+  return out;
+}
+
+// Tip payload encoding for the hover script below. The tip TeX travels
+// in an htmlData attribute, whose values split on commas and take no
+// escapes, so raw TeX cannot ride there. Unpadded base64url carries
+// arbitrary TeX (dollars, commas, braces, backslashes) in [A-Za-z0-9-_].
+function tipEncode(str) {
+  const bytes = new TextEncoder().encode(str)
+  let bin = ''
+  bytes.forEach((b) => { bin += String.fromCharCode(b) })
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+// The one trust rule for course math. KaTeX gates its html extension
+// (\htmlClass, \htmlData, \htmlId, \htmlStyle, \href, \url,
+// \includegraphics) on this callback; anything it rejects renders as
+// an unsupported-command error rather than HTML. Only the commands
+// our own macros emit are admitted, and only in the shapes they emit:
+// fragment classes, lone data-tip attributes, and data-tip plus a
+// data-mode of math (the mathtip marker). Strict is untouched.
+function tldaTrust(ctx) {
+  if (ctx.command === '\\htmlClass') {
+    return typeof ctx.class === 'string' &&
+      ctx.class.split(/\s+/).every((c) => c === 'fragment')
+  }
+  if (ctx.command === '\\htmlData') {
+    const attrs = ctx.attributes || {}
+    const keys = Object.keys(attrs)
+    // Numeric fragment grouping only: exactly that one attribute, digits
+    // only. Deliberately not a general data-* admission.
+    if (keys.length === 1 && keys[0] === 'data-fragment-index') {
+      return /^\d+$/.test(String(attrs['data-fragment-index']))
+    }
+    return keys.length <= 2 &&
+      ('data-tip' in attrs) &&
+      keys.every((k) => k === 'data-tip' || k === 'data-mode') &&
+      (!('data-mode' in attrs) || attrs['data-mode'] === 'math')
+  }
+  return false
+}
+window.__tldaKatexMacros = {
+  // physics: text spacers (\q… family)
+  "\\qq": "\\quad\\text{#1}\\quad",
+  // physics spells this one both ways and the long form is the one the course
+  // actually writes -- 358 uses against \qq's handful. It was absent here, so a
+  // course moving to KaTeX would have lost all 358 SILENTLY: an undefined macro
+  // renders as literal text with a clean console. Same expansion as \qq; they
+  // are the same command in physics.
+  "\\qqtext": "\\quad\\text{#1}\\quad",
+  "\\qwhere": "\\quad\\text{where}\\quad",
+  "\\qfor": "\\quad\\text{for}\\quad",
+  "\\qand": "\\quad\\text{and}\\quad",
+  "\\qor": "\\quad\\text{or}\\quad",
+  "\\qthen": "\\quad\\text{then}\\quad",
+  "\\qif": "\\quad\\text{if}\\quad",
+  "\\qelse": "\\quad\\text{else}\\quad",
+  "\\qotherwise": "\\quad\\text{otherwise}\\quad",
+  "\\qgiven": "\\quad\\text{given}\\quad",
+  "\\qall": "\\quad\\text{for all}\\quad",
+  "\\qsince": "\\quad\\text{since}\\quad",
+  "\\qlet": "\\quad\\text{let}\\quad",
+  "\\qimplies": "\\quad\\Rightarrow\\quad",
+  "\\qas": "\\quad\\text{as}\\quad",
+  "\\qc": ",",
+
+  // physics: delimiters & operators
+  // \qty dispatches on its delimiter: \qty(x) → (x), \qty[x] → [x], and
+  // \qty{x} keeps visible braces. The old "" no-op was exact for parens and
+  // brackets but dropped the curlies — 288 such sites in the course, rendering
+  // bare content where physics puts braces. KaTeX binds the following group to
+  // #1 once the expansion names it, so only the curly branch needs one.
+  "\\qty": (ctx) => {
+    const next = ctx.future();
+    if (next && next.text === '{') {
+      return '\\left\\{#1\\right\\}';
+    }
+    return '';
+  },
+  "\\abs": "\\left|#1\\right|",
+  "\\norm": "\\left\\|#1\\right\\|",
+  "\\eval": "\\left.#1\\right|",
+  "\\order": "\\mathcal{O}\\left(#1\\right)",
+  "\\dv": "\\frac{d#1}{d#2}",
+  "\\pdv": "\\frac{\\partial #1}{\\partial #2}",
+  "\\fdv": "\\frac{\\delta #1}{\\delta #2}",
+  "\\bra": "\\left\\langle #1\\right|",
+  "\\ket": "\\left|#1\\right\\rangle",
+  "\\braket": "\\left\\langle #1\\middle|#2\\right\\rangle",
+  "\\expval": "\\left\\langle #1\\right\\rangle",
+  "\\ev": "\\left\\langle #1\\right\\rangle",
+  "\\comm": "\\left[#1,\\,#2\\right]",
+  "\\acomm": "\\left\\{#1,\\,#2\\right\\}",
+  "\\vb": "\\mathbf{#1}",
+  "\\vbu": "\\hat{#1}",
+  "\\grad": "\\nabla",
+  "\\curl": "\\nabla\\times",
+  // physics defines \cross and this port had omitted it, so it would have gone
+  // silently literal at the renderer switch. Found by the used-minus-defined
+  // gate rather than by anyone noticing a formula.
+  "\\cross": "\\times",
+  // Course shorthands that arrive undefined: single-use spellings, each with one
+  // meaning in the tree. Defined here (not edited at the call sites) per the
+  // course owner's call — the call sites render literal-or-red without them,
+  // and these restore the evidently intended mathematics.
+  "\\rmse": "\\operatorname{rmse}",
+  "\\MSE": "\\operatorname{MSE}",
+  // reveal.js fragment wrapper. Emits a real fragment class so reveal
+  // steps the content on decks; in the book the span is inert (no
+  // reveal runtime, no fragment styling) and the content reads as
+  // before. Any other class name falls back to bare content.
+  "\\class": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    const cls = groupSource(args[0]).trim();
+    if (cls === 'fragment') {
+      return '\\htmlClass{fragment}{' + groupSource(args[1]) + '}';
+    }
+    // fragment=N puts both cells of an aligned row in one reveal step:
+    // reveal groups fragments sharing a data-fragment-index. KaTeX emits
+    // htmlClass and htmlData on separate nested spans, so the index is
+    // carried here and the fragment class is added after render, below.
+    const grouped = cls.match(/^fragment=(\d+)$/);
+    if (grouped) {
+      return '\\htmlData{fragment-index=' + grouped[1] + '}{' + groupSource(args[1]) + '}';
+    }
+    ctx.pushTokens(args[1]);
+    return '';
+  },
+  "\\tr": "\\operatorname{Tr}",
+  "\\Tr": "\\operatorname{Tr}",
+  "\\rank": "\\operatorname{rank}",
+  "\\diag": "\\operatorname{diag}",
+  "\\sgn": "\\operatorname{sgn}",
+
+  // The course's \DeclareMathOperator declarations, as plain entries. KaTeX has
+  // no \DeclareMathOperator and fails silently on it -- literal text, no console
+  // error -- so the operators have to live here instead.
+  //
+  // Skip, 2026-09-12: "um just define \E to be \operatorname{E} no? ... like
+  // it's not that hard?" It is not. The alarming 2,577-call-site number came
+  // from costing a TeX-level rewrite, where \newcommand vs \renewcommand is
+  // fragile -- one line changed there killed eight working operators while the
+  // error count went from 1 to 0. Here each declaration is one string and no
+  // call site changes at all.
+  //
+  // \argmin is defined by stock KaTeX; a later key wins, which is what makes
+  // redefining it safe here and was NOT safe in the TeX route.
+  "\\E": "\\operatorname{E}",
+  "\\P": "\\operatorname{P}",
+  "\\V": "\\operatorname{V}",
+  "\\Var": "\\operatorname{V}",
+  "\\Cov": "\\operatorname{Cov}",
+  "\\CATE": "\\operatorname{CATE}",
+  "\\RMSE": "\\operatorname{RMSE}",
+  "\\sd": "\\operatorname{sd}",
+  "\\bias": "\\operatorname{bias}",
+  "\\argmin": "\\operatorname{argmin}",
+  "\\invlogit": "\\operatorname{logit}^{-1}",
+  "\\hVar": "\\widehat{\\operatorname{V}}",
+
+  // Course annotations: \explain{X}{tip} is \overset{\texttip{marker}{tip}}{X}
+  // (and \mathexplain the math-mode twin). The marker renders; the tip
+  // rides encoded in a data-tip attribute (plus a data-mode marker on the
+  // math-mode twin) for the hover script below,
+  // which typesets it with this same KaTeX. Encoding (not parsing)
+  // carries dollars, commas and braces through the attribute intact.
+  "\\texttip": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    return '\\htmlData{tip=' + tipEncode(groupSource(args[1])) + '}{' + groupSource(args[0]) + '}';
+  },
+  "\\mathtip": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    return '\\htmlData{tip=' + tipEncode(groupSource(args[1])) + ',mode=math}{' + groupSource(args[0]) + '}';
+  },
+  // MathJax's [tex]/unicode package. KaTeX has no
+  // \unicode: hex or decimal becomes the character, anything else renders as
+  // text rather than literal backslash-soup. (The course's `r square` /
+  // `r triangle` / `r circle` shapes are not valid \unicode args —
+  // decimal-or-hex only — and the real glyph mapping is a content call, not this.)
+  "\\unicode": (ctx) => {
+    const raw = groupSource(ctx.consumeArgs(1)[0]);
+    const m = raw.match(/^x([0-9a-fA-F]{1,6})$/) || raw.match(/^([0-9]{1,7})$/);
+    if (m) {
+      const cp = parseInt(m[1], m[0][0] === 'x' ? 16 : 10);
+      if (cp <= 0x10ffff) {
+        return String.fromCodePoint(cp);
+      }
+    }
+    return `\\text{${raw}}`;
+  },
+
+  // Paired delimiters. Skip, 2026-09-12: "i said \p \cb \sb".
+  //
+  // Bare is fixed, starred stretches -- he uses * for tacit \left\right
+  // consistently. KaTeX has no \DeclarePairedDelimiter and no \@ifstar, so the
+  // star is read by a function macro peeking at the next token. Verified
+  // against KaTeX 0.16.47, including the counterfactual that a BARE macro on
+  // tall content stays fixed, so the check is not merely detecting \frac.
+  "\\p": pairedDelimiter("(", ")"),
+  "\\sb": pairedDelimiter("[", "]"),
+  "\\cb": pairedDelimiter("\\{", "\\}"),
+}
+</script>
+<script>
+// Give KaTeX the course's macro set.
+//
+// pandoc emits its own render loop and hardcodes `var macros = []` inside it --
+// function-scoped, unreachable from config, and there is no Quarto option that
+// reaches it either. Quarto's own re-render helper (window.Quarto.typesetMath)
+// hardcodes the same empty array. So the macros cannot be delivered by
+// configuration on the plain-HTML path; the only seam is katex.render itself,
+// which both of those call.
+//
+// This wraps it. The capture listener below fires before pandoc's
+// document-level bubble listener even when registered later; katex.min.js
+// is deferred, so by DOMContentLoaded it has executed and window.katex exists.
+//
+// Deliberately does NOT override a caller that supplied its own non-empty macros
+// object -- that is somebody meaning something specific, and this is a default.
+// Trust gets the same treatment: a supplied value wins, otherwise
+// the course allowlist above. Strict is untouched.
+(function () {
+  function install() {
+    if (!window.katex || !window.katex.render || window.__tldaKatexShimmed) return
+    var base = window.__tldaKatexMacros
+    if (!base) { console.error('[tlda] katex macro set missing; math will render without it'); return }
+    var inner = window.katex.render.bind(window.katex)
+    // One shared object, because KaTeX writes \def definitions back into it and
+    // they are expected to persist across calls within a page.
+    var shared = {}
+    for (var k in base) shared[k] = base[k]
+    window.katex.render = function (tex, el, opts) {
+      opts = opts || {}
+      if (!opts.macros || Object.keys(opts.macros).length === 0) opts.macros = shared
+      if (opts.globalGroup === undefined) opts.globalGroup = true
+      if (opts.trust == null) opts.trust = tldaTrust
+      const out = inner(tex, el, opts)
+      // Reveal reads data-fragment-index from the .fragment node itself,
+      // and KaTeX cannot put the class and the index on one span, so the
+      // class is added here -- scoped to the element just rendered.
+      if (el && el.querySelectorAll) {
+        el.querySelectorAll('[data-fragment-index]').forEach(function (n) {
+          if (/^\d+$/.test(n.getAttribute('data-fragment-index') || '')) n.classList.add('fragment')
+        })
+      }
+      return out
+    }
+    window.__tldaKatexShimmed = true
+  }
+  // Capture fires before pandoc's document-level bubble listener;
+  // immediate call if the document is already parsed.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, true)
+  else install()
+})()
+</script>
+<style>
+/* Explanation hover tips (see the script below). No visual change to
+   the equation itself besides the help cursor on the marker. */
+[data-tip] { cursor: help; position: relative; z-index: 1; }
+#tlda-tip {
+  position: fixed; z-index: 60; display: none; max-width: min(34em, 90vw);
+  background: #fff; color: #222; border: 1px solid #888; border-radius: 6px;
+  padding: .5em .7em; box-shadow: 0 4px 18px rgba(0,0,0,.25);
+  font-size: .85rem; line-height: 1.35; pointer-events: none;
+}
+#tlda-tip.on { display: block; }
+.tlda-tip-err { color: #c00; font-weight: bold; }
+</style>
+<script>
+// Explanation hovers. Marker spans carry the tip as encoded TeX in
+// data-tip (see \texttip above); this typesets it with the page KaTeX
+// on hover. Delegated listeners: no per-element binding, survives math
+// re-renders. Markers inside unrevealed fragments are skipped.
+(function () {
+  function markerOf(node) {
+    while (node && node !== document) {
+      if (node.getAttribute && node.getAttribute('data-tip') != null) return node
+      node = node.parentNode
+    }
+    return null
+  }
+  // Hidden markers never open: display:none ancestors (non-current slides)
+  // anywhere, plus any unrevealed ancestor fragment up to the reveal root —
+  // a visible inner fragment beneath a hidden outer stays hidden. The
+  // fragment walk runs only inside a reveal deck (book fragment spans never
+  // gain .visible, so it is deck-only there).
+  function isHidden(marker) {
+    if (marker.getClientRects().length === 0) return true
+    if (marker.closest && marker.closest('.reveal')) {
+      let node = marker.parentNode
+      while (node && node !== document) {
+        if (node.classList && node.classList.contains('reveal')) break
+        if (node.classList && node.classList.contains('fragment') && !node.classList.contains('visible')) return true
+        node = node.parentNode
+      }
+    }
+    return false
+  }
+  function tipDecode(s) {
+    const b64 = s.replace(/-/g, '+').replace(/_/g, '/')
+    const bin = atob(b64)
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
+    return new TextDecoder().decode(bytes)
+  }
+  function errSpan(text, detail) {
+    const err = document.createElement('span')
+    err.className = 'tlda-tip-err'
+    err.textContent = text
+    err.title = String(detail)
+    return err
+  }
+  // Mixed mode (texttip): text with $...$ math. Math mode (mathtip): the
+  // whole tip is math. Failed math shows an explicit error naming the
+  // failure; it never substitutes raw TeX silently.
+  function renderTip(tex, mode, box) {
+    box.textContent = ''
+    if (mode === 'math') {
+      const s = document.createElement('span')
+      box.appendChild(s)
+      try { window.katex.render(tex, s, {}) }
+      catch (e) { s.appendChild(errSpan('(math error)', (e && e.message) || e)) }
+      return
+    }
+    const parts = tex.split(/(?<!\\)\$/)
+    parts.forEach((seg, i) => {
+      if (seg === '') return
+      if (i % 2 === 1) {
+        const s = document.createElement('span')
+        box.appendChild(s)
+        try { window.katex.render(seg, s, {}) }
+        catch (e) { s.appendChild(errSpan('(math error)', (e && e.message) || e)) }
+      } else {
+        box.appendChild(document.createTextNode(seg))
+      }
+    })
+  }
+  var box = null
+  var current = null
+  function open(marker) {
+    if (!window.katex) return
+    if (isHidden(marker)) { close(); return }
+    const payload = marker.getAttribute('data-tip')
+    if (!payload) return
+    if (box && box.classList.contains('on') && current === marker) return
+    if (!box) {
+      box = document.createElement('div')
+      box.id = 'tlda-tip'
+      document.body.appendChild(box)
+    }
+    current = marker
+    try {
+      renderTip(tipDecode(payload), marker.getAttribute('data-mode'), box)
+    } catch (e) {
+      box.textContent = ''
+      box.appendChild(errSpan('(tip error)', (e && e.message) || e))
+    }
+    var r = marker.getBoundingClientRect()
+    box.classList.add('on')
+    var bw = box.offsetWidth, bh = box.offsetHeight
+    var x = Math.min(Math.max(8, r.left + r.width / 2 - bw / 2), window.innerWidth - bw - 8)
+    var y = r.top - bh - 10
+    if (y < 8) y = r.bottom + 10
+    box.style.left = x + 'px'
+    box.style.top = y + 'px'
+  }
+  function close() {
+    current = null
+    if (box) box.classList.remove('on')
+  }
+  document.addEventListener('mouseover', (e) => {
+    const m = markerOf(e.target)
+    if (m) open(m); else close()
+  })
+  document.addEventListener('mouseout', (e) => {
+    const m = markerOf(e.target)
+    if (m && !(e.relatedTarget && m.contains(e.relatedTarget))) close()
+  })
+  // Touch: a tap opens (and stays until tap elsewhere, scroll, or slide).
+  document.addEventListener('click', (e) => {
+    const m = markerOf(e.target)
+    if (m) open(m); else close()
+  })
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close() })
+  window.addEventListener('scroll', close, true)
+  window.addEventListener('resize', close)
+  // Reveal (a body-end synchronous script) exists by DOMContentLoaded, so
+  // the slide/fragment dismissal binds there rather than at parse time.
+  function bindReveal() {
+    if (!window.Reveal || !Reveal.on) return
+    Reveal.on('slidechanged', close)
+    Reveal.on('fragmenthidden', () => { if (current && isHidden(current)) close() })
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindReveal)
+  else bindReveal()
+})()
+
+</script>
+
+  <script defer="" src="../katex-assets/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <link rel="stylesheet" href="../katex-assets/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="chapter-least-squares-behavior-slides.html"><i class="bi bi-file-slides"></i>RevealJS (tlda-labs/tlda)</a></li></ul></div><div class="quarto-other-links"><h2>Other Links</h2><ul><li><a href="../../decks/chapter-least-squares-behavior-slides.html"><i class="bi bi-link-45deg"></i>Slides</a></li></ul></div></div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">The Behavior of Least Squares Predictors</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction" class="level1">
+<h1>Introduction</h1>
+<section id="todays-topic" class="level2">
+<h2 class="anchored" data-anchor-id="todays-topic">Today’s Topic</h2>
+<div class="hidden">
+<p>$$ \newcommand{X}{} \newcommand{Y}{} % A hex digit after # inside a macro body is eaten by build-time expansion, so digit-leading hexes spell # via . </p>
+<p>$$</p>
+</div>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-7-1.svg" class="img-fluid figure-img"></p>
+<figcaption>A sample drawn with replacement from a population.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-7-2.svg" class="img-fluid figure-img"></p>
+<figcaption>That population.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>We’re going to talk about statistical inference when we use least squares in linear models. For example … <span class="math display">
+\color{gray}
+\begin{aligned}
+\theta &amp;= \frac{1}{m}\sum_{j=1}^m \cbb{ \mu(1,x_j) -  \mu(0,x_j) } \qqtext{for} \mu(w,x)=\frac{1}{m_{w,x}}\sum_{j:w_j=w,x_j=x} y_j \\
+\hat\theta &amp;= \frac{1}{n}\sum_{i=1}^n \cbb{ \hat\mu(1,X_i) -  \hat\mu(0,X_i) } \qqtext{for} \hat\mu = \mathop{\mathrm{argmin}}_{m \in \mathcal{M}} \sum_{i=1}^n \cbb{ Y_i - m(W_i,X_i) }^2
+\end{aligned}
+</span></p>
+<ul>
+<li>Does it look like this is a good estimator?</li>
+<li>If not, do you think it’s too big or too small?</li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-8-1.svg" class="img-fluid figure-img"></p>
+<figcaption>The sampling distribution of <span class="math inline">\hat\theta</span> and an interval with width calibrated to the spread of the line estimates.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-8-2.svg" class="img-fluid figure-img"></p>
+<figcaption>The population least squares predictor <span class="math inline">\tilde\mu</span> fit to all 15,000 people (10,000 shown).</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div>
+<section id="what-happened" class="level3">
+<h3 class="anchored" data-anchor-id="what-happened">What happened?</h3>
+<ul>
+<li>In this case, <span class="math inline">\hat\theta</span> is too small. And that’s not just a chance occurrence.
+<ul>
+<li>When we look at its sampling distribution, we see that it’s <em>systematically</em> too small.</li>
+<li>It’s <em>biased</em>. In 79.1% of the simulated samples, <span class="math inline">\hat\theta</span> is smaller than <span class="math inline">\theta</span>.</li>
+</ul></li>
+<li>It boils down to a bad choice of regression model.
+<ul>
+<li>To make sense of this, think about what happens when everything else is perfect.</li>
+<li>i.e.&nbsp;if we fit this model to the whole population, then average over the population.</li>
+<li>The result is <em>nonrandom</em>. In this example it lies close to the center of our estimator’s sampling distribution.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\textcolor{#EF476F}{\tilde\theta} = \frac{1}{m}\sum_{j=1}^m \cbb{ \tilde\mu(1,x_j) -  \tilde\mu(0,x_j) } \qqtext{for} \tilde\mu = \mathop{\mathrm{argmin}}_{m \in \mathcal{M}} \frac{1}{m}\sum_{j=1}^m \cbb{y_j - m(w_j,x_j)}^2
+</span></p>
+</section>
+<section id="what-happens-generally" class="level3">
+<h3 class="anchored" data-anchor-id="what-happens-generally">What happens generally</h3>
+<p>We can think of our estimator’s error as a sum of two things.</p>
+<p><span class="math display">
+\hat\theta - \theta =
+\underset{\text{sampling error}}{\cbb{\hat\theta - \textcolor{#EF476F}{\tilde\theta}}} +
+\underset{\text{modeling error}}{\cbb{\textcolor{#EF476F}{\tilde\theta} - \theta}}
+</span></p>
+
+<ol type="1">
+<li><em>Sampling error</em> is the random part from drawing a sample.</li>
+</ol>
+<ul>
+<li>It is the error we’d have had if what we wanted to estimate was <span class="math inline">\tilde\theta</span>.</li>
+<li>In large samples it is centered near zero, and the bootstrap approximates its spread.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></li>
+</ul>
+<ol start="2" type="1">
+<li><em>Modeling error</em> is the non-random part.</li>
+</ol>
+<ul>
+<li>It is the error we’d have had if we’d been given the whole population as our sample.</li>
+<li>This is zero <em>if</em> your model contains the subpopulation mean function <span class="math inline">\mu(w,x)</span>.
+<ul>
+<li>e.g.&nbsp;when you use the ‘all functions’ model.</li>
+</ul></li>
+<li>That we have a clean breakdown of our error like this isn’t obvious.
+<ul>
+<li>You can, of course, add and subtract whatever you want. We chose <span class="math inline">\textcolor{#EF476F}{\tilde\theta}</span>.</li>
+<li>Next we’ll see what <span class="math inline">\hat\mu</span> actually averages to, and why it tracks <span class="math inline">\textcolor{#EF476F}{\tilde\mu}</span>.</li>
+</ul></li>
+</ul>
+</section>
+<section id="terminology" class="level3">
+<h3 class="anchored" data-anchor-id="terminology">Terminology</h3>
+<ul>
+<li>We say a model is <em>correctly specified</em> when it contains <span class="math inline">\mu</span></li>
+<li>We say it is <em>misspecified</em> when it doesn’t contain <span class="math inline">\mu</span>.</li>
+</ul>
+</section>
+</div>
+</section>
+<section id="plan" class="level2">
+<h2 class="anchored" data-anchor-id="plan">Plan</h2>
+<p><span class="math display">
+\hat\theta - \theta =
+\underset{\text{sampling error}}{\cbb{\hat\theta - \textcolor{#EF476F}{\tilde\theta}}} +
+\underset{\text{modeling error}}{\cbb{\textcolor{#EF476F}{\tilde\theta} - \theta}}
+</span></p>
+
+<ul>
+<li>Today, we’ll do two things.</li>
+</ul>
+<ol type="1">
+<li>We’ll hold the sampled covariates fixed and prove what our least squares predictor averages to.
+<ul>
+<li>That’ll take a little calculus. It’s not a hard proof, but it’s a little clever.</li>
+<li>It shows why <span class="math inline">\hat\mu</span> tracks <span class="math inline">\textcolor{#EF476F}{\tilde\mu}</span>, and where the two can differ when the model is misspecified.</li>
+</ul></li>
+<li>Then, we’ll try to get a handle on what modeling error looks like for different models.</li>
+</ol>
+<ul>
+<li>This’ll be a visualization exercise to help you develop some intuition.</li>
+<li>This intuition comes in very handy because a lot of people don’t have it.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></li>
+<li>With even pretty basic intuition, you can catch a lot of mistakes and get them fixed.</li>
+</ul>
+</section>
+</section>
+<section id="orthogonality-of-residuals" class="level1">
+<h1>Orthogonality of Residuals</h1>
+<p><em>The</em> tool for understanding least squares.</p>
+<section id="review-least-squares-and-the-sample-mean" class="level2">
+<h2 class="anchored" data-anchor-id="review-least-squares-and-the-sample-mean">Review: Least Squares and the Sample Mean</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-9-1.svg" class="img-fluid figure-img"></p>
+<figcaption>Some data with horizontal lines at the mean (red), median (orange), and mode (blue).</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-9-2.svg" class="img-fluid figure-img"></p>
+<figcaption>The sum of squared deviations from <span class="math inline">m</span> (on the x-axis) with the mean (red), median (orange), and mode (blue) indicated by dots.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><span class="math display">
+\hat \mu = \mathop{\mathrm{argmin}}_{\text{numbers}\ m} SSR(m) \qqtext{for} SSR(m) =\sum_{i=1}^n \cbb{ Y_i - m }^2 \quad \text{ satisfies the \textbf{zero-derivative condition} }
+</span></p>
+<p><span class="math display">
+\begin{aligned}
+0
+&amp;= \frac{d}{dm} \sum_{i=1}^n \cbb{ Y_i - m }^2  \ \ \mid_{m=\hat\mu}  
+&amp;&amp;= \sum_{i=1}^n \frac{d}{dm} \cbb{ Y_i - m }^2  \ \ \mid_{m=\hat\mu}  \\
+&amp;= \sum_{i=1}^n -2 \cbb{ Y_i - m } \ \ \mid_{m=\hat\mu}
+&amp;&amp;= \sum_{i=1}^n -2 \cbb{ Y_i - \hat\mu }
+\end{aligned}
+</span></p>
+<ul>
+<li>This says the least squares residuals <span class="fg" style="color:red"><span class="math inline">\hat\varepsilon = Y_i - \hat \mu</span></span> <em>sum to zero</em>.</li>
+<li>With a bit of algebra, this tells us that the least squares estimator <span class="math inline">\hat\mu</span> is the sample mean.</li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+&amp;0 = \sum_{i=1}^n -2\cbb{ Y_i - \hat\mu } &amp;&amp; \text{ when } \\
+&amp;2\sum_{i=1}^n Y_i = 2\sum_{i=1}^n \hat\mu = 2n\hat\mu &amp;&amp; \text{ and therefore when } \\
+&amp;\frac{1}{n}\sum_{i=1}^n Y_i = \hat\mu
+\end{aligned}
+</span></p>
+</section>
+<section id="least-squares-and-subsample-means" class="level2">
+<h2 class="anchored" data-anchor-id="least-squares-and-subsample-means">Least Squares and Subsample Means</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-10-1.svg" class="img-fluid figure-img"></p>
+<figcaption>Some data with horizontal lines at the means of the two groups.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-10-2.svg" class="img-fluid figure-img"></p>
+<figcaption>A contour plot of the sum of squared residuals.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><span class="math display">
+\hat \mu = \mathop{\mathrm{argmin}}_{\text{functions}\ m(w)} SSR(m) \qqtext{for} SSR(m) =\sum_{i=1}^n \cbb{ Y_i - m(W_i) }^2
+</span></p>
+<ul>
+<li>How do we write a zero-derivative condition for this problem?
+<ul>
+<li>i.e., how do we talk about the derivative with respect to a function?</li>
+<li>Like many things in multivariable calculus, we think one ‘direction’ at a time.</li>
+</ul></li>
+<li>Let’s start with something simpler. How do we visualize this problem?</li>
+<li>We can think of each function <span class="math inline">m</span> as a location in a two-dimensional space.
+<ul>
+<li>One dimension is the value of <span class="math inline">m(0)</span>, the other is the value of <span class="math inline">m(1)</span>.</li>
+</ul></li>
+<li>And we can use a <em>contour plot</em> to visualize the sum of squared residuals at each location.
+<ul>
+<li>If you hike or run, you probably see these plots all the time. They’re used to show <em>elevation</em>.</li>
+<li>So you can think of the function we’re minimizing, <span class="math inline">SSR</span>, as the elevation of some landscape.</li>
+</ul></li>
+<li>The point we’re looking for, <span class="math inline">\hat\mu</span>, is the lowest point in that landscape.
+<ul>
+<li>I’ve drawn in dots showing the height at the within-group <span class="fg" style="color:red">means</span>, <span class="fg" style="color:orange">medians</span>, and <span class="fg" style="color:blue">modes</span>.</li>
+<li>The means are the lowest point. Let’s prove it.</li>
+</ul></li>
+</ul>
+</section>
+<section id="least-squares-and-subsample-means-1" class="level2">
+<h2 class="anchored" data-anchor-id="least-squares-and-subsample-means-1">Least Squares and Subsample Means</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-11-1.svg" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div>
+<section id="paths" class="level3">
+<h3 class="anchored" data-anchor-id="paths">Paths</h3>
+<p><span class="math display">
+\hat \mu = \mathop{\mathrm{argmin}}_{\text{functions}\ m(w)} SSR(m) \qqtext{for} SSR(m) =\sum_{i=1}^n \cbb{ Y_i - m(W_i) }^2
+</span></p>
+<ul>
+<li>To write a zero-derivative condition, let’s keep our landscape metaphor going.
+<ul>
+<li>Let’s think about what happens if you start at the lowest point — the means — and hike uphill.</li>
+<li>Each point on the <em>path</em><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> you take is a location in our landscape: a function <span class="math inline">m</span> in our model.</li>
+</ul></li>
+<li>We could, for example, hike straight toward the groupwise medians. I’ve drawn that path in orange.
+<ul>
+<li>At ‘time’ <span class="math inline">t=0</span>—when we start—we’re at <span class="fg" style="color:red">the means.</span></li>
+<li>At ‘time’ <span class="math inline">t=1</span>—when we finish—we’re at the <span class="fg" style="color:orange">medians.</span><a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a></li>
+</ul></li>
+</ul>
+<p><span class="math display">
+m_t = \hat \mu + t (m - \hat \mu) \qqtext{ is 'where we are' at time } t.
+</span></p>
+<ul>
+<li>When we take this path, what’s our elevation — the height of the <span class="math inline">SSR</span> landscape —at time <span class="math inline">t</span>?</li>
+</ul>
+</section>
+<section id="the-lowest-point" class="level3">
+<h3 class="anchored" data-anchor-id="the-lowest-point">The Lowest Point</h3>
+<div class="columns">
+<div class="column">
+<p><span class="math display">
+\begin{aligned}
+SSR(m_t)
+&amp;= \sum_{i=1}^n \cbb{ Y_i - m_t(W_i) }^2 \\
+&amp;= \sum_{i=1}^n \cbb{ Y_i - \hat\mu(W_i) - t (m(W_i) - \hat\mu(W_i)) }^2
+\end{aligned}
+</span></p>
+<ul>
+<li>This is a <em>univariate function</em>—a function of <span class="math inline">t</span>.</li>
+<li>It’s minimized at <span class="math inline">t=0</span> because we’re starting at<br>
+the lowest point: the least squares predictor <span class="math inline">\hat\mu</span>.</li>
+<li>That tells us that its derivative is zero at <span class="math inline">t=0</span>.</li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+0 = \frac{d}{dt}\mid_{t=0} SSR(m_t)
+\end{aligned}
+</span></p>
+</div><div class="column">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-12-1.svg" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</section>
+<section id="our-zero-derivative-condition" class="level2">
+<h2 class="anchored" data-anchor-id="our-zero-derivative-condition">Our Zero-Derivative Condition</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-13-1.svg" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>To make the math a bit easier, we’ll define our paths slightly differently.</li>
+<li>We’ll think of <span class="math inline">m</span> as a <em>direction</em> instead of a destination.</li>
+</ul>
+<p><span class="math display">
+m_t = \hat\mu + t m \qqtext{ is 'where we are' at time } t \color{lightgray} \qqtext{ instead of } m_t = \hat\mu + t (m - \hat\mu).
+</span></p>
+<ul>
+<li>No matter what direction <span class="math inline">m \in \mathcal{M}</span> we look at, our whole path <span class="math inline">\hat\mu + tm</span> is in the model.
+<ul>
+<li>Why? Because our model is linear, <span class="math inline">\hat\mu + tm \in \mathcal{M}</span> whenever <span class="math inline">\hat\mu \in \mathcal{M}</span> and <span class="math inline">m \in \mathcal{M}</span>.</li>
+<li>And because <span class="math inline">\hat\mu</span> is the lowest point in our whole landscape (i.e.&nbsp;our model <span class="math inline">\mathcal{M}</span>), it has to be the lowest point in our path.</li>
+</ul></li>
+<li>Now let’s see what our zero-derivative for <span class="math inline">SSR(m_t)</span> tells us.</li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+0 = \left.\frac{d}{dt}SSR(m_t)\right|_{t=0}
+  &amp;= \frac{d}{dt}\mid_{t=0} \sum_{i=1}^n \cbb{ Y_i - \hat\mu(W_i) - tm(W_i) }^2   \\
+  &amp;= \sum_{i=1}^n 2 \times \cbb{ Y_i - \hat\mu(W_i) } \times \frac{d}{dt}\mid_{t=0} \ \cbb{ Y_i - \hat\mu(W_i) - tm(W_i) } \\
+  &amp;= \sum_{i=1}^n -2 \times \cbb{ Y_i - \hat\mu(W_i) } \times m(W_i) \\
+\end{aligned}
+</span></p>
+<ul>
+<li>Below, I’ve drawn this function for three different directions <span class="math inline">m \in \mathcal{M}</span>.</li>
+</ul>
+<p><span class="math display">
+\underset{\text{left}}{\textcolor{red}{m(w)}} = 1_{=0}(w) = \begin{cases} 1 &amp; \text{ if } w=0 \\ 0 &amp; \text{ if } w=1 \end{cases} \qquad
+\underset{\text{middle}}{\textcolor{magenta}{m(w)}} = 1_{=1}(w) = \begin{cases} 0 &amp; \text{ if } w=0 \\ 1 &amp; \text{ if } w=1 \end{cases} \qquad
+\underset{\text{right}}{\textcolor{orange}{m(w)}} = 1
+</span></p>
+<div class="cell quarto-layout-panel" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-14-1.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-14-2.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-14-3.svg" class="img-fluid"></p>
+</div>
+</div>
+</div>
+<ul>
+<li>By working with these, we can show some familiar properties of the residuals.
+<ul>
+<li>We know that <span class="math inline">\hat\mu</span> is the minimizer of <span class="math inline">SSR(\hat\mu + tm)</span> for any <span class="math inline">m \in \mathcal{M}</span> …</li>
+<li>so the derivative of <span class="math inline">SSR(\hat\mu + tm)</span> with respect to <span class="math inline">t</span> must be zero at <span class="math inline">t=0</span>.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+0 &amp;= \frac{d}{dt}\mid_{t=0} \ \sum_{i=1}^n \cbb{ Y_i - \hat\mu(W_i) - tm(W_i) }^2   \\
+  &amp;= \sum_{i=1}^n 2 \times \cbb{ Y_i - \hat\mu(W_i) } \times \frac{d}{dt}\mid_{t=0} \ \cbb{ Y_i - \hat\mu(W_i) - tm(W_i) } \\
+  &amp;= \sum_{i=1}^n -2 \times \cbb{ Y_i - \hat\mu(W_i) } \times m(W_i) \\
+\end{aligned}
+</span></p>
+<ul>
+<li>For the case <span class="math inline">m(w) = 1_{=1}(w)</span>, this says the residuals sum to zero within group <span class="math inline">w=1</span>.</li>
+<li>For the case <span class="math inline">m(w) = 1_{=0}(w)</span>, this says the residuals sum to zero within group <span class="math inline">w=0</span>.</li>
+<li>For the case <span class="math inline">m(w) = 1</span>, this says the residuals sum to zero outright.</li>
+</ul>
+</section>
+<section id="orthogonality-of-residuals-in-general" class="level2">
+<h2 class="anchored" data-anchor-id="orthogonality-of-residuals-in-general">Orthogonality of Residuals in General</h2>
+<ul>
+<li>There’s nothing specific to this model in the math we just did. It works for any linear model.</li>
+<li>No matter which linear model we use, we can always think one direction at a time.</li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+\hat\mu &amp;\qqtext{minimizes} \sum_{i=1}^n \cbb{ Y_i - m(W_i,X_i) }^2 &amp;&amp;\qqtext{ over } m \in \mathcal{M}\implies \\
+\hat\mu &amp;\qqtext{minimizes} \sum_{i=1}^n \cbb{ Y_i - m(W_i,X_i) }^2 &amp;&amp;\qqtext{ over } m \in \{ m_t = \hat\mu + t m \ : \ t \in \mathbb{R} \} \qqtext{ for any } m \in \mathcal{M}
+\end{aligned}
+</span></p>
+<ul>
+<li>Writing mean squared error as a function of <span class="math inline">t</span> in this model …
+<ul>
+<li>We can observe that it’s minimized at <span class="math inline">t=0</span>, since that’s when <span class="math inline">\hat\mu + tm=\hat\mu</span></li>
+<li>And we can set the derivative to zero there to get the orthogonality condition we want.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+0 &amp;= \frac{d}{dt}\mid_{t=0} \sum_{i=1}^n \cbb{ Y_i - \hat\mu(W_i,X_i) - t m(W_i,X_i) }^2 \\
+  &amp;= \sum_{i=1}^n 2 \times \cbb{ Y_i - \hat\mu(W_i,X_i) } \frac{d}{dt}\mid_{t=0} \cbb{ Y_i - \hat\mu(W_i,X_i) - t m(W_i,X_i) } \\
+  &amp;= \sum_{i=1}^n 2 \times \cbb{ Y_i - \hat\mu(W_i,X_i) } \times -m(W_i,X_i) \\
+\end{aligned}
+</span></p>
+</section>
+</section>
+<section id="the-expected-value-of-the-least-squares-predictor-hatmuwx" class="level1">
+<h1>The Expected Value of the Least Squares Predictor <span class="math inline">\hat\mu(w,x)</span></h1>
+<section id="the-population-least-squares-predictor" class="level2">
+<h2 class="anchored" data-anchor-id="the-population-least-squares-predictor">The Population Least Squares Predictor</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-15-1.svg" class="img-fluid figure-img"></p>
+<figcaption>A sample drawn with replacement from a population and the least squares predictor.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-15-2.svg" class="img-fluid figure-img"></p>
+<figcaption>10,000 population members and the lines fit to all 15,000.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div>
+<section id="population-least-squares" class="level3">
+<h3 class="anchored" data-anchor-id="population-least-squares">Population Least Squares</h3>
+<ul>
+<li>To make it easier to think about what happens when we do least squares, let’s do a thought experiment.
+<ul>
+<li>Let’s take all the randomness out of the picture.</li>
+<li>Let’s think about what would happen if we chose the function in our model <span class="math inline">\mathcal{M}</span> that minimizes the sum of squared error <em>over the whole population</em>.</li>
+</ul></li>
+<li>We call this the <em>population least squares predictor</em>.</li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+\tilde\mu
+&amp;= \mathop{\mathrm{argmin}}_{m \in \mathcal{M}} \sum_{j=1}^m \cbb{ y_j - m(w_j,x_j) }^2 \\
+&amp;\overset{\texttip{\small{\text{?}}}{When we sample uniformly-at-random from the population, this expectation is $1/m$ times the sum above.}}{=}
+\mathop{\mathrm{argmin}}_{m \in \mathcal{M}} \mathop{\mathrm{E}}\sbb{ \cbb{ Y_i - m(W_i,X_i) }^2 }   
+\end{aligned}
+</span></p>
+<ul>
+<li>It’s reasonable to expect it’s a good approximation to the least squares predictor we get from a large sample.
+<ul>
+<li>After all, the law of large numbers tells us that sample averages converge to a population averages.</li>
+<li>Including the sample average of squared errors.<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a></li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\frac{1}{n}\sum_{i=1}^n \cbb{ Y_i - m(W_i,X_i) }^2 \to  \mathop{\mathrm{E}}\sbb{ \cbb{ Y_i - m(W_i,X_i) }^2 } \qqtext{ for each fixed } m \in \mathcal{M}.
+</span></p>
+
+<ul>
+<li>The population residuals satisfy the same orthogonality condition we derived for the sample.</li>
+</ul>
+<p><span class="math display">
+0 = \frac{1}{m}\sum_{j=1}^m \color{gray}\left\{ \color{black}  y_j - \tilde\mu(w_j,x_j)  \color{gray} \right\} \color{black} \, m(w_j,x_j)
+= \mathop{\mathrm{E}}\sbb{ \cbb{ Y_i - \tilde\mu(W_i,X_i) } \, m(W_i,X_i) } \qqtext{for all } m \in \mathcal{M}.
+</span></p>
+</section>
+<section id="holding-the-covariates-fixed" class="level3">
+<h3 class="anchored" data-anchor-id="holding-the-covariates-fixed">Holding the Covariates Fixed</h3>
+<ul>
+<li>Suppose we hold the sampled covariates <span class="math inline">(W_1,X_1) \ldots (W_n,X_n)</span> fixed and redraw the outcomes <span class="math inline">Y_1 \ldots Y_n</span> from those same groups.</li>
+<li>Call the average fit we get <span class="math inline">\mu_E(w,x) = \mathop{\mathrm{E}}[\hat\mu(w,x) \mid W_1 \ldots W_n,\, X_1 \ldots X_n]</span>.</li>
+<li>Compare it to <span class="math inline">\tilde\mu_{\text{sample}}</span>, the least squares fit to the true group means <span class="math inline">\mu(W_i,X_i)</span> at the covariates we actually drew.</li>
+</ul>
+<p><span class="math display">
+\tilde\mu_{\text{sample}} = \mathop{\mathrm{argmin}}_{m \in \mathcal{M}} \sum_{i=1}^n \cbb{ \mu(W_i,X_i) - m(W_i,X_i) }^2
+</span></p>
+<ul>
+<li>Both <span class="math inline">\tilde\mu_{\text{sample}}</span> and <span class="math inline">\tilde\mu</span> fit our model to the true group means <span class="math inline">\mu(w,x)</span>.
+<ul>
+<li><span class="math inline">\tilde\mu_{\text{sample}}</span> weights each group by its count in the sample.</li>
+<li><span class="math inline">\tilde\mu</span> weights each group by its count in the population.</li>
+</ul></li>
+</ul>
+</section>
+</div>
+</section>
+<section id="the-claim-and-proof-sketch" class="level2">
+<h2 class="anchored" data-anchor-id="the-claim-and-proof-sketch">The Claim and Proof Sketch</h2>
+
+<p><strong>Claim.</strong> Hold the sampled covariates <span class="math inline">(W_1,X_1) \ldots (W_n,X_n)</span> fixed so that <span class="math inline">\hat\mu</span> is uniquely determined. Then</p>
+<p><span class="math display">
+\mu_E(w,x) = \tilde\mu_{\text{sample}}(w,x) \qqtext{for} \mu_E(w,x) = \mathop{\mathrm{E}}[\hat\mu(w,x) \mid W_1 \ldots W_n,\, X_1 \ldots X_n].
+</span></p>
+<p><strong>Proof Sketch.</strong></p>
+<ol type="1">
+<li>Take the conditional expectation of sample residual orthogonality given the covariates.</li>
+<li>Subtract the matching orthogonality condition for <span class="math inline">\tilde\mu_{\text{sample}}</span>, then plug in <span class="math inline">m = \mu_E - \tilde\mu_{\text{sample}} \in \mathcal{M}</span>.</li>
+</ol>
+</section>
+<section id="proof-part-1" class="level2">
+<h2 class="anchored" data-anchor-id="proof-part-1">Proof: Part 1</h2>
+<ul>
+<li>Conditional on the covariates, <span class="math inline">m(W_i,X_i)</span> is fixed and <span class="math inline">\mathop{\mathrm{E}}[Y_i \mid W_1 \ldots W_n,\, X_1 \ldots X_n] = \mu(W_i,X_i)</span>.</li>
+<li>Taking the conditional expectation of sample residual orthogonality gives, for every <span class="math inline">m \in \mathcal{M}</span>,</li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+0 &amp;= \mathop{\mathrm{E}}\sbb{ \sum_{i=1}^n \color{gray}\left\{ \color{black}  Y_i - \hat\mu(W_i,X_i)  \color{gray} \right\} \color{black} \, m(W_i,X_i) \;\middle|\; W_1 \ldots W_n,\, X_1 \ldots X_n } \\
+  &amp;\overset{\texttip{\small{\text{?}}}{Linearity of conditional expectation}}{=} \sum_{i=1}^n \color{gray}\left\{ \color{black}  \mu(W_i,X_i) - \mu_E(W_i,X_i)  \color{gray} \right\} \color{black} \, m(W_i,X_i).
+\end{aligned}
+</span></p>
+<ul>
+<li>Because <span class="math inline">\tilde\mu_{\text{sample}}</span> minimizes <span class="math inline">\sum_{i=1}^n \{\mu(W_i,X_i) - m(W_i,X_i)\}^2</span>, its residuals are also orthogonal to every <span class="math inline">m \in \mathcal{M}</span>.</li>
+</ul>
+<p><span class="math display">
+0 = \sum_{i=1}^n \color{gray}\left\{ \color{black}  \mu(W_i,X_i) - \tilde\mu_{\text{sample}}(W_i,X_i)  \color{gray} \right\} \color{black} \, m(W_i,X_i)
+</span></p>
+<ul>
+<li>Subtracting the first equation from the second leaves</li>
+</ul>
+<p><span class="math display">
+0 = \sum_{i=1}^n \color{#118AB2}\left\{ \color{black}  \mu_E(W_i,X_i) - \tilde\mu_{\text{sample}}(W_i,X_i)  \color{#118AB2} \right\} \color{black} \, m(W_i,X_i) \qqtext{for all } m \in \mathcal{M}.
+</span></p>
+</section>
+<section id="proof-part-2" class="level2">
+<h2 class="anchored" data-anchor-id="proof-part-2">Proof: Part 2</h2>
+<ul>
+<li>Because <span class="math inline">\mu_E</span> and <span class="math inline">\tilde\mu_{\text{sample}}</span> are both in our linear model<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a>, so is their difference <span class="math inline">m = \mu_E - \tilde\mu_{\text{sample}}</span>.</li>
+<li>Plugging that <span class="math inline">m</span> into Part 1 gives a sum of squares equal to zero.</li>
+</ul>
+<p><span class="math display">
+0 = \sum_{i=1}^n \cbb{ \mu_E(W_i,X_i) - \tilde\mu_{\text{sample}}(W_i,X_i) }^2
+</span></p>
+<ul>
+<li>Every term in that sum must be zero, so <span class="math inline">\mu_E</span> and <span class="math inline">\tilde\mu_{\text{sample}}</span> agree at every sampled covariate and therefore everywhere.
+<ul>
+<li>If the model contains <span class="math inline">\mu</span>, then <span class="math inline">\tilde\mu_{\text{sample}} = \mu = \tilde\mu</span> on every sample.</li>
+<li>If the model is misspecified, <span class="math inline">\tilde\mu_{\text{sample}}</span> can differ slightly from <span class="math inline">\tilde\mu</span> when sample covariate counts differ from the population’s, and gets closer to <span class="math inline">\tilde\mu</span> as <span class="math inline">n</span> grows.<a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a></li>
+</ul></li>
+</ul>
+</section>
+</section>
+<section id="implications-for-complex-targets" class="level1">
+<h1>Implications for Complex Targets</h1>
+<section id="breaking-down-the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="breaking-down-the-problem">Breaking Down the Problem</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-16-1.svg" class="img-fluid figure-img"></p>
+<figcaption>A sample drawn with replacement from a population.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-16-2.svg" class="img-fluid figure-img"></p>
+<figcaption>That population.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>The summaries we’ve been estimating are complex, but made up of simple pieces.</li>
+<li>In particular, they’re all linear combinations of subpopulation means <span class="math inline">\mu(w,x)</span>.</li>
+</ul>
+<p><span class="math display">
+\theta = \frac{1}{m}\sum_{j=1}^m \cbb{ \mu(1,x_j) -  \mu(0,x_j) } \qqtext{for} \mu(w,x)=\frac{1}{m_{w,x}}\sum_{j:w_j=w,x_j=x} y_j
+</span></p>
+<ul>
+<li>Let’s start by looking at the error we get when we estimate a single one of these.</li>
+<li>We’ll break it down into two pieces.
+<ul>
+<li>One piece is the error of a <em>population least squares predictor</em> <span class="math inline">\textcolor{#EF476F}{\tilde\mu}</span>.</li>
+<li>The other is the difference between that and our actual predictor <span class="math inline">\hat\mu</span>.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\hat\mu(w,x) - \mu(w,x) = \cbb{\hat\mu(w,x) - \textcolor{#EF476F}{\tilde\mu(w,x)}} + \cbb{\textcolor{#EF476F}{\tilde\mu(w,x)} - \mu(w,x)}
+</span></p>
+</section>
+<section id="estimating-subpopulation-means" class="level2">
+<h2 class="anchored" data-anchor-id="estimating-subpopulation-means">Estimating Subpopulation Means</h2>
+<div class="cell quarto-layout-panel" data-layout-nrow="2" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-18-1.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-18-2.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-18-3.svg" class="img-fluid"></p>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-18-4.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-18-5.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-18-6.svg" class="img-fluid"></p>
+</div>
+</div>
+</div>
+<p><span class="math display">
+\hat\mu(w,x) - \mu(w,x) = \cbb{\hat\mu(w,x) - \textcolor{#EF476F}{\tilde\mu(w,x)}} + \cbb{\textcolor{#EF476F}{\tilde\mu(w,x)} - \mu(w,x)}
+</span></p>
+<ul>
+<li>What we see looks a lot like what we saw when we were estimating <span class="math inline">\hat\mu</span> using the ‘all functions’ model.</li>
+<li>But there’s one significant difference: bias.
+<ul>
+<li>The sampling distribution of <span class="math inline">\hat\mu(w,x)</span> isn’t centered on the population mean <span class="math inline">\mu(w,x)</span>.</li>
+<li>In these samples its center is close to the population least squares predictor <span class="math inline">\textcolor{#EF476F}{\tilde\mu(w,x)}</span>.</li>
+</ul></li>
+</ul>
+<p><strong>Q.</strong> Why is the ‘all functions’ prediction at <span class="math inline">(w,x)</span> unbiased for <span class="math inline">\mu(w,x)</span> conditional on drawing at least one person from that cell?</p>
+</section>
+<section id="implications-for-complex-targets-1" class="level2">
+<h2 class="anchored" data-anchor-id="implications-for-complex-targets-1">Implications for Complex Targets</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-19-1.svg" class="img-fluid figure-img"></p>
+<figcaption>A sample drawn with replacement from a population.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-19-2.svg" class="img-fluid figure-img"></p>
+<figcaption>That population.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Let’s consider a more complex estimation target, e.g., the adjusted difference in means <span class="math inline">\hat\Delta_{\text{all}}</span>.
+<ul>
+<li>This, like most of our targets, is a linear combination of column means.</li>
+<li>To keep things simple, let’s suppose that the weights are non-random.</li>
+<li>e.g., if we were able to get the distribution of <span class="math inline">w,x</span> in the population from a census or voter file.</li>
+</ul></li>
+<li>This version uses population weights. The opening simulation used the sample proportions.</li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+\hat\theta
+&amp;= \frac{1}{m}\sum_{j=1}^m \cbb{ \hat\mu(1,x_j) -  \hat\mu(0,x_j) }
+&amp;&amp;\qqtext{for} \hat\mu = \mathop{\mathrm{argmin}}_{m \in \mathcal{M}} \sum_{i=1}^n \cbb{ Y_i - m(W_i,X_i) }^2 \\
+&amp;= \sum_{w,x} \alpha(w,x) \hat\mu(w,x)
+&amp;&amp;\qqtext{for} \alpha(w,x) = \begin{cases} p_{x} &amp; \text{ for } w=1 \\
+                                    -p_{x} &amp; \text{ for } w=0. \end{cases}
+\end{aligned}
+</span></p>
+<ul>
+<li><p>We can decompose our estimator’s error by comparing to <span class="math inline">\tilde\mu</span> term-by-term. <span class="math display">
+\begin{aligned}
+\hat\theta-\theta
+&amp;= \sum_{w,x} \alpha(w,x) \cbb{ \hat\mu(w,x) - \mu(w,x) } \\
+&amp;= \underset{\textcolor{#808080}{\text{sampling error}}}{\sum_{w,x} \alpha(w,x) \cbb{ \hat\mu(w,x) - \tilde\mu(w,x) }} + \underset{\textcolor{#808080}{\text{modeling error}}}{\sum_{w,x} \alpha(w,x) \cbb{ \tilde\mu(w,x) - \mu(w,x) }} \\
+\end{aligned}
+</span></p></li>
+<li><p>This breaks our error down into two pieces.</p>
+<ul>
+<li>The <em>sampling error</em> comes from drawing a sample. Given the sampled covariates, its average is <span class="math inline">\sum_{w,x}\alpha(w,x)\{\tilde\mu_{\text{sample}}(w,x) - \tilde\mu(w,x)\}</span>, which shrinks toward zero as the sample grows.</li>
+<li>The <em>modeling error</em> is non-random, and does not vanish with sample size when the model is misspecified.</li>
+</ul></li>
+</ul>
+</section>
+</section>
+<section id="conclusion" class="level1">
+<h1>Conclusion</h1>
+<section id="what-do-we-do-with-this" class="level2">
+<h2 class="anchored" data-anchor-id="what-do-we-do-with-this">What Do We Do With This?</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-20-1.svg" class="img-fluid figure-img"></p>
+<figcaption>The opening simulation averages over the sampled ages. The fixed-weight calculation below uses the population age proportions.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-20-2.svg" class="img-fluid figure-img"></p>
+<figcaption>The population fits use all 15,000 people (10,000 shown).</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><span class="math display">
+\begin{aligned}
+\hat\theta-\theta
+&amp;= \underset{\textcolor{#808080}{\text{sampling error}}}{\sum_{w,x} \alpha(w,x) \cbb{ \hat\mu(w,x) - \tilde\mu(w,x) }} + \underset{\textcolor{#808080}{\text{modeling error}}}{\sum_{w,x} \alpha(w,x) \cbb{ \tilde\mu(w,x) - \mu(w,x) }} \\
+\end{aligned}
+</span></p>
+<ul>
+<li>We can estimate the distribution of the sampling error as usual.
+<ul>
+<li>Meaning using the bootstrap.</li>
+<li>There are variance formulas, but they’re a little complicated.</li>
+</ul></li>
+<li>A width calibrated to sampling variation alone can miss the target when there is modeling error.</li>
+<li>This leaves us with some bad options.
+<ol type="1">
+<li>We act as if there’s no modeling error.</li>
+<li>We act as if what we really wanted to estimate was <span class="math inline">\tilde\theta</span>.</li>
+</ol></li>
+<li>Because these choices are so popular, it’s important to understand the implications of doing them.</li>
+<li>But we do have some good options.
+<ol type="1">
+<li>Use the all-functions model, so there really isn’t any modeling error.</li>
+<li>Use <em>inverse probability weighting</em>, a target-specific way of estimating <span class="math inline">\mu</span> that can eliminate or at least significantly reduce modeling error. We’ll return to that after studying how modeling errors can cancel when we average.</li>
+</ol></li>
+</ul>
+</section>
+<section id="putting-it-all-together-an-example" class="level2">
+<h2 class="anchored" data-anchor-id="putting-it-all-together-an-example">Putting It All Together: An Example</h2>
+<div class="cell quarto-layout-panel" data-layout-nrow="2" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-21-1.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-21-2.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-21-3.svg" class="img-fluid"></p>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-21-4.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-21-5.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-21-6.svg" class="img-fluid"></p>
+</div>
+</div>
+</div>
+<ul>
+<li>Above, we see the sampling distribution of <span class="math inline">\hat\mu(w,x)</span> for <span class="math inline">w=0,1</span> and <span class="math inline">x=20,30,40</span>.</li>
+<li>Roughly what’s the bias of <span class="math inline">\hat\theta</span>?
+<ul>
+<li>Could you have guessed that from the plot of <span class="math inline">\hat\mu</span> on top of the sample?</li>
+<li>Or did you need all the population information displayed here?</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\hat\theta = \frac{1}{m}\sum_{j=1}^m \cbb{ \hat\mu(1,x_j) -  \hat\mu(0,x_j) }
+</span></p>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-22-1.svg" class="img-fluid figure-img"></p>
+<figcaption>A sample drawn with replacement from a population.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-least-squares-behavior-slides_files/figure-html/unnamed-chunk-22-2.svg" class="img-fluid figure-img"></p>
+<figcaption>That population.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="appendix" class="level1">
+<h1>Appendix</h1>
+<section id="sec-check-in-model" class="level2">
+<h2 class="anchored" data-anchor-id="sec-check-in-model">Checking That <span class="math inline">\mu_E</span> Is in the Model</h2>
+
+<ul>
+<li>Hold the sampled covariates <span class="math inline">(W_1,X_1) \ldots (W_n,X_n)</span> fixed and write the fitted linear model as <span class="math inline">\hat\mu(w,x) = \sum_k \hat\beta_k b_k(w,x)</span>.</li>
+<li>Taking the conditional expectation of both sides averages the coefficients without changing the basis functions.</li>
+</ul>
+<p><span class="math display">
+\mu_E(w,x) = \sum_k \mathop{\mathrm{E}}[\hat\beta_k \mid W_1 \ldots W_n,\, X_1 \ldots X_n]\, b_k(w,x)
+</span></p>
+<ul>
+<li><p>So <span class="math inline">\mu_E</span> is in the model, and so is <span class="math inline">\mu_E - \tilde\mu_{\text{sample}}</span>.</p></li>
+<li><p><strong>Why holding the covariates fixed matters.</strong> Draw one person from a population where <span class="math inline">X</span> is <span class="math inline">1</span> or <span class="math inline">2</span> equally often and <span class="math inline">Y = 1</span> for everyone, and fit a line through the origin <span class="math inline">m(x) = bx</span>.</p>
+<ul>
+<li>The population least squares slope is <span class="math inline">3/5</span>, because <span class="math inline">\mathop{\mathrm{E}}\{X(1 - \frac{3}{5}X)\} = 0</span>.</li>
+<li>From one draw, the fitted slope is <span class="math inline">\hat b = 1/X</span>, whose expectation is <span class="math inline">\frac{1}{2}(1) + \frac{1}{2}(\frac{1}{2}) = 3/4 \neq 3/5</span>.</li>
+</ul></li>
+</ul>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn1"><p>Holding the sampled covariates fixed, our fit averages to the least-squares fit to the true means at those covariates. With a correctly specified model, it therefore averages to the true means. Our estimated contrast then averages to the true contrast for the covariates we drew. We prove the exact fixed-covariate statement below.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Blame us teachers. In a lot of classes, you do the math assuming you’re using a correctly specified model. Then you learn some techniques for choosing a model that isn’t obviously misspecified. The message people get is to put a little effort into choosing a model, then act as if it were correctly specified. That doesn’t work.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>This isn’t just my own metaphorical language. These are really called <em>paths</em> in statistical theory.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>There’s no need to restrict <span class="math inline">t</span> to <span class="math inline">[0,1]</span>. For <span class="math inline">t&gt;1</span>, we keep going past the medians. For <span class="math inline">t&lt;0</span>, we’re walking in the opposite direction. The whole path is shown as an orange line on the contour plot.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>We are talking about minimizing the sum and average of squared errors interchangeably. Why does that difference not matter? <em>Hint</em>. Why is the value of <span class="math inline">x</span> that minimizes <span class="math inline">f(x)=x^2</span> the same as the value of <span class="math inline">x</span> that minimizes <span class="math inline">10x^2</span> and <span class="math inline">x^2/10</span>?<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>See <a href="#sec-check-in-model" class="quarto-xref">Section&nbsp;6.1</a>.<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn7"><p>See <a href="#sec-check-in-model" class="quarto-xref">Section&nbsp;6.1</a> for a one-observation example showing why random covariates can shift the unconditional mean of <span class="math inline">\hat\mu</span> away from <span class="math inline">\tilde\mu</span> under misspecification.<a href="#fnref7" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</main>
+
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../..";
+window._ojs.paths.runtimeToRoot = "../../../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        const annoteTargets = window.document.querySelectorAll('.code-annotation-anchor');
+        for (let i=0; i<annoteTargets.length; i++) {
+          const annoteTarget = annoteTargets[i];
+          const targetCell = annoteTarget.getAttribute("data-target-cell");
+          const targetAnnotation = annoteTarget.getAttribute("data-target-annotation");
+          const contentFn = () => {
+            const content = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+            if (content) {
+              const tipContent = content.cloneNode(true);
+              tipContent.classList.add("code-annotation-tip-content");
+              return tipContent.outerHTML;
+            }
+          }
+          const config = {
+            allowHTML: true,
+            content: contentFn,
+            onShow: (instance) => {
+              selectCodeLines(instance.reference);
+              instance.reference.classList.add('code-annotation-active');
+              window.tippy.hideAll();
+            },
+            onHide: (instance) => {
+              unselectCodeLines();
+              instance.reference.classList.remove('code-annotation-active');
+            },
+            maxWidth: 300,
+            delay: [50, 0],
+            duration: [200, 0],
+            offset: [5, 10],
+            arrow: true,
+            appendTo: function(el) {
+              return el.parentElement.parentElement.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'quarto',
+            placement: 'right',
+            popperOptions: {
+              modifiers: [
+              {
+                name: 'flip',
+                options: {
+                  flipVariations: false, // true by default
+                  allowedAutoPlacements: ['right'],
+                  fallbackPlacements: ['right', 'top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left'],
+                },
+              },
+              {
+                name: 'preventOverflow',
+                options: {
+                  mainAxis: false,
+                  altAxis: false
+                }
+              }
+              ]        
+            }      
+          };
+          window.tippy(annoteTarget, config); 
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> 
+
+
+
+
+</body></html>

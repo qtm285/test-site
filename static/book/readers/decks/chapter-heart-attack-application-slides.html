@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Application: Profit vs.&nbsp;Outcomes in Heart Attack Patients</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="chapter-heart-attack-application-slides_files/libs/clipboard/clipboard.min.js"></script>
+<script src="chapter-heart-attack-application-slides_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="chapter-heart-attack-application-slides_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="chapter-heart-attack-application-slides_files/libs/quarto-html/popper.min.js"></script>
+<script src="chapter-heart-attack-application-slides_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="chapter-heart-attack-application-slides_files/libs/quarto-html/anchor.min.js"></script>
+<link href="chapter-heart-attack-application-slides_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="chapter-heart-attack-application-slides_files/libs/quarto-html/quarto-syntax-highlighting-2580600059c70f820f905c63c19e7fd5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="chapter-heart-attack-application-slides_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="chapter-heart-attack-application-slides_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="chapter-heart-attack-application-slides_files/libs/bootstrap/bootstrap-4271b3f2f322423999a186ef12167630.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="chapter-heart-attack-application-slides_files/libs/quarto-contrib/image-toggle-1.0.0/image-toggle.js"></script>
+<link href="chapter-heart-attack-application-slides_files/libs/quarto-contrib/image-toggle-1.0.0/image-toggle.css" rel="stylesheet">
+<script src="chapter-heart-attack-application-slides_files/libs/quarto-contrib/linetype-text-1.0.0/linetype-text.js"></script>
+<link href="chapter-heart-attack-application-slides_files/libs/quarto-contrib/linetype-text-1.0.0/linetype-text.css" rel="stylesheet">
+<script src="chapter-heart-attack-application-slides_files/libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="chapter-heart-attack-application-slides_files/libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script src="chapter-heart-attack-application-slides_files/libs/quarto-contrib/nsw-sequence-2.2/sequence.js"></script>
+<link href="chapter-heart-attack-application-slides_files/libs/quarto-contrib/nsw-sequence-2.2/sequence.css" rel="stylesheet">
+<link href="chapter-heart-attack-application-slides_files/libs/quarto-contrib/deck-reader-1.0.0/deck-reader.css" rel="stylesheet">
+<script type="module" src="chapter-heart-attack-application-slides_files/libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="chapter-heart-attack-application-slides_files/libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+<link href="chapter-heart-attack-application-slides_files/libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="chapter-heart-attack-application-slides_files/libs/pagedtable-1.1/js/pagedtable.js"></script>
+<script type="text/x-tex" id="qtm285-macros">
+% Course TeX defaults, shared through include-in-header (Skip, chat#9215600: "macros in
+% a tex file or whatever included in the like, config yaml file as
+% include-in-header"). Edit the definitions here; the script below hands them
+% to KaTeX.
+\providecommand{\invlogit}{\operatorname{logit}^{-1}}
+\providecommand{\E}{\operatorname{E}}
+\providecommand{\V}{\operatorname{V}}
+\providecommand{\Var}{\operatorname{V}}
+\providecommand{\sd}{\operatorname{sd}}
+\providecommand{\hVar}{\widehat{\operatorname{V}}}
+\providecommand{\bias}{\operatorname{bias}}
+\providecommand{\Cov}{\operatorname{Cov}}
+\providecommand{\argmin}{\operatorname*{argmin}}
+\providecommand{\qqtext}[1]{\quad\text{#1}\quad}
+\providecommand{\sb}[1]{[#1]}
+\providecommand{\p}[1]{(#1)}
+\providecommand{\cb}[1]{\{#1\}}
+\providecommand{\pp}[1]{\left(#1\right)}
+\providecommand{\sbb}[1]{\left[#1\right]}
+\providecommand{\cbb}[1]{\left\{#1\right\}}
+\newcommand{\se}[1]{\mathrm{se}_{#1}}
+\newcommand{\ind}[1]{1_{\{#1\}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\model}{\mathcal{M}}
+\newcommand{\all}{\text{all}}
+\newcommand{\lcb}[1]{\color{gray}\left\{ \color{black} #1 \color{gray} \right\} \color{black}}
+% KaTeX reads # inside a macro body as an argument marker, so colour hexes spell # as \hashmark.
+\newcommand{\hashmark}{#}
+\newcommand{\pcb}[1]{\color{\hashmark EF476F}\left\{ \color{black} #1 \color{\hashmark EF476F} \right\} \color{black}}
+\newcommand{\tcb}[1]{\color{\hashmark118AB2}\left\{ \color{black} #1 \color{\hashmark118AB2} \right\} \color{black}}
+
+\newcommand{\mapbg}{\color{\hashmark06D6A0}}
+\newcommand{\polla}{\color{\hashmark073B4C}}
+\newcommand{\pollb}{\color{\hashmark EF476F}}
+\newcommand{\pollc}{\color{\hashmark118AB2}}
+\newcommand{\polld}{\color{\hashmark06D6A0}}
+\newcommand{\polle}{\color{\hashmark FFD166}}
+\newcommand{\groupa}{\color{\hashmark F8766D}}
+\newcommand{\groupb}{\color{\hashmark00BFC4}}
+\newcommand{\faded}{\color{\hashmark404040}}
+
+\newcommand{\inmapbg}[1]{\textcolor{\hashmark06D6A0}{#1}}
+\newcommand{\inpolla}[1]{\textcolor{\hashmark073B4C}{#1}}
+\newcommand{\inpollb}[1]{\textcolor{\hashmark EF476F}{#1}}
+\newcommand{\inpollc}[1]{\textcolor{\hashmark118AB2}{#1}}
+\newcommand{\inpolld}[1]{\textcolor{\hashmark06D6A0}{#1}}
+\newcommand{\inpolle}[1]{\textcolor{\hashmark FFD166}{#1}}
+\newcommand{\ingroupa}[1]{\textcolor{\hashmark F8766D}{#1}}
+\newcommand{\ingroupb}[1]{\textcolor{\hashmark00BFC4}{#1}}
+
+\newcommand{\inred}[1]{\ingroupa{#1}}
+\newcommand{\ingreen}[1]{\ingroupb{#1}}
+\newcommand{\inblue}[1]{\textcolor{\hashmark0000FF}{#1}}
+\newcommand{\inmidnight}[1]{\inpolla{#1}}
+\newcommand{\inpink}[1]{\inpollb{#1}}
+\newcommand{\inteal}[1]{\inpollc{#1}}
+\newcommand{\inpurple}[1]{\textcolor{\hashmark A020F0}{#1}}
+\newcommand{\ingray}[1]{\textcolor{\hashmark969696}{#1}}
+
+\newcommand{\alert}[1]{\textcolor{\hashmark808080}{#1}}
+\newcommand{\faint}[1]{\textcolor{\hashmark808080}{#1}}
+\newcommand{\veryfaint}[1]{\textcolor{\hashmark C0C0C0}{#1}}
+
+\newcommand{\with}{\ingroupb{\text{degree}}}
+\newcommand{\without}{\ingroupa{\text{no degree}}}
+
+\newcommand{\explain}[2]{\overset{\texttip{\small{\text{?}}}{#2}}{#1}}
+\newcommand{\mathexplain}[2]{\overset{\mathtip{\small{\text{?}}}{#2}}{#1}}
+\newcommand{\explainwith}[3]{\overset{\texttip{\small{\text{#1}}}{#3}}{#2}}
+\newcommand{\mathexplainwith}[3]{\overset{\mathtip{\small{\text{#1}}}{#3}}{#2}}
+
+\newcommand{\wone}{\overset{\veryfaint{w}}{1}}
+\newcommand{\wzero}{\overset{\veryfaint{w}}{0}}
+\newcommand{\xone}{\overset{\veryfaint{x}}{1}}
+\newcommand{\xzero}{\overset{\veryfaint{x}}{0}}
+
+\newcommand{\Deltaall}{\Delta_{\text{all}}}
+\newcommand{\mua}[1]{\ingroupa{\mu(0, #1)}}
+\newcommand{\mub}[1]{\ingroupb{\mu(1, #1)}}
+\newcommand{\pa}[1]{\ingroupa{p_{#1 \mid 0}}}
+\newcommand{\pb}[1]{\ingroupb{p_{#1 \mid 1}}}
+\newcommand{\pall}[1]{\inpurple{p_{#1}}}
+\newcommand{\hmua}[1]{\ingroupa{\hat\mu(0, #1)}}
+\newcommand{\hmub}[1]{\ingroupb{\hat\mu(1, #1)}}
+\newcommand{\tmua}[1]{\ingroupa{\tilde\mu(0, #1)}}
+\newcommand{\tmub}[1]{\ingroupb{\tilde\mu(1, #1)}}
+\newcommand{\effect}[1]{\mub{#1}-\mua{#1}}
+\newcommand{\heffect}[1]{\hmub{#1}-\hmua{#1}}
+</script>
+<script>
+// Hand the definitions above to KaTeX.
+//
+// Pandoc's KaTeX loop and Quarto's typesetMath both call katex.render with an
+// empty macros object of their own, so no configuration reaches them; the seam
+// is katex.render itself. This wraps it once, before those loops run (a window
+// capture listener fires ahead of every document listener), and defines the
+// macros into whatever macros object each call carries. A page that also loads
+// the tlda base set wraps katex.render after this, so its shared object arrives
+// here and receives any course definitions it lacks.
+(function () {
+  var tex = document.getElementById('qtm285-macros').textContent
+  // Compile the defaults in their own KaTeX namespace. TeX parameter text
+  // preserves the declared arity even when the replacement ignores an argument.
+  var declarations = tex.replace(
+    /^[ \t]*\\(?:newcommand|providecommand|renewcommand)\s*\{\s*(\\[A-Za-z]+)\s*\}\s*(?:\[(\d)\])?/gm,
+    function (_, name, arity) {
+      var parameters = ''
+      for (var i = 1; i <= Number(arity || 0); i++) parameters += '#' + i
+      return '\\gdef' + name + parameters
+    }
+  )
+  var defaults
+  var seeded = typeof WeakSet === 'function' ? new WeakSet() : null
+  function seed(macros) {
+    if (seeded && seeded.has(macros)) return
+    if (!defaults) {
+      var compiled = {}
+      window.katex.renderToString(declarations, {
+        macros: compiled, globalGroup: true, throwOnError: true
+      })
+      defaults = compiled
+    }
+    for (var name of Object.keys(defaults)) {
+      if (!Object.prototype.hasOwnProperty.call(macros, name)) macros[name] = defaults[name]
+    }
+    if (seeded) seeded.add(macros)
+  }
+  function install() {
+    if (!window.katex || !window.katex.render || window.katex.render.__qtm285) return
+    var inner = window.katex.render
+    var wrapped = function (input, el, opts) {
+      opts = opts || {}
+      if (!opts.macros) opts.macros = {}
+      seed(opts.macros)
+      return inner.call(window.katex, input, el, opts)
+    }
+    wrapped.__qtm285 = true
+    window.katex.render = wrapped
+  }
+  window.addEventListener('DOMContentLoaded', install, true)
+})()
+</script>
+<script>
+// GENERATED by bin/generate-katex-macros.mjs from the tlda repo's
+// shared/katex-base-macros.mjs. Do not edit here -- edit the source and
+// re-run the generator, or the two copies drift and the book renders
+// different mathematics from the app.
+//
+// Course-side entries below are NOT generated and NOT in the tlda
+// source: \rmse, \MSE, \class, \texttip, \mathtip, \unicode. Edit them here.
+
+// Universal KaTeX base macros — given to everybody, superseded by a paper's own
+// extracted definitions.
+//
+// KaTeX has NO `\usepackage` mechanism and ships only a fixed built-in macro set
+// (plus the mhchem contrib). So commands provided by the LaTeX `physics` package
+// — \qty, \norm, \abs, \grad, the \q… text helpers, etc. — are unknown to KaTeX
+// unless we define them. This file is that physics.sty → KaTeX port.
+//
+// It contains ONLY commands that live in a package (nothing a paper writes in its
+// own preamble). Paper-specific macros (\chis, \hgamma, \dzetase, …) come from the
+// build's `*-macros.json` extraction and override anything here via merge order:
+//   { ...baseMacros, ...extractedPaperMacros }
+//
+// Single source of truth: imported by the browser renderer (src/katexMacros.ts)
+// and the server-side chat linter (mcp-server/fleet-tools.mjs).
+
+// Bare is fixed, starred stretches. KaTeX has no \DeclarePairedDelimiter and no
+// \@ifstar, so the star is read here by peeking at the next token.
+function pairedDelimiter(open, close) {
+  return (ctx) => {
+    const next = ctx.future()
+    if (next && next.text === "*") {
+      ctx.popToken()
+      return `\\left${open}#1\\right${close}`
+    }
+    return `${open}#1${close}`
+  }
+}
+
+// TeX source of a consumed group, spaces intact. Token texts alone lose
+// whitespace (the lexer skips it); the token offsets recover it exactly.
+// Falls back to joined texts if the lexer internals ever move.
+function groupSource(toks) {
+  // A group consumed inside a macro mixes tokens from two inputs: the macro
+  // body and the arguments substituted into it. \explainwith{🍽}… hands
+  // \texttip the group \small{\text{🍽}}, whose outer tokens come from the
+  // body and whose 🍽 comes from the page; slicing the body from the first
+  // token to the last returns \small{\text{#1}}, and KaTeX reads that #1 as
+  // a parameter of the expansion. So each token is taken from its own input,
+  // and the text between two tokens is kept only when both come from the
+  // same input and only whitespace lies between them.
+  let out = '';
+  let prev = null;
+  for (let i = toks.length - 1; i >= 0; i--) {
+    const t = toks[i];
+    const loc = t.loc;
+    const input = loc && loc.lexer && loc.lexer.input;
+    const own = typeof input === 'string' && loc.start != null && loc.end != null;
+    if (own && prev && prev.lexer === loc.lexer && loc.start >= prev.end) {
+      const gap = input.slice(prev.end, loc.start);
+      if (/^\s*$/.test(gap)) out += gap;
+      else if (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(t.text)) out += ' ';
+    } else if (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(t.text)) {
+      out += ' ';
+    }
+    out += own ? input.slice(loc.start, loc.end) : t.text;
+    prev = own ? loc : null;
+  }
+  return out;
+}
+
+// Tip payload encoding for the hover script below. The tip TeX travels
+// in an htmlData attribute, whose values split on commas and take no
+// escapes, so raw TeX cannot ride there. Unpadded base64url carries
+// arbitrary TeX (dollars, commas, braces, backslashes) in [A-Za-z0-9-_].
+function tipEncode(str) {
+  const bytes = new TextEncoder().encode(str)
+  let bin = ''
+  bytes.forEach((b) => { bin += String.fromCharCode(b) })
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+// The one trust rule for course math. KaTeX gates its html extension
+// (\htmlClass, \htmlData, \htmlId, \htmlStyle, \href, \url,
+// \includegraphics) on this callback; anything it rejects renders as
+// an unsupported-command error rather than HTML. Only the commands
+// our own macros emit are admitted, and only in the shapes they emit:
+// fragment classes, lone data-tip attributes, and data-tip plus a
+// data-mode of math (the mathtip marker). Strict is untouched.
+function tldaTrust(ctx) {
+  if (ctx.command === '\\htmlClass') {
+    return typeof ctx.class === 'string' &&
+      ctx.class.split(/\s+/).every((c) => c === 'fragment')
+  }
+  if (ctx.command === '\\htmlData') {
+    const attrs = ctx.attributes || {}
+    const keys = Object.keys(attrs)
+    // Numeric fragment grouping only: exactly that one attribute, digits
+    // only. Deliberately not a general data-* admission.
+    if (keys.length === 1 && keys[0] === 'data-fragment-index') {
+      return /^\d+$/.test(String(attrs['data-fragment-index']))
+    }
+    return keys.length <= 2 &&
+      ('data-tip' in attrs) &&
+      keys.every((k) => k === 'data-tip' || k === 'data-mode') &&
+      (!('data-mode' in attrs) || attrs['data-mode'] === 'math')
+  }
+  return false
+}
+window.__tldaKatexMacros = {
+  // physics: text spacers (\q… family)
+  "\\qq": "\\quad\\text{#1}\\quad",
+  // physics spells this one both ways and the long form is the one the course
+  // actually writes -- 358 uses against \qq's handful. It was absent here, so a
+  // course moving to KaTeX would have lost all 358 SILENTLY: an undefined macro
+  // renders as literal text with a clean console. Same expansion as \qq; they
+  // are the same command in physics.
+  "\\qqtext": "\\quad\\text{#1}\\quad",
+  "\\qwhere": "\\quad\\text{where}\\quad",
+  "\\qfor": "\\quad\\text{for}\\quad",
+  "\\qand": "\\quad\\text{and}\\quad",
+  "\\qor": "\\quad\\text{or}\\quad",
+  "\\qthen": "\\quad\\text{then}\\quad",
+  "\\qif": "\\quad\\text{if}\\quad",
+  "\\qelse": "\\quad\\text{else}\\quad",
+  "\\qotherwise": "\\quad\\text{otherwise}\\quad",
+  "\\qgiven": "\\quad\\text{given}\\quad",
+  "\\qall": "\\quad\\text{for all}\\quad",
+  "\\qsince": "\\quad\\text{since}\\quad",
+  "\\qlet": "\\quad\\text{let}\\quad",
+  "\\qimplies": "\\quad\\Rightarrow\\quad",
+  "\\qas": "\\quad\\text{as}\\quad",
+  "\\qc": ",",
+
+  // physics: delimiters & operators
+  // \qty dispatches on its delimiter: \qty(x) → (x), \qty[x] → [x], and
+  // \qty{x} keeps visible braces. The old "" no-op was exact for parens and
+  // brackets but dropped the curlies — 288 such sites in the course, rendering
+  // bare content where physics puts braces. KaTeX binds the following group to
+  // #1 once the expansion names it, so only the curly branch needs one.
+  "\\qty": (ctx) => {
+    const next = ctx.future();
+    if (next && next.text === '{') {
+      return '\\left\\{#1\\right\\}';
+    }
+    return '';
+  },
+  "\\abs": "\\left|#1\\right|",
+  "\\norm": "\\left\\|#1\\right\\|",
+  "\\eval": "\\left.#1\\right|",
+  "\\order": "\\mathcal{O}\\left(#1\\right)",
+  "\\dv": "\\frac{d#1}{d#2}",
+  "\\pdv": "\\frac{\\partial #1}{\\partial #2}",
+  "\\fdv": "\\frac{\\delta #1}{\\delta #2}",
+  "\\bra": "\\left\\langle #1\\right|",
+  "\\ket": "\\left|#1\\right\\rangle",
+  "\\braket": "\\left\\langle #1\\middle|#2\\right\\rangle",
+  "\\expval": "\\left\\langle #1\\right\\rangle",
+  "\\ev": "\\left\\langle #1\\right\\rangle",
+  "\\comm": "\\left[#1,\\,#2\\right]",
+  "\\acomm": "\\left\\{#1,\\,#2\\right\\}",
+  "\\vb": "\\mathbf{#1}",
+  "\\vbu": "\\hat{#1}",
+  "\\grad": "\\nabla",
+  "\\curl": "\\nabla\\times",
+  // physics defines \cross and this port had omitted it, so it would have gone
+  // silently literal at the renderer switch. Found by the used-minus-defined
+  // gate rather than by anyone noticing a formula.
+  "\\cross": "\\times",
+  // Course shorthands that arrive undefined: single-use spellings, each with one
+  // meaning in the tree. Defined here (not edited at the call sites) per the
+  // course owner's call — the call sites render literal-or-red without them,
+  // and these restore the evidently intended mathematics.
+  "\\rmse": "\\operatorname{rmse}",
+  "\\MSE": "\\operatorname{MSE}",
+  // reveal.js fragment wrapper. Emits a real fragment class so reveal
+  // steps the content on decks; in the book the span is inert (no
+  // reveal runtime, no fragment styling) and the content reads as
+  // before. Any other class name falls back to bare content.
+  "\\class": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    const cls = groupSource(args[0]).trim();
+    if (cls === 'fragment') {
+      return '\\htmlClass{fragment}{' + groupSource(args[1]) + '}';
+    }
+    // fragment=N puts both cells of an aligned row in one reveal step:
+    // reveal groups fragments sharing a data-fragment-index. KaTeX emits
+    // htmlClass and htmlData on separate nested spans, so the index is
+    // carried here and the fragment class is added after render, below.
+    const grouped = cls.match(/^fragment=(\d+)$/);
+    if (grouped) {
+      return '\\htmlData{fragment-index=' + grouped[1] + '}{' + groupSource(args[1]) + '}';
+    }
+    ctx.pushTokens(args[1]);
+    return '';
+  },
+  "\\tr": "\\operatorname{Tr}",
+  "\\Tr": "\\operatorname{Tr}",
+  "\\rank": "\\operatorname{rank}",
+  "\\diag": "\\operatorname{diag}",
+  "\\sgn": "\\operatorname{sgn}",
+
+  // The course's \DeclareMathOperator declarations, as plain entries. KaTeX has
+  // no \DeclareMathOperator and fails silently on it -- literal text, no console
+  // error -- so the operators have to live here instead.
+  //
+  // Skip, 2026-09-12: "um just define \E to be \operatorname{E} no? ... like
+  // it's not that hard?" It is not. The alarming 2,577-call-site number came
+  // from costing a TeX-level rewrite, where \newcommand vs \renewcommand is
+  // fragile -- one line changed there killed eight working operators while the
+  // error count went from 1 to 0. Here each declaration is one string and no
+  // call site changes at all.
+  //
+  // \argmin is defined by stock KaTeX; a later key wins, which is what makes
+  // redefining it safe here and was NOT safe in the TeX route.
+  "\\E": "\\operatorname{E}",
+  "\\P": "\\operatorname{P}",
+  "\\V": "\\operatorname{V}",
+  "\\Var": "\\operatorname{V}",
+  "\\Cov": "\\operatorname{Cov}",
+  "\\CATE": "\\operatorname{CATE}",
+  "\\RMSE": "\\operatorname{RMSE}",
+  "\\sd": "\\operatorname{sd}",
+  "\\bias": "\\operatorname{bias}",
+  "\\argmin": "\\operatorname{argmin}",
+  "\\invlogit": "\\operatorname{logit}^{-1}",
+  "\\hVar": "\\widehat{\\operatorname{V}}",
+
+  // Course annotations: \explain{X}{tip} is \overset{\texttip{marker}{tip}}{X}
+  // (and \mathexplain the math-mode twin). The marker renders; the tip
+  // rides encoded in a data-tip attribute (plus a data-mode marker on the
+  // math-mode twin) for the hover script below,
+  // which typesets it with this same KaTeX. Encoding (not parsing)
+  // carries dollars, commas and braces through the attribute intact.
+  "\\texttip": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    return '\\htmlData{tip=' + tipEncode(groupSource(args[1])) + '}{' + groupSource(args[0]) + '}';
+  },
+  "\\mathtip": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    return '\\htmlData{tip=' + tipEncode(groupSource(args[1])) + ',mode=math}{' + groupSource(args[0]) + '}';
+  },
+  // MathJax's [tex]/unicode package. KaTeX has no
+  // \unicode: hex or decimal becomes the character, anything else renders as
+  // text rather than literal backslash-soup. (The course's `r square` /
+  // `r triangle` / `r circle` shapes are not valid \unicode args —
+  // decimal-or-hex only — and the real glyph mapping is a content call, not this.)
+  "\\unicode": (ctx) => {
+    const raw = groupSource(ctx.consumeArgs(1)[0]);
+    const m = raw.match(/^x([0-9a-fA-F]{1,6})$/) || raw.match(/^([0-9]{1,7})$/);
+    if (m) {
+      const cp = parseInt(m[1], m[0][0] === 'x' ? 16 : 10);
+      if (cp <= 0x10ffff) {
+        return String.fromCodePoint(cp);
+      }
+    }
+    return `\\text{${raw}}`;
+  },
+
+  // Paired delimiters. Skip, 2026-09-12: "i said \p \cb \sb".
+  //
+  // Bare is fixed, starred stretches -- he uses * for tacit \left\right
+  // consistently. KaTeX has no \DeclarePairedDelimiter and no \@ifstar, so the
+  // star is read by a function macro peeking at the next token. Verified
+  // against KaTeX 0.16.47, including the counterfactual that a BARE macro on
+  // tall content stays fixed, so the check is not merely detecting \frac.
+  "\\p": pairedDelimiter("(", ")"),
+  "\\sb": pairedDelimiter("[", "]"),
+  "\\cb": pairedDelimiter("\\{", "\\}"),
+}
+</script>
+<script>
+// Give KaTeX the course's macro set.
+//
+// pandoc emits its own render loop and hardcodes `var macros = []` inside it --
+// function-scoped, unreachable from config, and there is no Quarto option that
+// reaches it either. Quarto's own re-render helper (window.Quarto.typesetMath)
+// hardcodes the same empty array. So the macros cannot be delivered by
+// configuration on the plain-HTML path; the only seam is katex.render itself,
+// which both of those call.
+//
+// This wraps it. The capture listener below fires before pandoc's
+// document-level bubble listener even when registered later; katex.min.js
+// is deferred, so by DOMContentLoaded it has executed and window.katex exists.
+//
+// Deliberately does NOT override a caller that supplied its own non-empty macros
+// object -- that is somebody meaning something specific, and this is a default.
+// Trust gets the same treatment: a supplied value wins, otherwise
+// the course allowlist above. Strict is untouched.
+(function () {
+  function install() {
+    if (!window.katex || !window.katex.render || window.__tldaKatexShimmed) return
+    var base = window.__tldaKatexMacros
+    if (!base) { console.error('[tlda] katex macro set missing; math will render without it'); return }
+    var inner = window.katex.render.bind(window.katex)
+    // One shared object, because KaTeX writes \def definitions back into it and
+    // they are expected to persist across calls within a page.
+    var shared = {}
+    for (var k in base) shared[k] = base[k]
+    window.katex.render = function (tex, el, opts) {
+      opts = opts || {}
+      if (!opts.macros || Object.keys(opts.macros).length === 0) opts.macros = shared
+      if (opts.globalGroup === undefined) opts.globalGroup = true
+      if (opts.trust == null) opts.trust = tldaTrust
+      const out = inner(tex, el, opts)
+      // Reveal reads data-fragment-index from the .fragment node itself,
+      // and KaTeX cannot put the class and the index on one span, so the
+      // class is added here -- scoped to the element just rendered.
+      if (el && el.querySelectorAll) {
+        el.querySelectorAll('[data-fragment-index]').forEach(function (n) {
+          if (/^\d+$/.test(n.getAttribute('data-fragment-index') || '')) n.classList.add('fragment')
+        })
+      }
+      return out
+    }
+    window.__tldaKatexShimmed = true
+  }
+  // Capture fires before pandoc's document-level bubble listener;
+  // immediate call if the document is already parsed.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, true)
+  else install()
+})()
+</script>
+<style>
+/* Explanation hover tips (see the script below). No visual change to
+   the equation itself besides the help cursor on the marker. */
+[data-tip] { cursor: help; position: relative; z-index: 1; }
+#tlda-tip {
+  position: fixed; z-index: 60; display: none; max-width: min(34em, 90vw);
+  background: #fff; color: #222; border: 1px solid #888; border-radius: 6px;
+  padding: .5em .7em; box-shadow: 0 4px 18px rgba(0,0,0,.25);
+  font-size: .85rem; line-height: 1.35; pointer-events: none;
+}
+#tlda-tip.on { display: block; }
+.tlda-tip-err { color: #c00; font-weight: bold; }
+</style>
+<script>
+// Explanation hovers. Marker spans carry the tip as encoded TeX in
+// data-tip (see \texttip above); this typesets it with the page KaTeX
+// on hover. Delegated listeners: no per-element binding, survives math
+// re-renders. Markers inside unrevealed fragments are skipped.
+(function () {
+  function markerOf(node) {
+    while (node && node !== document) {
+      if (node.getAttribute && node.getAttribute('data-tip') != null) return node
+      node = node.parentNode
+    }
+    return null
+  }
+  // Hidden markers never open: display:none ancestors (non-current slides)
+  // anywhere, plus any unrevealed ancestor fragment up to the reveal root —
+  // a visible inner fragment beneath a hidden outer stays hidden. The
+  // fragment walk runs only inside a reveal deck (book fragment spans never
+  // gain .visible, so it is deck-only there).
+  function isHidden(marker) {
+    if (marker.getClientRects().length === 0) return true
+    if (marker.closest && marker.closest('.reveal')) {
+      let node = marker.parentNode
+      while (node && node !== document) {
+        if (node.classList && node.classList.contains('reveal')) break
+        if (node.classList && node.classList.contains('fragment') && !node.classList.contains('visible')) return true
+        node = node.parentNode
+      }
+    }
+    return false
+  }
+  function tipDecode(s) {
+    const b64 = s.replace(/-/g, '+').replace(/_/g, '/')
+    const bin = atob(b64)
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
+    return new TextDecoder().decode(bytes)
+  }
+  function errSpan(text, detail) {
+    const err = document.createElement('span')
+    err.className = 'tlda-tip-err'
+    err.textContent = text
+    err.title = String(detail)
+    return err
+  }
+  // Mixed mode (texttip): text with $...$ math. Math mode (mathtip): the
+  // whole tip is math. Failed math shows an explicit error naming the
+  // failure; it never substitutes raw TeX silently.
+  function renderTip(tex, mode, box) {
+    box.textContent = ''
+    if (mode === 'math') {
+      const s = document.createElement('span')
+      box.appendChild(s)
+      try { window.katex.render(tex, s, {}) }
+      catch (e) { s.appendChild(errSpan('(math error)', (e && e.message) || e)) }
+      return
+    }
+    const parts = tex.split(/(?<!\\)\$/)
+    parts.forEach((seg, i) => {
+      if (seg === '') return
+      if (i % 2 === 1) {
+        const s = document.createElement('span')
+        box.appendChild(s)
+        try { window.katex.render(seg, s, {}) }
+        catch (e) { s.appendChild(errSpan('(math error)', (e && e.message) || e)) }
+      } else {
+        box.appendChild(document.createTextNode(seg))
+      }
+    })
+  }
+  var box = null
+  var current = null
+  function open(marker) {
+    if (!window.katex) return
+    if (isHidden(marker)) { close(); return }
+    const payload = marker.getAttribute('data-tip')
+    if (!payload) return
+    if (box && box.classList.contains('on') && current === marker) return
+    if (!box) {
+      box = document.createElement('div')
+      box.id = 'tlda-tip'
+      document.body.appendChild(box)
+    }
+    current = marker
+    try {
+      renderTip(tipDecode(payload), marker.getAttribute('data-mode'), box)
+    } catch (e) {
+      box.textContent = ''
+      box.appendChild(errSpan('(tip error)', (e && e.message) || e))
+    }
+    var r = marker.getBoundingClientRect()
+    box.classList.add('on')
+    var bw = box.offsetWidth, bh = box.offsetHeight
+    var x = Math.min(Math.max(8, r.left + r.width / 2 - bw / 2), window.innerWidth - bw - 8)
+    var y = r.top - bh - 10
+    if (y < 8) y = r.bottom + 10
+    box.style.left = x + 'px'
+    box.style.top = y + 'px'
+  }
+  function close() {
+    current = null
+    if (box) box.classList.remove('on')
+  }
+  document.addEventListener('mouseover', (e) => {
+    const m = markerOf(e.target)
+    if (m) open(m); else close()
+  })
+  document.addEventListener('mouseout', (e) => {
+    const m = markerOf(e.target)
+    if (m && !(e.relatedTarget && m.contains(e.relatedTarget))) close()
+  })
+  // Touch: a tap opens (and stays until tap elsewhere, scroll, or slide).
+  document.addEventListener('click', (e) => {
+    const m = markerOf(e.target)
+    if (m) open(m); else close()
+  })
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close() })
+  window.addEventListener('scroll', close, true)
+  window.addEventListener('resize', close)
+  // Reveal (a body-end synchronous script) exists by DOMContentLoaded, so
+  // the slide/fragment dismissal binds there rather than at parse time.
+  function bindReveal() {
+    if (!window.Reveal || !Reveal.on) return
+    Reveal.on('slidechanged', close)
+    Reveal.on('fragmenthidden', () => { if (current && isHidden(current)) close() })
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindReveal)
+  else bindReveal()
+})()
+
+</script>
+
+  <script defer="" src="../katex-assets/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <link rel="stylesheet" href="../katex-assets/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="chapter-heart-attack-application-slides.html"><i class="bi bi-file-slides"></i>RevealJS (tlda-labs/tlda)</a></li></ul></div><div class="quarto-other-links"><h2>Other Links</h2><ul><li><a href="../../decks/chapter-heart-attack-application-slides.html"><i class="bi bi-link-45deg"></i>Slides</a></li></ul></div></div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Application: Profit vs.&nbsp;Outcomes in Heart Attack Patients</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<style>
+.reveal { background: #ffffff; }
+</style>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href=""></a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href=""></a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href=""></a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<ul>
+<li>We’re going to get started looking at real question in health policy.</li>
+<li><strong>Vague Question</strong>. Do for-profit hospitals prioritize profit over patient outcomes?</li>
+<li>We’ll read two papers that address this question in the context of treatment for heart attacks.
+<ul>
+<li><a href="https://qtm285-1.github.io/assets/borrowed/shah2007mci.pdf">Shah et al.&nbsp;(2007)</a></li>
+<li><a href="https://arxiv.org/pdf/2311.00568">Kim et al.&nbsp;(2023)</a></li>
+</ul></li>
+<li>See <a href="#sec-what-to-read" class="quarto-xref">Section&nbsp;4</a> for guidance on reading them.</li>
+</ul>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="hidden">
+<p>$$ \newcommand{X}{} \newcommand{Y}{} % A hex digit after # inside a macro body is eaten by build-time expansion, so digit-leading hexes spell # via . </p>
+<p>$$</p>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+
+</div>
+</div>
+</div>
+</section>
+<section id="the-heart-attack-context" class="level2">
+<h2 class="anchored" data-anchor-id="the-heart-attack-context">The Heart-Attack Context</h2>
+<ul>
+<li>There are many different treatments for heart attacks.
+<ul>
+<li><em>Percutaneous coronary intervention</em> (PCI) is one that is reimbursed well by Medicare.<br>
+</li>
+<li>If for-profit hospitals are choosing treatments to make money,<br>
+they might choose PCI when non-profit hospitals wouldn’t.</li>
+</ul></li>
+<li>To analyze this, we can look at medical records. We have data like this.
+<ul>
+<li><span class="math inline">Y_i</span>, our outcome, indicates whether the patient was treated with PCI.</li>
+<li><span class="math inline">X_i</span>, our covariate, describes the patient and the hospital they were treated at.</li>
+<li><span class="math inline">W_i</span>, our treatment, indicates whether that was a <span class="groupb">for-profit hospital</span> or a <span class="groupa">non-profit hospital</span>.</li>
+</ul></li>
+<li>We’ll think of this as a sample from some population <span class="math inline">w_1,x_1,y_1 \ldots w_n,x_n,y_n</span>.</li>
+<li>And we’ll think of each of these as having two potential outcomes.
+<ul>
+<li><span class="math inline">y_j(0)</span> is 1 if the patient would receive PCI at a non-profit hospital. 0 otherwise.</li>
+<li><span class="math inline">y_j(1)</span> is 1 if the patient would receive PCI at a for-profit hospital. 0 otherwise.</li>
+<li><span class="math inline">\tau_j = y_j(1) - y_j(0)</span> is the effect of for-profit status on what they receive.
+<ul>
+<li><span class="math inline">\tau_j = 0</span> if the treatment would be the same regardless of hospital type.</li>
+<li><span class="math inline">\tau_j = 1</span> if they’d get PCI at a for-profit hospital but not a non-profit hospital.</li>
+<li><span class="math inline">\tau_j = -1</span> if they’d get PCI at a non-profit hospital but not a for-profit hospital.</li>
+</ul></li>
+</ul></li>
+<li>To summarize these effects, we can average over groups in the population. <span class="math display">
+\color{gray}
+\begin{aligned}
+\tau_j
+&amp;\overset{\texttip{\small{\text{?}}}{The effect of for-profit status on patient $j$ receiving PCI}}{=}
+\textcolor{#00BFC4}{y_j(1)} - \textcolor{#F8766D}{y_j(0)} &amp;&amp; \text{ is the effect on patient } j \\   
+\text{ATE}
+&amp;\overset{\texttip{\small{\text{?}}}{The average effect for all patients in our population}}{=}
+\textcolor{#A020F0}{\frac{1}{m} \sum_{j=1}^m} \color{gray}\left\{ \color{black}  \textcolor{#00BFC4}{y_j(1)} - \textcolor{#F8766D}{y_j(0)}  \color{gray} \right\} \color{black} \\
+\text{ATT}
+&amp;\overset{\texttip{\small{\text{?}}}{The average effect for the treated patients in our population}}{=}
+\textcolor{#00BFC4}{\frac{1}{m_1} \sum_{j:w_j=1}} \color{gray}\left\{ \color{black}  \textcolor{#00BFC4}{y_j(1)} - \textcolor{#F8766D}{y_j(0)}  \color{gray} \right\} \color{black}
+\end{aligned}
+</span></li>
+</ul>
+</section>
+<section id="assumptions-randomization-and-random-sampling" class="level2">
+<h2 class="anchored" data-anchor-id="assumptions-randomization-and-random-sampling">Assumptions: Randomization and Random Sampling</h2>
+<ul>
+<li>To analyze this, the papers we read effectively make two assumptions.
+<ol type="1">
+<li><em>Random sampling</em>. The observations we have are drawn uniformly-at-random from a population of heart-attack patients <span class="math inline">(w_1,x_1,y_1),\ldots,(w_n,x_n,y_n)</span>.</li>
+<li><em>Randomization of treatment</em>. The treatment <span class="math inline">w_j</span> that each patient receives is determined by a coin flip that comes up heads (for-profit) with probability <span class="math inline">\pi(x_j)</span>. That probability might depend on the patient/hospital characteristics <span class="math inline">x_j</span>, but it’s not affected by anything else.</li>
+</ol></li>
+<li>Both of these are pretty questionable assumptions.
+<ul>
+<li>We could spend a month working through the implications of them being wrong.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></li>
+<li>I think that’d be a cool class. But it’s not something we have time for.</li>
+<li>Let’s buy in. Let’s talk, for now, as if these are true.</li>
+</ul></li>
+</ul>
+</section>
+<section id="about-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="about-the-data">About the Data</h2>
+<ul>
+<li>I’d love to look at the real data, but we don’t have it.
+<ul>
+<li>I contacted one of the authors of <a href="https://arxiv.org/pdf/2311.00568">Kim et al.&nbsp;(2023)</a> and they couldn’t give it to me.</li>
+<li>That’s almost always the case with medical records. It’s a patient privacy thing.</li>
+</ul></li>
+<li>That means we don’t even have the kinds of plots we usually show in class.
+<ul>
+<li>Plots of the outcome against the covariates.</li>
+<li>Histograms of the covariates within each treatment group.</li>
+</ul></li>
+<li>What we do have are the tables in these two papers.
+<ul>
+<li>These have some of the information we’d usually look at.</li>
+<li>e.g., they have the <em>means</em> of the covariates in each treatment group. / - In fact, we’ll work with samples drawn from a <em>fake population</em>.</li>
+<li>We’ll use the same fake population that <a href="https://arxiv.org/pdf/2311.00568">Kim et al.&nbsp;(2023)</a> used to test out their method.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></li>
+</ul></li>
+<li>This’ll let us test out the methods used in these papers.
+<ul>
+<li>And it’ll let us draw our usual plots <em>plus</em> the kind of information we see in the tables we have.</li>
+<li>That’ll help us think about what we can learn from the tables.</li>
+</ul></li>
+</ul>
+</section>
+<section id="fake-data-from-kim-et-al.-2023" class="level2">
+<h2 class="anchored" data-anchor-id="fake-data-from-kim-et-al.-2023">Fake Data from <a href="https://arxiv.org/pdf/2311.00568">Kim et al.&nbsp;(2023)</a></h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">The Idea</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">Generating Covariates</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-3" role="tab" aria-controls="tabset-2-3" aria-selected="false" href="">Assigning Treatment</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-4" role="tab" aria-controls="tabset-2-4" aria-selected="false" href="">Outcomes</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-5-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-5" role="tab" aria-controls="tabset-2-5" aria-selected="false" href="">Putting It All Together</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<ul>
+<li>This sample is ‘sampled with replacement’ from an infinite population.
+<ul>
+<li>Each observation <span class="math inline">(W_i,X_i,Y_i)</span> is an independent random variable.</li>
+<li>The mean of <span class="math inline">Y_i</span> among people in the population with the same <span class="math inline">(W_i,X_i)</span> is <span class="math inline">\mu(W_i,X_i)</span>.</li>
+<li>The probability that a person receives treatment (i.e.&nbsp;that <span class="math inline">W_i=1</span>) is <span class="math inline">\pi(X_i)</span></li>
+</ul></li>
+<li>If you want to get a sense of what this means, take a look at how it’s generated.</li>
+<li>But this isn’t that important. Don’t worry about it unless you want to.</li>
+</ul>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<ul>
+<li>For each of the <span class="math inline">n</span> people in our sample, we generate a <span class="math inline">6</span>-dimensional vector of covariates.
+<ul>
+<li>These have the same distribution, so let’s think about the first one, <span class="math inline">X_1</span>.</li>
+<li>We’ll write <span class="math inline">X_{1i}</span> for the <span class="math inline">i</span>-th component of the vector <span class="math inline">X_1</span>.</li>
+</ul></li>
+<li>The first three are normally distributed with mean <span class="math inline">0</span> and covariances <span class="math inline">\mathop{\mathrm{E}}[X_{1i}X_{1j}] = \Sigma_{ij}</span>.<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a></li>
+<li>The next three are independent of the first three and each other with different distributions.</li>
+<li>Nothing particularly meaningful about any of it.</li>
+</ul>
+<p>If you want to see the data in a table, run this.</p>
+</div>
+<div id="tabset-2-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-3-tab">
+<p><span class="math display">
+\begin{aligned}
+W_i &amp;= \begin{cases}
+1 &amp; \text{ with probability } \pi(x) \\
+0 &amp; \text{ otherwise }
+\end{cases} \\
+\qqtext{for} &amp; \pi(x) = \Phi((x_1^2 + 2x_2^2 - 2x_3^2 - (x_4+1)^3 - .5\log(x_5+10) + x_6 - 1.5)/10)
+\end{aligned}
+</span></p>
+<ul>
+<li>Here you see two curves mapping the real line into the interval <span class="math inline">[0,1]</span>.
+<ul>
+<li>In red, the cumulative distribution function <span class="math inline">\Phi</span> of the standard normal.</li>
+<li>In blue, the inverse logit function <span class="math inline">\mathop{\mathrm{logit^{-1}}}(x)=1/(1+\exp(-x))</span>.</li>
+</ul></li>
+<li>We follow Kim et al.&nbsp;(2023) in using the cumulative distribution of the normal.</li>
+</ul>
+</div>
+<div id="tabset-2-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-4-tab">
+<p><strong>The Mean Function</strong>.</p>
+<p><span id="eq-mu-formula"><span class="math display">
+\begin{aligned}
+\mathop{\mathrm{E}}[Y_i \mid W_i,X_i] &amp;= \mu(W_i,X_i)
+\qqtext{for} &amp;&amp; \mu(w,x) = \mathop{\mathrm{logit^{-1}}}((x_1 + x_2 + x_5)^2) \\
+\end{aligned}
+\tag{1}</span></span></p>
+<ul>
+<li>This isn’t quite what Kim et al.&nbsp;(2023) used.</li>
+<li>I used the inverse logit to map what they used as their mean into the interval <span class="math inline">[0,1]</span>.</li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+\mu(w,x) &amp;= \mathop{\mathrm{logit^{-1}}}((x_1+x_2+x_5)^2) &amp;&amp; \text{ours} \\
+\mu(w,x) &amp;= (x_1+x_2+x_5)^2 &amp;&amp; \text{Kim et al.}
+\end{aligned}
+</span></p>
+<p><strong>Binary</strong>.</p>
+<ul>
+<li>The actual outcome we’re talking about is binary.
+<ul>
+<li>It’s whether a patient gets the treatment of interest (PCI).</li>
+<li>This is a little closer to reality but a little harder to visualize.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+Y_i &amp;= \begin{cases}
+1 &amp; \text{ with probability } \mu(w,x) \\
+0 &amp; \text{ otherwise }
+\end{cases}
+\end{aligned}
+</span></p>
+<p><strong>Continuous</strong>.</p>
+<ul>
+<li>But it’s harder to plot binary outcomes, so we’ll—for a minute anyway—look at non-binary outcomes in <span class="math inline">[0,1]</span>.</li>
+<li>You can think of these as being a spaced-out version of the binary outcomes.
+<ul>
+<li>We flip a coin with weight <span class="math inline">\mu</span> to decide whether we’re uniformly distributed above or below the mean.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+Y_i &amp;= \mu(W_i,X_i) + \varepsilon_i \qqtext{for}
+\varepsilon_i = U_i \times \begin{cases} 1-\mu(W_i,X_i) &amp; \text{ with probability } \mu(W_i,X_i) \\
+-\mu(W_i,X_i) &amp; \text{ otherwise } \end{cases} \\
+&amp; \qqtext{for} U_i \sim \text{Uniform}(0,1)
+\end{aligned}
+</span></p>
+<ul>
+<li>Here Kim et al.&nbsp;(2023) took <span class="math inline">\varepsilon_i</span> to be normal with mean <span class="math inline">0</span> and variance <span class="math inline">1</span>.</li>
+<li>What I did instead ensured we’d get outcomes in <span class="math inline">[0,1]</span>, so we could scale our axes the same way for both the binary and continuous outcomes.</li>
+</ul>
+</div>
+<div id="tabset-2-5" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-5-tab">
+<ul>
+<li>We’ll need to draw samples repeatedly to see what the sampling distribution of our estimators looks like.</li>
+<li>Having all this code in one function will make this easier.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-data" class="level2">
+<h2 class="anchored" data-anchor-id="sec-data">What the Data Looks Like</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="378" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 377;"><span id="cb1-378"><a href="#cb1-378" aria-hidden="true" tabindex="-1"></a>viewof xx <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>(</span>
+<span id="cb1-379"><a href="#cb1-379" aria-hidden="true" tabindex="-1"></a>  [<span class="st">"x.1"</span><span class="op">,</span> <span class="st">"x.2"</span><span class="op">,</span> <span class="st">"x.3"</span><span class="op">,</span> <span class="st">"x.4"</span><span class="op">,</span> <span class="st">"x.5"</span><span class="op">,</span> <span class="st">"x.6"</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span><span class="st">"x.1"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span><span class="st">"x"</span>})</span>
+<span id="cb1-380"><a href="#cb1-380" aria-hidden="true" tabindex="-1"></a>viewof yy <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>(</span>
+<span id="cb1-381"><a href="#cb1-381" aria-hidden="true" tabindex="-1"></a>  <span class="kw">new</span> <span class="bu">Map</span>([[<span class="st">"binary"</span><span class="op">,</span> <span class="st">"y"</span>]<span class="op">,</span> </span>
+<span id="cb1-382"><a href="#cb1-382" aria-hidden="true" tabindex="-1"></a>           [<span class="st">"continuous"</span><span class="op">,</span> <span class="st">"y.continuous"</span>]])<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span><span class="st">"y"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span><span class="st">"y"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">Scatter Plot</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Histograms</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+
+</div>
+</div>
+</div>
+<ul>
+<li>Choose a covariate and an outcome to see plots of …
+<ul>
+<li>the outcome against the covariate.</li>
+<li>the distribution of the covariate within each treatment group.</li>
+</ul></li>
+<li><span class="groupb">treated</span> and <span class="groupa">untreated</span> points/distributions are indicated by color as usual.</li>
+<li>In the histograms, the means of the covariate in each group are indicated by vertical lines.
+<ul>
+<li>Most of the covariate distributions differ from group to group, but have the same mean.</li>
+<li><span class="math inline">x_4</span> and <span class="math inline">x_6</span> are the exceptions. Look there for a shift in the mean.</li>
+</ul></li>
+</ul>
+</section>
+<section id="observational-causal-inference" class="level1">
+<h1>Observational Causal Inference</h1>
+<section id="the-essential-approach" class="level2">
+<h2 class="anchored" data-anchor-id="the-essential-approach">The Essential Approach</h2>
+<ol type="1">
+<li><p><em>Learn</em> to predict outcomes for all combinations of treatment and covariates. <span class="math display">
+\text{ Find } \quad \hat \mu(w,x) \qqtext{ with }  \hat\mu(w,x) \approx Y_i  \qqtext{ when }  X_i=x, W_i=w
+</span></p></li>
+<li><p><em>Compare</em> predictions for different treatments to estimate the effect of treatment.</p></li>
+</ol>
+<p><span class="math display">
+\hat\tau(X_i) = \textcolor{#00BFC4}{\hat \mu(1,X_i)} - \textcolor{#F8766D}{\hat \mu(0,X_i)}
+</span></p>
+<ol start="3" type="1">
+<li><em>Average</em> these comparisons to estimate a summary of the effect.</li>
+</ol>
+<p><span class="math display">
+\begin{aligned}
+\overset{\textcolor{#808080}{\hat\Delta_{\text{all}}}}{\text{ATE}}
+&amp;\approx \textcolor{#A020F0}{\frac{1}{n} \sum_{i=1}^n} \hat\tau(X_i)  &amp;&amp; \text{ the average over all people in the sample} \\
+\underset{\textcolor{#808080}{\hat\Delta_1}}{\text{ATT}}
+&amp;\approx \textcolor{#00BFC4}{\frac{1}{N_1} \sum_{i:W_i=1}} \hat\tau(X_i)  &amp;&amp; \text{ the average over the treated people in the sample}
+\end{aligned}
+</span></p>
+</section>
+<section id="step-1-learning-to-predict" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-learning-to-predict">Step 1: Learning to Predict</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="447" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 446;"><span id="cb2-447"><a href="#cb2-447" aria-hidden="true" tabindex="-1"></a>formula_options <span class="op">=</span> <span class="kw">new</span> <span class="bu">Map</span>(</span>
+<span id="cb2-448"><a href="#cb2-448" aria-hidden="true" tabindex="-1"></a>  [[<span class="st">"lines"</span><span class="op">,</span><span class="st">"y ~ w*(x.1 + x.2 + x.3 + x.4 + x.5 + x.6)"</span>]<span class="op">,</span></span>
+<span id="cb2-449"><a href="#cb2-449" aria-hidden="true" tabindex="-1"></a>   [<span class="st">"parallel lines"</span><span class="op">,</span><span class="st">"y ~ w + x.1 + x.2 + x.3 + x.4 + x.5 + x.6"</span>]])</span>
+<span id="cb2-450"><a href="#cb2-450" aria-hidden="true" tabindex="-1"></a>viewof example_formula <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>(formula_options<span class="op">,</span> </span>
+<span id="cb2-451"><a href="#cb2-451" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">value</span><span class="op">:</span> formula_options<span class="op">.</span><span class="fu">get</span>(<span class="st">"lines"</span>)<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"model"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-2-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">The Predictions</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">The Data</a></li></ul>
+<div class="tab-content">
+<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
+
+</div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+
+</div>
+</div>
+</div>
+<ul>
+<li>You’re looking at predictions based a higher-dimensional version of the lines model.<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a>
+<ul>
+<li>The little squares you see are the predictions we get from the model.</li>
+<li>To compare the predictions to the actual data, flip over the the ‘Data’ tab.</li>
+</ul></li>
+<li>Everything is plotted against the covariate you chose on <a href="#sec-data" class="quarto-xref">Section&nbsp;0.6</a>.<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a></li>
+</ul>
+</section>
+<section id="step-2-comparing-predictions" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-comparing-predictions">Step 2: Comparing Predictions</h2>
+<ul>
+<li>Here I’ve predicted the treatment effect for each person in the sample.</li>
+<li>And I’ve plotted them, as little triangles, against your chosen covariate.</li>
+</ul>
+</section>
+<section id="sec-step-3" class="level2">
+<h2 class="anchored" data-anchor-id="sec-step-3">Step 3: Averaging the Comparisons</h2>
+<ul>
+<li>Here I’ve calculated two averages of this predicted effect.
+<ul>
+<li><span class="purple"><span class="math inline">\Delta_{\text{all}}</span></span> is the average over all people in the sample.</li>
+<li><span class="groupb"><span class="math inline">\Delta_{\text{1}}</span></span> is the average over the treated people in the sample.</li>
+</ul></li>
+<li>I’ve shown them as horizontal lines on the plot of <span class="math inline">\tau(X_i)</span> above.</li>
+<li>Here are the numbers.</li>
+</ul>
+<div id="fig-point-estimates" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-point-estimates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div>
+
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-point-estimates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="model-choice" class="level2">
+<h2 class="anchored" data-anchor-id="model-choice">Model Choice</h2>
+<ul>
+<li>If you haven’t touched anything, what you’re seeing is based on the <em>lines</em> model.</li>
+<li>Go back to Step 1 and click the button for the <em>parallel lines</em> model.
+<ul>
+<li>Everything else will update automatically.</li>
+<li>And the results will be different. What’s going on?</li>
+</ul></li>
+</ul>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">Questions</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">Answers</a></li></ul>
+<div class="tab-content">
+<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
+<ul>
+<li>What’s different in Step 2?</li>
+<li>What does the mean for Step 3?</li>
+</ul>
+</div>
+<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
+<ul>
+<li>In Step 2, <span class="math inline">\tau(X_i)</span> will be the same for everybody.
+<ul>
+<li><p>For every function <span class="math inline">m(w,x)</span> in the parallel lines model, <span class="math inline">m(1,x)-m(0,x)</span> is the same.</p>
+<p><span class="math display">
+\mathcal{M}= \{ m(w,x) = a(w) + bx \} \implies m(1,x)-m(0,x) = a(1)-a(0) \qqtext{ for every } x
+</span></p></li>
+</ul></li>
+<li>In Step 3, as a result, <span class="math inline">\Delta_{\text{all}}</span> and <span class="math inline">\Delta_{\text{1}}</span> will be the same.
+<ul>
+<li>If you average a constant function over two different samples, you get the same thing for both.</li>
+<li>You get that constant.</li>
+</ul></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="shortcuts" class="level1">
+<h1>Shortcuts</h1>
+<section id="sec-parallel-shortcut" class="level2">
+<h2 class="anchored" data-anchor-id="sec-parallel-shortcut">Letting <strong>R</strong> Do the Work</h2>
+<ul>
+<li>With certain models, we can skip steps.
+<ul>
+<li>e.g., if we predict a <em>constant</em> effect of treatment, there’s no need to average.</li>
+<li>This happens when we use certain regression models. <span class="math display">
+\begin{aligned}
+\mathcal{M}&amp;= \{ m(w,x) = a(w) + bx \}   &amp;&amp; \text{ the parallel lines model } \\
+\mathcal{M}&amp;= \{ m(w,x) = a(w) + b(x) \} &amp;&amp; \text{ the additive model } \\
+\end{aligned}
+</span></li>
+</ul></li>
+<li>If <span class="math inline">\hat\mu(w,x)</span> is in <span class="math inline">\mathcal{M}</span>, then</li>
+</ul>
+<p><span class="math display">
+\hat\mu(1,x) - \hat\mu(0,x) = a(1) - a(0)  \qqtext{ doesn't depend on } x
+</span></p>
+<ul>
+<li><p>And if we parameterize it the right way, <span class="math inline">a(1)-a(0)</span> is just a coefficient. <span class="math display">
+\begin{aligned}
+\mathcal{M}&amp;= \{ m(w,x) = a_0 +  a_w w + bx \} &amp;&amp; \text{ is the parallel lines model again }  \\
+\end{aligned}
+</span></p></li>
+<li><p>And our prediction for the treatment effect <span class="math inline">\tau(X_i)</span> is just a coefficient. <span class="math display">
+\begin{aligned}
+m(1,x) - m(0,x) = \{a_0 +  a_w \times 1 + bx \} - \{a_0 + a_w \times 0 + bx \}= a_w
+\end{aligned}
+</span></p></li>
+<li><p>This means that if we get <strong>R</strong> to tell us the coefficient <span class="math inline">a_w</span>, we’re done.</p></li>
+</ul>
+<ul>
+<li>Take a look at the coefficient on <span class="math inline">w</span> in this summary output.</li>
+<li>Look back at <a href="#fig-point-estimates" class="quarto-xref">Figure&nbsp;1</a> to compare it to the estimates <span class="math inline">\hat\Delta_{\text{all}}</span> and <span class="math inline">\hat\Delta_{\text{1}}</span> we calculated in the previous section.</li>
+<li>If you used the parallel lines model there, this coefficient should be the same as both of those.</li>
+</ul>
+</section>
+<section id="a-problem-we-predict-frequencies-outside-01" class="level2">
+<h2 class="anchored" data-anchor-id="a-problem-we-predict-frequencies-outside-01">A Problem: We Predict Frequencies Outside <span class="math inline">[0,1]</span></h2>
+<ul>
+<li>The little squares you see are the predictions <span class="math inline">\hat\mu(W_i,X_i)</span>.</li>
+<li>Do any of your predictions exceed <span class="math inline">1</span>?</li>
+<li>This makes people uncomfortable. To fix this, they often use what are called <em>generalized linear models</em>.</li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+\mathcal{M}&amp;= \{ m(w,x) = \mathop{\mathrm{logit^{-1}}}(a(w) + bx) \}   &amp;&amp; \text{ logistic regression version of the lines model} \\
+\mathcal{M}&amp;=\{ m(w,x) = \mathop{\mathrm{logit^{-1}}}(a(w) + b(x)) \} &amp;&amp; \text{ logistic regression version of the additive model}
+\end{aligned}
+</span></p>
+<ul>
+<li>Here <span class="math inline">\textcolor{#0000FF}{\mathop{\mathrm{logit^{-1}}}}</span> is a function that maps the real line into the interval <span class="math inline">[0,1]</span>: <span class="math inline">\mathop{\mathrm{logit^{-1}}}(x) = 1/(1+\exp(-x))</span>.</li>
+</ul>
+<ul>
+<li>Sometimes people use other functions that do the same thing.
+<ul>
+<li>e.g.&nbsp;cumulative distribution function <span class="math inline">\textcolor{red}{\Phi}</span> of the standard normal. They call that a ‘probit’ model.</li>
+<li>These two curves have about the same shape, so it usually doesn’t matter that much which which you use.</li>
+</ul></li>
+</ul>
+</section>
+<section id="sec-logit-steps" class="level2">
+<h2 class="anchored" data-anchor-id="sec-logit-steps">Problem Solved?</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">Step 1: Learning to Predict</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">Step 2: Comparing Predictions</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-3" role="tab" aria-controls="tabset-6-3" aria-selected="false" href="">Step 3: Averaging the Comparisons</a></li></ul>
+<div class="tab-content">
+<div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
+<ul>
+<li>Here are the predictions we get using the logistic regression version of the parallel lines model.
+<ul>
+<li>Now all the predictions are in the interval <span class="math inline">[0,1]</span>. That’s how logistic regression works.</li>
+<li>No matter what you put into <span class="math inline">\mathop{\mathrm{logit^{-1}}}</span>, you get something in <span class="math inline">[0,1]</span>.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\mathop{\mathrm{logit^{-1}}}( v ) = \frac{1}{1+e^{-v}} \in [0,1] \qqtext{ for any } v
+</span></p>
+<ul>
+<li>We can use our predictor <span class="math inline">\hat\mu</span> to estimate the ATE and ATT just like we did before.</li>
+</ul>
+</div>
+<div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
+<ul>
+<li>Here I’ve predicted the treatment effect for each person in the sample.</li>
+<li>And I’ve plotted them, as little triangles, against your chosen covariate.</li>
+</ul>
+</div>
+<div id="tabset-6-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-3-tab">
+<ul>
+<li>Here I’ve calculated two averages of this predicted effect.
+<ul>
+<li><span class="purple"><span class="math inline">\Delta_{\text{all}}</span></span> is the average over all people in the sample.</li>
+<li><span class="groupb"><span class="math inline">\Delta_{\text{1}}</span></span> is the average over the treated people in the sample.</li>
+</ul></li>
+<li>I’ve shown them as horizontal lines on the plot of <span class="math inline">\tau(X_i)</span> above.</li>
+<li>Here are the numbers. Go ahead and compare them to the ones in <a href="#fig-point-estimates" class="quarto-xref">Figure&nbsp;1</a>, when we used a linear model.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-logit-shortcut" class="level2">
+<h2 class="anchored" data-anchor-id="sec-logit-shortcut">The Fix and the Shortcut</h2>
+<ul>
+<li>Now what happens when we use our shortcut?
+<ul>
+<li>One thing you’ll notice is that we’re not predicting the same treatment effect for everyone.<br>
+</li>
+<li>So the ATT and ATE are different. And the coefficient <span class="math inline">a_w</span> can’t be both.</li>
+</ul></li>
+<li>What is the coefficient <span class="math inline">\hat a_{w}</span> in our predictor <span class="math inline">\hat\mu</span>?</li>
+</ul>
+<p><span class="math display">
+\hat\mu(w,x) = \mathop{\mathrm{logit^{-1}}}(\hat a_0 + \hat a_w w + \hat b x) \qqtext{for}
+\mathop{\mathrm{logit^{-1}}}(v) = \frac{1}{1+\exp(-v)}
+</span></p>
+<ul>
+<li>Here’s what <strong>R</strong> says.</li>
+</ul>
+<ul>
+<li>This — or something like it — is what people usually report.
+<ul>
+<li>Why? Because it’s what their software (usually <strong>R</strong>) gives them.</li>
+<li>It’s totally different from our estimates of the ATE and ATT.</li>
+<li>It’s an estimate of the <em>log odds-ratio</em> of getting PCI with those two treatments.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+e^{\hat a_{w}} = \frac{\frac{\hat\mu(1,x)}{1-\hat\mu(1,x)}}{
+\frac{\hat\mu(0,x)}{1-\hat\mu(0,x)}} \qqtext{for} \hat\mu(w,x) = \mathop{\mathrm{logit^{-1}}}(\hat a_0 + \hat a_w w + \hat b x)
+</span></p>
+<ul>
+<li>It’s a bit of a calculation to show this, but all you’ve got to do is plug in your formula for <span class="math inline">\hat\mu</span> and do some algebra. We did it in class.</li>
+</ul>
+</section>
+<section id="interpreting-odds-ratios" class="level2">
+<h2 class="anchored" data-anchor-id="interpreting-odds-ratios">Interpreting Odds Ratios</h2>
+<ul>
+<li>We should know a bit about how to interpret odds ratios because people report them.
+<ul>
+<li><a href="https://qtm285-1.github.io/assets/borrowed/shah2007mci.pdf">Shah et al.&nbsp;(2007)</a> reports an odds ratio point estimate <span class="math inline">\hat a_w=1.14</span> and a 95% confidence interval <span class="math inline">[.95, 1.38]</span>.<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a></li>
+</ul></li>
+<li>What <em>the</em> odds ratio that’s meant to be in this interval is a bit unclear.
+<ul>
+<li>We’d expect it to vary with <span class="math inline">x</span> so there isn’t any one odds ratio.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+\text{OR}(x) &amp;= \frac{\frac{\mu(1,x)}{1-\mu(1,x)}}{\frac{\mu(0,x)}{1-\mu(0,x)}} \qqtext{ varies with } x \\
+\qqtext{ unless } &amp;\mu(w,x)=\mathop{\mathrm{logit^{-1}}}(a(w) + b(x)) \qqtext{ for some } a(w), b(x)
+\end{aligned}
+</span></p>
+<ul>
+<li>But let’s suppose the odds ratio were actually constant and try to work out what that’d mean.</li>
+<li>A starting point is to observe that <em>odds are increasing as a function of frequency</em>.</li>
+</ul>
+<ul>
+<li>That means it’s equivalent to say that …
+<ul>
+<li>the frequency <span class="math inline">p=\mu(1,x)</span> is higher than <span class="math inline">q=\mu(0,x)</span></li>
+<li>the odds <span class="math inline">p/(1-p)</span> are higher than <span class="math inline">q/(1-q)</span>.</li>
+<li>and the odds ratio <span class="math inline">p/(1-p) / q/(1-q)</span> is bigger than 1.</li>
+</ul></li>
+<li>This is basically all people tend to know about odds ratios.
+<ul>
+<li>If <span class="math inline">e^{\hat a_w} &gt; 1</span>, we’re predicting that PCI happens <em>more</em> <span class="groupb">with treatment</span> than <span class="groupa">without treatment</span>.</li>
+<li>If <span class="math inline">e^{\hat a_w} &lt; 1</span>, we’re predicting that PCI happens <em>less</em> <span class="groupb">with treatment</span> than <span class="groupa">without treatment</span>.</li>
+</ul></li>
+<li>Beyond that, it’s hard to interpret. Let’s look at a picture.</li>
+<li>Here’s the odds ratio plotted against two frequencies <span class="math inline">p,q \in [0,1]</span>. <span class="math display">
+OR(p,q) = \frac{p/(1-p)}{q/(1-q)}
+</span></li>
+</ul>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter-heart-attack-application-slides_files/figure-html/unnamed-chunk-30-1.svg" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="the-estimates-in-shah-et-al.-2007" class="level2">
+<h2 class="anchored" data-anchor-id="the-estimates-in-shah-et-al.-2007">The Estimates in <a href="https://qtm285-1.github.io/assets/borrowed/shah2007mci.pdf">Shah et al.&nbsp;(2007)</a></h2>
+<p><img src="../lectures/figs/shah-table-5.png" class="img-fluid"></p>
+<ul>
+<li>In the data analyzed in <a href="https://qtm285-1.github.io/assets/borrowed/shah2007mci.pdf">Shah et al.&nbsp;(2007)</a>, for-profit hospitals do PCI <em>less often</em> than non-profit hospitals.
+<ul>
+<li><span class="groupb">46.5%</span> of the time vs.&nbsp;<span class="groupa">47.1%</span> of the time in non-profit hospitals.</li>
+<li>If we really want this as an odds ratio, we can calculate it. It’s a little less than 1.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\frac{\frac{.465}{1-.465}}{\frac{.471}{1-.471}} \approx  0.98 \qqtext{ is less than 1 }
+</span></p>
+<ul>
+<li>But that’s a raw difference. We know those are impacted by covariate shift. e.g …
+<ul>
+<li>differences in the patients who end up in for-profit vs.&nbsp;non-profit hospitals.</li>
+<li>hospital characteristics other than for/non-profit status: size, region, etc.</li>
+</ul></li>
+<li>They report an <em>adjusted odds ratio</em> estimate of 1.14. It’s bigger than 1. That tells the opposite story.
+<ul>
+<li>It says similar patients at similar for and non-profit hospitals get PCI <em>more often</em> at the for-profit ones.</li>
+<li>It’s Simpson’s paradox, just like in our <a href="https://qtm285-1.github.io/assets/lectures/Lecture9.html/#a-famously-paradoxical-example">Berkeley admissions example</a>.</li>
+</ul></li>
+<li>But 1.14 is a point estimate. Their 95% confidence interval <span class="math inline">[.95, 1.38]</span> includes numbers less than 1, too.
+<ul>
+<li>So, in essence, their study is inconclusive about PCI and for-profit hospitals. That’s what they say.</li>
+<li>But inconclusiveness is a matter of degree. If you want to get in some practice thinking about inconclusiveness, odds ratios, and how calibration works, take a look <a href="#sec-about-inconclusiveness">here</a> in the Appendix.</li>
+</ul></li>
+</ul>
+</section>
+<section id="what-about-misspecification" class="level2">
+<h2 class="anchored" data-anchor-id="what-about-misspecification">What About Misspecification?</h2>
+<ul>
+<li>If we’re trying to think of all this as meaningful, we’re making some pretty strong assumptions.</li>
+<li>To start with, we haven’t been clear about what odds ratio we’re trying to estimate, exactly.</li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+\text{OR}(x) &amp;= \frac{\frac{\mu(1,x)}{1-\mu(1,x)}}{\frac{\mu(0,x)}{1-\mu(0,x)}} \qqtext{ varies with } x \\
+&amp;\qqtext{ unless } \mu(w,x)=\mathop{\mathrm{logit^{-1}}}(a(w) + b(x)) \qqtext{ for some } a(w), b(x)
+\end{aligned}
+</span></p>
+<ul>
+<li>Even if the odds ratio <em>were</em> constant — i.e.&nbsp;if the ‘unless’ part was true — misspecification is likely.
+<ul>
+<li>We get constancy if the log odds <span class="math inline">\log\{\mu(w,x)/(1-\mu(w,x))\}</span> are <em>additive</em> in <span class="math inline">w</span> and <span class="math inline">x</span>.</li>
+</ul>
+<span class="math display">
+\begin{aligned}
+\mu(w,x) &amp;= \mathop{\mathrm{logit^{-1}}}(a(w) + b(x)) &amp;&amp; \qqtext{if and only if}
+&amp;\log\left\{\frac{\mu(w,x)}{1-\mu(w,x)}\right\}=a(w) + b(x)
+\end{aligned}
+</span>
+<ul>
+<li>Our model includes a small subset of functions like that: the ones where<br>
+the log odds are linear combinations of <span class="math inline">x_1 \ldots x_6</span>. <span class="math display">
+\begin{aligned}
+m(w,x) &amp;= \mathop{\mathrm{logit^{-1}}}(a_0 + a_w w + b_1 x_1 + \cdots + b_6 x_6) &amp;&amp;\qqtext{if and only if} \\
+&amp;\log\left\{\frac{m(w,x)}{1-m(w,x)}\right\}=a_0 + a_w w + b_1 x_1 + \cdots + b_6 x_6
+\end{aligned}
+</span></li>
+</ul></li>
+<li>We’re doing <em>something</em> to adjust for covariate shift, we may not be adjusting for it successfully.</li>
+</ul>
+</section>
+<section id="misspecification-and-simulated-data" class="level2">
+<h2 class="anchored" data-anchor-id="misspecification-and-simulated-data">Misspecification and Simulated Data</h2>
+<ul>
+<li>Let’s think through what happens with the simulated data we’ve been using.
+<ul>
+<li>In that data, the odds ratio <em>is</em> constant. It’s 1. Treatment does nothing at all.</li>
+<li><span class="math inline">\mu(1,x)=\mu(0,x)</span> for all <span class="math inline">x</span>. See <a href="#eq-mu-formula" class="quarto-xref">Equation&nbsp;1</a>.</li>
+</ul></li>
+</ul>
+<p>Use the logistic regression summary from <a href="#sec-logit-shortcut" class="quarto-xref">Section&nbsp;2.4</a> to get a 95% interval for the log odds ratio. Does your interval contain <span class="math inline">\log(1)=0</span>?</p>
+</section>
+<section id="what-we-learn-from-this" class="level2">
+<h2 class="anchored" data-anchor-id="what-we-learn-from-this">What We Learn from This</h2>
+<ul>
+<li>We’re doing essentially the same thing they did in <a href="https://qtm285-1.github.io/assets/borrowed/shah2007mci.pdf">Shah et al.&nbsp;(2007)</a>. Here we know the true effect for every simulated patient.</li>
+<li>Now use the parallel lines model from <a href="#sec-parallel-shortcut" class="quarto-xref">Section&nbsp;2.1</a>. Its coefficient on <span class="math inline">w</span> estimates a <strong>risk difference</strong>. Does your 95% interval contain zero?</li>
+</ul>
+<ul>
+<li>The risk difference and log odds ratio are both zero in this population. What happens if we draw another 2,000 patients and fit the models again?</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>In 1,000 samples of 2,000 patients</th>
+<th style="text-align: right;">95% intervals that missed zero</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linear regression, risk difference</td>
+<td style="text-align: right;">579 (57.9%)</td>
+</tr>
+<tr class="even">
+<td>Logistic regression, log odds ratio</td>
+<td style="text-align: right;">634 (63.4%)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>With 95% coverage, we’d expect about 50 misses. Why so many more? The groups differ in their covariates, and both fits miss the curve in <a href="#eq-mu-formula" class="quarto-xref">Equation&nbsp;1</a>. The coefficient on <span class="math inline">w</span> picks up part of that difference. Its standard error measures sampling variability around the fit.</li>
+<li>Compare the ATE and ATT estimates we get ‘the long way’ using the other models we’ve looked at.
+<ul>
+<li>The ‘lines’ model (<a href="#sec-step-3" class="quarto-xref">Section&nbsp;1.4</a>).</li>
+<li>The ‘logit version’ of the ‘parallel lines model’ (<a href="#sec-logit-steps" class="quarto-xref">Section&nbsp;2.3</a>).</li>
+</ul></li>
+<li>We’ll take a look at their sampling distributions when we discuss <a href="https://arxiv.org/pdf/2311.00568">Kim et al.&nbsp;(2023)</a>.</li>
+</ul>
+</section>
+</section>
+<section id="using-weighting-to-reduce-bias" class="level1">
+<h1>Using Weighting to Reduce Bias</h1>
+<section id="balanced-covariate-distributions" class="level2">
+<h2 class="anchored" data-anchor-id="balanced-covariate-distributions">Balanced Covariate Distributions</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="978" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 977;"><span id="cb3-978"><a href="#cb3-978" aria-hidden="true" tabindex="-1"></a>viewof x <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>(</span>
+<span id="cb3-979"><a href="#cb3-979" aria-hidden="true" tabindex="-1"></a>  [<span class="st">"x.1"</span><span class="op">,</span> <span class="st">"x.2"</span><span class="op">,</span> <span class="st">"x.3"</span><span class="op">,</span> <span class="st">"x.4"</span><span class="op">,</span> <span class="st">"x.5"</span><span class="op">,</span> <span class="st">"x.6"</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span><span class="st">"x.1"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span><span class="st">"x"</span>})</span>
+<span id="cb3-980"><a href="#cb3-980" aria-hidden="true" tabindex="-1"></a>viewof trim_level <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>( </span>
+<span id="cb3-981"><a href="#cb3-981" aria-hidden="true" tabindex="-1"></a>  [<span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">100</span><span class="op">,</span> <span class="kw">Infinity</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">100</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span><span class="st">"trim γ at"</span>})</span>
+<span id="cb3-982"><a href="#cb3-982" aria-hidden="true" tabindex="-1"></a>viewof y <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>(</span>
+<span id="cb3-983"><a href="#cb3-983" aria-hidden="true" tabindex="-1"></a>  <span class="kw">new</span> <span class="bu">Map</span>([[<span class="st">"binary"</span><span class="op">,</span> <span class="st">"y"</span>]<span class="op">,</span> </span>
+<span id="cb3-984"><a href="#cb3-984" aria-hidden="true" tabindex="-1"></a>           [<span class="st">"continuous"</span><span class="op">,</span> <span class="st">"y.continuous"</span>]])<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span><span class="st">"y"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span><span class="st">"y"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-3-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-3-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-3-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-8-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-1" role="tab" aria-controls="tabset-8-1" aria-selected="true" href="">ATT</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-8-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-2" role="tab" aria-controls="tabset-8-2" aria-selected="false" href="">ATT Estimates</a></li></ul>
+<div class="tab-content">
+<div id="tabset-8-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-8-1-tab">
+<p><strong>Scatter Plot</strong></p>
+</div>
+<div id="tabset-8-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-8-2-tab">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-7-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-1" role="tab" aria-controls="tabset-7-1" aria-selected="true" href="">Estimates</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-2" role="tab" aria-controls="tabset-7-2" aria-selected="false" href="">Code for Doing This Over and Over</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-3" role="tab" aria-controls="tabset-7-3" aria-selected="false" href="">Summary Outputs</a></li></ul>
+<div class="tab-content">
+<div id="tabset-7-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-7-1-tab">
+<p><strong>Without IPW</strong>.</p>
+</div>
+<div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
+
+</div>
+<div id="tabset-7-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-3-tab">
+<div class="columns">
+<div class="column">
+
+</div><div class="column">
+
+</div>
+</div>
+</div>
+</div>
+</div>
+<p><strong>Actual Sampling Distribution</strong></p>
+<p>These are for our ATT estimators using <span class="teal">inverse probability weighting</span> and <span class="pink">not</span>.</p>
+<p><strong>Bootstrap Sampling Distribution</strong></p>
+</div>
+</div>
+</div>
+</section>
+<section id="stable-balancing-weights" class="level2">
+<h2 class="anchored" data-anchor-id="stable-balancing-weights"><em>Stable Balancing Weights</em></h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-9-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-1" role="tab" aria-controls="tabset-9-1" aria-selected="true" href="">Kernels</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-9-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-2" role="tab" aria-controls="tabset-9-2" aria-selected="false" href="">Prediction</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-9-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-3" role="tab" aria-controls="tabset-9-3" aria-selected="false" href="">Fitting Weights</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-9-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-9-4" role="tab" aria-controls="tabset-9-4" aria-selected="false" href="">Everything Together</a></li></ul>
+<div class="tab-content">
+<div id="tabset-9-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-9-1-tab">
+
+</div>
+<div id="tabset-9-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-9-2-tab">
+
+</div>
+<div id="tabset-9-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-9-3-tab">
+
+</div>
+<div id="tabset-9-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-9-4-tab">
+
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-what-to-read" class="level1">
+<h1>What to Read</h1>
+<section id="shah-et-al.-2007" class="level2">
+<h2 class="anchored" data-anchor-id="shah-et-al.-2007"><a href="https://qtm285-1.github.io/assets/borrowed/shah2007mci.pdf">Shah et al.&nbsp;(2007)</a></h2>
+<ul>
+<li>This is short, so you should be able to read it straight through.</li>
+<li>They report a bunch of stuff.</li>
+<li>Focus on what they say is the effect of (W: <span class="groupb">profit</span> vs.&nbsp;<span class="groupa">non-profit</span>) on whether PCI is given (Y).</li>
+<li>Think about this stuff.
+<ul>
+<li>What do you think they want to know?</li>
+<li>What do you think their conclusions are?</li>
+<li>Do you believe them?</li>
+</ul></li>
+</ul>
+</section>
+<section id="kim-et-al.-2023" class="level2">
+<h2 class="anchored" data-anchor-id="kim-et-al.-2023"><a href="https://arxiv.org/pdf/2311.00568">Kim et al.&nbsp;(2023)</a></h2>
+<ul>
+<li>A lot of it focuses on computing their (IPW-like) estimator. Ignore all that.
+<ul>
+<li>Don’t bother reading Sections 3 or 4 at all.</li>
+</ul></li>
+<li>Focus on their methods and their conclusions.<br>
+</li>
+<li>I’m throwing you into the deep end with this one.</li>
+<li>Don’t stress if you don’t follow everything. Try to get the general idea.</li>
+<li>Here’s two things to look for.
+<ul>
+<li>Their estimator for the ATT (<span class="math inline">\Delta_1</span>) compares the sample average outcome of the <span class="groupb">treated group</span> to the <em>weighted</em> sample average outcome of the <span class="groupa">control group</span>. That’s weighted least squares in the <em>horizontal lines model</em>.</li>
+<li>Their weights (they write <span class="math inline">w_i</span> where we write <span class="math inline">\gamma(W_i,X_i)</span>) aren’t <em>defined</em> as a ratio of covariate distributions <span class="math inline">\textcolor{#F8766D}{p_{x\mid 1}}/\textcolor{#00BFC4}{p_{x \mid 0}}</span>. But they’re chosen to <em>do</em> exactly what weighting using that ratio <em>does</em>. That is, to make the distribution of the covariate in the <em>weighted</em> sample match match the distribution we’re averaging over when we calculate <span class="math inline">\Delta_1</span>.</li>
+</ul></li>
+</ul>
+</section>
+</section>
+<section id="appendix" class="level1">
+<h1>Appendix</h1>
+<section id="sec-about-inconclusiveness" class="level2">
+<h2 class="anchored" data-anchor-id="sec-about-inconclusiveness">About Inconclusiveness</h2>
+<ul>
+<li>Let’s do an exercise to get in some practice thinking about odds ratios and how calibration works.
+<ul>
+<li>I’ll warn you now that we’re not going to get any radical insight about for-profit hospitals from this exercise.</li>
+<li>It’s just practice. And maybe a little insight about what inconclusiveness is and isn’t.</li>
+</ul></li>
+<li><a href="https://qtm285-1.github.io/assets/borrowed/shah2007mci.pdf">Shah et al.&nbsp;(2007)</a> reports a odds ratio point estimate <span class="math inline">\hat a_w=1.14</span> and a 95% confidence interval <span class="math inline">[.95, 1.38]</span>.
+<ul>
+<li>This is ‘inconclusive’ in the sense that the interval includes both numbers bigger than 1 and less than 1.</li>
+<li>But it says something. It says we might the odds ratio might be a little smaller than 1 or a lot bigger than 1, but <em>not a lot smaller than 1</em>.</li>
+</ul></li>
+<li>To reinterpret this, let’s think about what they’d report as a 75% confidence interval.
+<ul>
+<li>We’ll think of their interval as a normal approximation type interval <span class="math inline">1.14 \pm 2\hat\sigma</span>.</li>
+<li>So we can solve for <span class="math inline">\hat\sigma</span>: it’s <span class="math inline">(1.14 - .95) / 2 = 0.095</span>.</li>
+<li>A 75% interval would be <span class="math inline">1.14 \pm 1.15 \hat\sigma \approx 1.03, 1.25</span>.</li>
+</ul></li>
+<li>We don’t usually report 75% intervals for a reason.
+<ul>
+<li>When you’re right only 3/4 of the time, people don’t want to listen to you.</li>
+<li>That’s why it’s conventional to report 95% intervals: so it’s conventional for people to listen.</li>
+</ul></li>
+<li>But <em>if we believed the odds ratio were in that 75% interval</em>, we’d conclude that …
+<ul>
+<li>… similar patients at similar for and non-profit hospitals <em>do</em> get PCI <em>more often</em> at the for-profit ones.</li>
+<li>But the difference <em>might</em> be extremely small. The lower end of our interval is almost <span class="math inline">1</span>.</li>
+</ul></li>
+<li>If you do look at the interval as a whole, not much changes from what the 95% interval says.</li>
+<li>But, if you fixate on ‘inconclusive’ vs.&nbsp;‘conclusive’ studies — i.e.&nbsp;on our interval including or excluding 1 — you might get the wrong idea.
+<ul>
+<li>You might say — if 75% were the standard — that the study is conclusive.</li>
+<li>i.e., that it concludes (being loose about interpretation) that for profit hospitals are doing PCI to make money.</li>
+</ul></li>
+<li>What I want to highlight here is that you shouldn’t get too hung up on a difference being bigger than zero or a ratio being bigger than 1.
+<ul>
+<li>Take a look at Section 4.5 of <a href="https://users.aalto.fi/~ave/ROS.pdf">Regression and Other Stories</a> for a discussion about this.</li>
+</ul></li>
+</ul>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn1"><p>The sampling assumption we do without if we were willing to settle for <em>internal validity</em>: getting the effect on the patients in our sample right. We’d do our statistics thinking about the sampling distribution of our estimator when all that’s random is treatment assignment. Without something like the randomization assumption, estimating this effect would require a very different analysis than what we see in these papers if it was possible at all.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Almost. You’ll see a difference or two on the next slide.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>To generate these, we find a sort of ‘square root’, <span class="math inline">L</span> such that <span class="math inline">\Sigma = L L^T</span>. Then we take a vector of independent normal random variables with mean 0 and variance 1 and compute <span class="math inline">X = L Z</span>. This is normal—linear combinations of normals are normal—and you can check that <span class="math inline">\mathop{\mathrm{E}}[X_{1i}X_{1j}] = \Sigma_{ij}</span>.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>That’s if you haven’t clicked anything. To change the model, click the button.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>If you want to change that, go back and change it there. This’ll update automatically.<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>See the column ‘Adjusted OR’ in the ‘PCI’ row in Table 5.<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</main>
+
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiB4eCA9IElucHV0cy5yYWRpbyhcbiAgW1wieC4xXCIsIFwieC4yXCIsIFwieC4zXCIsIFwieC40XCIsIFwieC41XCIsIFwieC42XCJdLCB7dmFsdWU6XCJ4LjFcIiwgbGFiZWw6XCJ4XCJ9KVxudmlld29mIHl5ID0gSW5wdXRzLnJhZGlvKFxuICBuZXcgTWFwKFtbXCJiaW5hcnlcIiwgXCJ5XCJdLCBcbiAgICAgICAgICAgW1wiY29udGludW91c1wiLCBcInkuY29udGludW91c1wiXV0pLCB7dmFsdWU6XCJ5XCIsIGxhYmVsOlwieVwifSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImZvcm11bGFfb3B0aW9ucyA9IG5ldyBNYXAoXG4gIFtbXCJsaW5lc1wiLFwieSB+IHcqKHguMSArIHguMiArIHguMyArIHguNCArIHguNSArIHguNilcIl0sXG4gICBbXCJwYXJhbGxlbCBsaW5lc1wiLFwieSB+IHcgKyB4LjEgKyB4LjIgKyB4LjMgKyB4LjQgKyB4LjUgKyB4LjZcIl1dKVxudmlld29mIGV4YW1wbGVfZm9ybXVsYSA9IElucHV0cy5yYWRpbyhmb3JtdWxhX29wdGlvbnMsIFxuICB7dmFsdWU6IGZvcm11bGFfb3B0aW9ucy5nZXQoXCJsaW5lc1wiKSwgbGFiZWw6IFwibW9kZWxcIn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTMiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ2aWV3b2YgeCA9IElucHV0cy5yYWRpbyhcbiAgW1wieC4xXCIsIFwieC4yXCIsIFwieC4zXCIsIFwieC40XCIsIFwieC41XCIsIFwieC42XCJdLCB7dmFsdWU6XCJ4LjFcIiwgbGFiZWw6XCJ4XCJ9KVxudmlld29mIHRyaW1fbGV2ZWwgPSBJbnB1dHMucmFkaW8oIFxuICBbMSwgMiwgNSwgMTAsIDIwLCAxMDAsIEluZmluaXR5XSwge3ZhbHVlOiAxMDAsIGxhYmVsOlwidHJpbSDOsyBhdFwifSlcbnZpZXdvZiB5ID0gSW5wdXRzLnJhZGlvKFxuICBuZXcgTWFwKFtbXCJiaW5hcnlcIiwgXCJ5XCJdLCBcbiAgICAgICAgICAgW1wiY29udGludW91c1wiLCBcInkuY29udGludW91c1wiXV0pLCB7dmFsdWU6XCJ5XCIsIGxhYmVsOlwieVwifSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgneHgnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgneXknKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnZXhhbXBsZV9mb3JtdWxhJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3gnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgndHJpbV9sZXZlbCcpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCd5JykifV19
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../..";
+window._ojs.paths.runtimeToRoot = "../../../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        const annoteTargets = window.document.querySelectorAll('.code-annotation-anchor');
+        for (let i=0; i<annoteTargets.length; i++) {
+          const annoteTarget = annoteTargets[i];
+          const targetCell = annoteTarget.getAttribute("data-target-cell");
+          const targetAnnotation = annoteTarget.getAttribute("data-target-annotation");
+          const contentFn = () => {
+            const content = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+            if (content) {
+              const tipContent = content.cloneNode(true);
+              tipContent.classList.add("code-annotation-tip-content");
+              return tipContent.outerHTML;
+            }
+          }
+          const config = {
+            allowHTML: true,
+            content: contentFn,
+            onShow: (instance) => {
+              selectCodeLines(instance.reference);
+              instance.reference.classList.add('code-annotation-active');
+              window.tippy.hideAll();
+            },
+            onHide: (instance) => {
+              unselectCodeLines();
+              instance.reference.classList.remove('code-annotation-active');
+            },
+            maxWidth: 300,
+            delay: [50, 0],
+            duration: [200, 0],
+            offset: [5, 10],
+            arrow: true,
+            appendTo: function(el) {
+              return el.parentElement.parentElement.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'quarto',
+            placement: 'right',
+            popperOptions: {
+              modifiers: [
+              {
+                name: 'flip',
+                options: {
+                  flipVariations: false, // true by default
+                  allowedAutoPlacements: ['right'],
+                  fallbackPlacements: ['right', 'top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left'],
+                },
+              },
+              {
+                name: 'preventOverflow',
+                options: {
+                  mainAxis: false,
+                  altAxis: false
+                }
+              }
+              ]        
+            }      
+          };
+          window.tippy(annoteTarget, config); 
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> 
+
+
+
+
+</body></html>

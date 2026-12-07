@@ -391,7 +391,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./chapters/chapter-social-pressure-experiment.html" rel="next">
+<link href="./decks/chapter-social-pressure-experiment-slides.html" rel="next">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
@@ -401,7 +401,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-2580600059c70f820f905c63c19e7fd5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-b752d7c4d0c269480e73ee69c579ec2b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-85c55b39c8bedcab0416e0008fb3f731.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/image-toggle-1.0.0/image-toggle.js"></script>
 <link href="site_libs/quarto-contrib/image-toggle-1.0.0/image-toggle.css" rel="stylesheet">
 <script src="site_libs/quarto-contrib/linetype-text-1.0.0/linetype-text.js"></script>
@@ -439,6 +439,149 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 <script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
 <link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+<script type="text/x-tex" id="qtm285-macros">
+% Course TeX defaults, shared through include-in-header (Skip, chat#9215600: "macros in
+% a tex file or whatever included in the like, config yaml file as
+% include-in-header"). Edit the definitions here; the script below hands them
+% to KaTeX.
+\providecommand{\invlogit}{\operatorname{logit}^{-1}}
+\providecommand{\E}{\operatorname{E}}
+\providecommand{\V}{\operatorname{V}}
+\providecommand{\Var}{\operatorname{V}}
+\providecommand{\sd}{\operatorname{sd}}
+\providecommand{\hVar}{\widehat{\operatorname{V}}}
+\providecommand{\bias}{\operatorname{bias}}
+\providecommand{\Cov}{\operatorname{Cov}}
+\providecommand{\argmin}{\operatorname*{argmin}}
+\providecommand{\qqtext}[1]{\quad\text{#1}\quad}
+\providecommand{\sb}[1]{[#1]}
+\providecommand{\p}[1]{(#1)}
+\providecommand{\cb}[1]{\{#1\}}
+\providecommand{\pp}[1]{\left(#1\right)}
+\providecommand{\sbb}[1]{\left[#1\right]}
+\providecommand{\cbb}[1]{\left\{#1\right\}}
+\newcommand{\se}[1]{\mathrm{se}_{#1}}
+\newcommand{\ind}[1]{1_{\{#1\}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\model}{\mathcal{M}}
+\newcommand{\all}{\text{all}}
+\newcommand{\lcb}[1]{\color{gray}\left\{ \color{black} #1 \color{gray} \right\} \color{black}}
+% KaTeX reads # inside a macro body as an argument marker, so colour hexes spell # as \hashmark.
+\newcommand{\hashmark}{#}
+\newcommand{\pcb}[1]{\color{\hashmark EF476F}\left\{ \color{black} #1 \color{\hashmark EF476F} \right\} \color{black}}
+\newcommand{\tcb}[1]{\color{\hashmark118AB2}\left\{ \color{black} #1 \color{\hashmark118AB2} \right\} \color{black}}
+
+\newcommand{\mapbg}{\color{\hashmark06D6A0}}
+\newcommand{\polla}{\color{\hashmark073B4C}}
+\newcommand{\pollb}{\color{\hashmark EF476F}}
+\newcommand{\pollc}{\color{\hashmark118AB2}}
+\newcommand{\polld}{\color{\hashmark06D6A0}}
+\newcommand{\polle}{\color{\hashmark FFD166}}
+\newcommand{\groupa}{\color{\hashmark F8766D}}
+\newcommand{\groupb}{\color{\hashmark00BFC4}}
+\newcommand{\faded}{\color{\hashmark404040}}
+
+\newcommand{\inmapbg}[1]{\textcolor{\hashmark06D6A0}{#1}}
+\newcommand{\inpolla}[1]{\textcolor{\hashmark073B4C}{#1}}
+\newcommand{\inpollb}[1]{\textcolor{\hashmark EF476F}{#1}}
+\newcommand{\inpollc}[1]{\textcolor{\hashmark118AB2}{#1}}
+\newcommand{\inpolld}[1]{\textcolor{\hashmark06D6A0}{#1}}
+\newcommand{\inpolle}[1]{\textcolor{\hashmark FFD166}{#1}}
+\newcommand{\ingroupa}[1]{\textcolor{\hashmark F8766D}{#1}}
+\newcommand{\ingroupb}[1]{\textcolor{\hashmark00BFC4}{#1}}
+
+\newcommand{\inred}[1]{\ingroupa{#1}}
+\newcommand{\ingreen}[1]{\ingroupb{#1}}
+\newcommand{\inblue}[1]{\textcolor{\hashmark0000FF}{#1}}
+\newcommand{\inmidnight}[1]{\inpolla{#1}}
+\newcommand{\inpink}[1]{\inpollb{#1}}
+\newcommand{\inteal}[1]{\inpollc{#1}}
+\newcommand{\inpurple}[1]{\textcolor{\hashmark A020F0}{#1}}
+\newcommand{\ingray}[1]{\textcolor{\hashmark969696}{#1}}
+
+\newcommand{\alert}[1]{\textcolor{\hashmark808080}{#1}}
+\newcommand{\faint}[1]{\textcolor{\hashmark808080}{#1}}
+\newcommand{\veryfaint}[1]{\textcolor{\hashmark C0C0C0}{#1}}
+
+\newcommand{\with}{\ingroupb{\text{degree}}}
+\newcommand{\without}{\ingroupa{\text{no degree}}}
+
+\newcommand{\explain}[2]{\overset{\texttip{\small{\text{?}}}{#2}}{#1}}
+\newcommand{\mathexplain}[2]{\overset{\mathtip{\small{\text{?}}}{#2}}{#1}}
+\newcommand{\explainwith}[3]{\overset{\texttip{\small{\text{#1}}}{#3}}{#2}}
+\newcommand{\mathexplainwith}[3]{\overset{\mathtip{\small{\text{#1}}}{#3}}{#2}}
+
+\newcommand{\wone}{\overset{\veryfaint{w}}{1}}
+\newcommand{\wzero}{\overset{\veryfaint{w}}{0}}
+\newcommand{\xone}{\overset{\veryfaint{x}}{1}}
+\newcommand{\xzero}{\overset{\veryfaint{x}}{0}}
+
+\newcommand{\Deltaall}{\Delta_{\text{all}}}
+\newcommand{\mua}[1]{\ingroupa{\mu(0, #1)}}
+\newcommand{\mub}[1]{\ingroupb{\mu(1, #1)}}
+\newcommand{\pa}[1]{\ingroupa{p_{#1 \mid 0}}}
+\newcommand{\pb}[1]{\ingroupb{p_{#1 \mid 1}}}
+\newcommand{\pall}[1]{\inpurple{p_{#1}}}
+\newcommand{\hmua}[1]{\ingroupa{\hat\mu(0, #1)}}
+\newcommand{\hmub}[1]{\ingroupb{\hat\mu(1, #1)}}
+\newcommand{\tmua}[1]{\ingroupa{\tilde\mu(0, #1)}}
+\newcommand{\tmub}[1]{\ingroupb{\tilde\mu(1, #1)}}
+\newcommand{\effect}[1]{\mub{#1}-\mua{#1}}
+\newcommand{\heffect}[1]{\hmub{#1}-\hmua{#1}}
+</script>
+<script>
+// Hand the definitions above to KaTeX.
+//
+// Pandoc's KaTeX loop and Quarto's typesetMath both call katex.render with an
+// empty macros object of their own, so no configuration reaches them; the seam
+// is katex.render itself. This wraps it once, before those loops run (a window
+// capture listener fires ahead of every document listener), and defines the
+// macros into whatever macros object each call carries. A page that also loads
+// the tlda base set wraps katex.render after this, so its shared object arrives
+// here and receives any course definitions it lacks.
+(function () {
+  var tex = document.getElementById('qtm285-macros').textContent
+  // Compile the defaults in their own KaTeX namespace. TeX parameter text
+  // preserves the declared arity even when the replacement ignores an argument.
+  var declarations = tex.replace(
+    /^[ \t]*\\(?:newcommand|providecommand|renewcommand)\s*\{\s*(\\[A-Za-z]+)\s*\}\s*(?:\[(\d)\])?/gm,
+    function (_, name, arity) {
+      var parameters = ''
+      for (var i = 1; i <= Number(arity || 0); i++) parameters += '#' + i
+      return '\\gdef' + name + parameters
+    }
+  )
+  var defaults
+  var seeded = typeof WeakSet === 'function' ? new WeakSet() : null
+  function seed(macros) {
+    if (seeded && seeded.has(macros)) return
+    if (!defaults) {
+      var compiled = {}
+      window.katex.renderToString(declarations, {
+        macros: compiled, globalGroup: true, throwOnError: true
+      })
+      defaults = compiled
+    }
+    for (var name of Object.keys(defaults)) {
+      if (!Object.prototype.hasOwnProperty.call(macros, name)) macros[name] = defaults[name]
+    }
+    if (seeded) seeded.add(macros)
+  }
+  function install() {
+    if (!window.katex || !window.katex.render || window.katex.render.__qtm285) return
+    var inner = window.katex.render
+    var wrapped = function (input, el, opts) {
+      opts = opts || {}
+      if (!opts.macros) opts.macros = {}
+      seed(opts.macros)
+      return inner.call(window.katex, input, el, opts)
+    }
+    wrapped.__qtm285 = true
+    window.katex.render = wrapped
+  }
+  window.addEventListener('DOMContentLoaded', install, true)
+})()
+</script>
 <script>
 // GENERATED by bin/generate-katex-macros.mjs from the tlda repo's
 // shared/katex-base-macros.mjs. Do not edit here -- edit the source and
@@ -1000,83 +1143,99 @@ Checking your course work…
 <th>Week</th>
 <th>Tuesday</th>
 <th>Thursday</th>
+<th>Homework (out Thu, due next Thu)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>Jan 12</td>
-<td><a href="./chapters/chapter-many-groups.html">Many Groups</a></td>
-<td><a href="./chapters/chapter-multivariate-adjustment.html">Multivariate Analysis: Berkeley</a></td>
+<td><a href="readers/decks/chapter-many-groups-slides.html">Many Groups</a> · <a href="decks/chapter-many-groups-slides.html">slides</a></td>
+<td><a href="readers/decks/chapter-multivariate-adjustment-slides.html">Multivariate Analysis: Berkeley</a> · <a href="decks/chapter-multivariate-adjustment-slides.html">slides</a></td>
+<td><a href="homework/homework-conditioning.html">HW 1: Conditioning</a> [<a href="homework/handouts/homework-conditioning-handout.zip">download zip</a>]</td>
 </tr>
 <tr class="even">
 <td>Jan 19</td>
-<td>Multivariate Analysis: Income Disparities</td>
-<td>Telephone</td>
+<td><a href="readers/decks/chapter-multivariate-adjustment-slides.html#continued">Multivariate Analysis: Income Disparities</a> · <a href="decks/chapter-multivariate-adjustment-slides.html#continued">slides</a></td>
+<td><a href="readers/decks/chapter-telephone-activity-slides.html">Telephone</a> · <a href="decks/chapter-telephone-activity-slides.html">slides</a></td>
+<td><a href="homework/homework-covariate-shift.html">HW 2: Covariate Shift</a> [<a href="homework/handouts/homework-covariate-shift-handout.zip">download zip</a>]</td>
 </tr>
 <tr class="odd">
 <td>Jan 26</td>
-<td><a href="./chapters/chapter-adjusted-comparisons.html">Inference for Complicated Summaries</a></td>
-<td><a href="./chapters/chapter-conditional-randomization.html">Conditionally Randomized Experiments</a></td>
+<td><a href="readers/decks/chapter-inference-for-complicated-summaries-slides.html">Inference for Complicated Summaries</a> · <a href="decks/chapter-inference-for-complicated-summaries-slides.html">slides</a></td>
+<td><a href="readers/decks/chapter-conditional-randomization-slides.html">Conditionally Randomized Experiments</a> · <a href="decks/chapter-conditional-randomization-slides.html">slides</a></td>
+<td><a href="homework/homework-calibration-for-complex-summaries.html">HW 3: Calibration and Causal Simulation</a> [<a href="homework/handouts/homework-calibration-for-complex-summaries-handout.zip">download zip</a>]</td>
 </tr>
 <tr class="even">
 <td>Feb 2</td>
-<td><a href="./chapters/chapter-least-squares-regression.html">Least Squares in Linear Models</a></td>
+<td><a href="readers/decks/chapter-least-squares-regression-slides.html">Least Squares in Linear Models</a> · <a href="decks/chapter-least-squares-regression-slides.html">slides</a> · <a href="homework/homework-least-squares-in-r.html">R companion</a></td>
 <td>Signals 1: sampling, audio, aliasing</td>
+<td><a href="homework/homework-linear-models-and-projection.html">HW 4: Linear Models and Projection</a> [<a href="homework/handouts/homework-linear-models-and-projection-handout.zip">download zip</a>]</td>
 </tr>
 <tr class="odd">
 <td>Feb 9</td>
 <td>Signals 2: Fourier; fitting as solving</td>
 <td>Signals 3: worst-case stability</td>
+<td>HW 5: Signals <em>(in preparation)</em></td>
 </tr>
 <tr class="even">
 <td>Feb 16</td>
 <td>Signals 4: the average case</td>
-<td><a href="./chapters/chapter-least-squares-behavior.html">The Behavior of Least Squares Predictors</a> and <a href="./chapters/chapter-misspecification-and-averaging.html">Misspecification and Averaging</a></td>
+<td><a href="readers/decks/chapter-least-squares-behavior-slides.html">The Behavior of Least Squares Predictors</a> · <a href="decks/chapter-least-squares-behavior-slides.html">slides</a> and <a href="readers/decks/chapter-misspecification-and-averaging-slides.html">Misspecification and Averaging</a> · <a href="decks/chapter-misspecification-and-averaging-slides.html">slides</a></td>
+<td><a href="homework/homework-least-squares-prediction-variance.html">HW 6: Prediction Variance</a> [<a href="homework/handouts/homework-least-squares-prediction-variance-handout.zip">download zip</a>]</td>
 </tr>
 <tr class="odd">
 <td>Feb 23</td>
 <td>Behavior and Misspecification, continued</td>
-<td><a href="./chapters/chapter-inverse-probability-weighting.html">Inverse Probability Weighting</a></td>
+<td><a href="readers/decks/chapter-inverse-probability-weighting-slides.html">Inverse Probability Weighting</a> · <a href="decks/chapter-inverse-probability-weighting-slides.html">slides</a></td>
+<td><a href="homework/homework-estimating-average-treatment-effects.html">HW 7: Estimating Average Treatment Effects</a> [<a href="homework/handouts/homework-estimating-average-treatment-effects-handout.zip">download zip</a>]</td>
 </tr>
 <tr class="even">
 <td>Mar 2</td>
-<td><a href="./chapters/chapter-heart-attack-application.html">Heart Attack</a>, day 1</td>
+<td><a href="readers/decks/chapter-heart-attack-application-slides.html">Heart Attack</a> · <a href="decks/chapter-heart-attack-application-slides.html">slides</a>, day 1</td>
 <td>Heart Attack, day 2</td>
+<td><a href="homework/homework-heart-attack-check.html">Check-In A: Heart Attack Papers</a> [<a href="homework/handouts/homework-heart-attack-check-handout.zip">download zip</a>] <em>(due Mar 16)</em> · Practice exam out Mar 5</td>
 </tr>
 <tr class="odd">
 <td>Mar 9</td>
 <td><em>Spring break</em></td>
 <td></td>
+<td></td>
 </tr>
 <tr class="even">
 <td>Mar 16</td>
 <td>Case study: a criticism session</td>
-<td>Practice exam review · Exam out</td>
+<td>Practice exam review · <strong>Exam out</strong></td>
+<td><strong>Take-Home Midterm</strong> <em>(due Mar 25)</em></td>
 </tr>
 <tr class="odd">
 <td>Mar 23</td>
 <td>Model selection by the union bound</td>
-<td>Multivariate normality (optional) · Exam due</td>
+<td>Multivariate normality (optional) · <strong>Exam due</strong></td>
+<td>Case-study group work</td>
 </tr>
 <tr class="even">
 <td>Mar 30</td>
-<td><a href="./chapters/chapter-trees.html">Grids and Trees</a>, day 1</td>
+<td><a href="readers/decks/chapter-trees-slides.html">Grids and Trees</a> · <a href="decks/chapter-trees-slides.html">slides</a>, day 1</td>
 <td>Grids and Trees, day 2</td>
+<td><a href="homework/homework-trees-check.html">Check-In B: Grids and Honest Splits</a> [<a href="homework/handouts/homework-trees-check-handout.zip">download zip</a>]</td>
 </tr>
 <tr class="odd">
 <td>Apr 6</td>
 <td>Project presentations</td>
 <td>Project presentations</td>
+<td>Peer criticism session (Apr 9)</td>
 </tr>
 <tr class="even">
 <td>Apr 13</td>
 <td>Project presentations, revised</td>
 <td>Project presentations, revised</td>
+<td>Peer criticism session (Apr 16)</td>
 </tr>
 <tr class="odd">
 <td>Apr 20</td>
 <td>TBD</td>
 <td>TBD</td>
+<td>Final case-study revision</td>
 </tr>
 </tbody>
 </table>
@@ -1091,6 +1250,7 @@ Checking your course work…
 
 <p>Homework is assigned Thursday and due the following Thursday. Fridays are for reviewing the previous homework and taking questions on the current one.</p>
 <p>Random Variables and Moments ran twice: take 1 on September 22, then take 2 on September 29 after the September 24 and 25 classes were cancelled. Everything from Standard Deviation onward moved back a week with it.</p>
+<p>Note: the Fall schedule and readings below reflect post-semester revisions to the book (including the consolidated probability chapters and moved homework exercises), so this page is no longer a literal historical record of what was presented on each date.</p>
 <section id="part-1-one-sample-inference" class="level3">
 <h3 class="anchored" data-anchor-id="part-1-one-sample-inference">Part 1: One-Sample Inference</h3>
 <p>* A starred chapter is less complete than its slides. ** A chapter with two stars is a work in progress.</p>
@@ -1104,7 +1264,7 @@ Checking your course work…
 <tbody>
 <tr class="odd">
 <td>Th Aug 27</td>
-<td><a href="./chapters/chapter-social-pressure-experiment.html">Introduction: The Social Pressure Experiment</a> · <a href="decks/chapter-social-pressure-experiment-slides.html">slides</a> · <em><a href="homework/homework-setup.html">HW −1</a> out [<a href="homework/handouts/homework-setup-handout.zip">download zip</a>]</em> · <em><a href="homework/homework-descriptive.html">HW 0</a> out [<a href="homework/handouts/homework-descriptive-handout.zip">download zip</a>]</em></td>
+<td><a href="readers/decks/chapter-social-pressure-experiment-slides.html">Introduction: The Social Pressure Experiment</a> · <a href="decks/chapter-social-pressure-experiment-slides.html">slides</a> · <em><a href="homework/homework-setup.html">HW −1</a> out [<a href="homework/handouts/homework-setup-handout.zip">download zip</a>]</em> · <em><a href="homework/homework-descriptive.html">HW 0</a> out [<a href="homework/handouts/homework-descriptive-handout.zip">download zip</a>]</em></td>
 </tr>
 <tr class="even">
 <td>F Aug 28</td>
@@ -1112,11 +1272,11 @@ Checking your course work…
 </tr>
 <tr class="odd">
 <td>T Sep 1</td>
-<td><a href="./chapters/chapter-sampling.html">Sampling</a> · <a href="decks/chapter-sampling-slides.html">slides</a></td>
+<td><a href="readers/decks/chapter-sampling-slides.html">Sampling</a> · <a href="decks/chapter-sampling-slides.html">slides</a></td>
 </tr>
 <tr class="even">
 <td>Th Sep 3</td>
-<td><a href="./chapters/chapter-point-and-interval-estimates.html">Point and Interval Estimates</a> · <a href="decks/chapter-point-and-interval-estimates-slides.html">slides</a> · <em>HW 0 due [<a href="homework/homework-descriptive-solutions.html">solutions</a>] · <a href="homework/homework-calibration.html">HW 1</a> out [<a href="homework/handouts/homework-calibration-handout.zip">download zip</a>]</em></td>
+<td><a href="readers/decks/chapter-point-and-interval-estimates-slides.html">Point and Interval Estimates</a> · <a href="decks/chapter-point-and-interval-estimates-slides.html">slides</a> · <em>HW 0 due [<a href="homework/homework-descriptive-solutions.html">solutions</a>] · <a href="homework/homework-calibration.html">HW 1</a> out [<a href="homework/handouts/homework-calibration-handout.zip">download zip</a>]</em></td>
 </tr>
 <tr class="odd">
 <td>F Sep 4</td>
@@ -1124,7 +1284,7 @@ Checking your course work…
 </tr>
 <tr class="even">
 <td>T Sep 8</td>
-<td><a href="./chapters/chapter-calibration-binary.html">Calibrating Interval Estimates*</a> · <a href="decks/chapter-calibration-binary-slides.html">slides</a></td>
+<td><a href="readers/decks/chapter-calibration-binary-slides.html">Calibrating Interval Estimates*</a> · <a href="decks/chapter-calibration-binary-slides.html">slides</a></td>
 </tr>
 <tr class="odd">
 <td>Th Sep 10</td>
@@ -1140,7 +1300,7 @@ Checking your course work…
 </tr>
 <tr class="even">
 <td>Th Sep 17</td>
-<td><a href="./chapters/chapter-bootstrap.html">Bootstrap*</a> · <a href="decks/chapter-bootstrap-slides.html">slides</a> · <em>HW 2 due [<a href="homework/homework-calibration-binary-solutions.html">solutions</a>] · <a href="homework/homework-bootstrap.html">HW 3</a> out [<a href="homework/handouts/homework-bootstrap-handout.zip">download zip</a>]</em></td>
+<td><a href="readers/decks/chapter-bootstrap-slides.html">Bootstrap*</a> · <a href="decks/chapter-bootstrap-slides.html">slides</a> · <em>HW 2 due [<a href="homework/homework-calibration-binary-solutions.html">solutions</a>] · <a href="homework/homework-bootstrap.html">HW 3</a> out [<a href="homework/handouts/homework-bootstrap-handout.zip">download zip</a>]</em></td>
 </tr>
 <tr class="odd">
 <td>F Sep 18</td>
@@ -1160,11 +1320,11 @@ Checking your course work…
 </tr>
 <tr class="odd">
 <td>T Sep 29</td>
-<td>What’s Common and What Isn’t · Means, Variances, and Sample Averages · <a href="chapters/chapter-random-variables-and-moments.qmd">Random Variables and Moments</a> · slides · <em>supplemental reading:</em> <a href="chapters/chapter-getting-away-from-bespoke-sampling-distributions.html">Getting Away from Bespoke Sampling Distributions**</a> · <a href="chapters/chapter-understanding-sampling-designs-beyond-independence.html">Understanding Sampling Designs Beyond Independence**</a></td>
+<td><a href="./chapters/chapter-getting-away-from-bespoke-sampling-distributions.html">Getting Away from Bespoke Sampling Distributions</a></td>
 </tr>
 <tr class="even">
 <td>Th Oct 1</td>
-<td><a href="chapters/chapter-standard-deviation.qmd">Standard Deviation, Markov, and Chebyshev</a> · <a href="decks/chapter-standard-deviation-slides.html">slides</a> · <em>HW 3 due [<a href="homework/homework-bootstrap-solutions.html">solutions</a>] · <a href="homework/homework-random-variables-and-moments.html">HW 4</a> out [<a href="homework/handouts/homework-random-variables-and-moments-handout.zip">download zip</a>]</em></td>
+<td><a href="./chapters/chapter-understanding-sampling-designs-beyond-independence.html">Understanding Sampling Designs Beyond Independence</a> · <em>HW 3 due [<a href="homework/homework-bootstrap-solutions.html">solutions</a>] · <a href="homework/homework-random-variables-and-moments.html">HW 4</a> out [<a href="homework/handouts/homework-random-variables-and-moments-handout.zip">download zip</a>]</em></td>
 </tr>
 <tr class="odd">
 <td>F Oct 2</td>
@@ -1172,7 +1332,7 @@ Checking your course work…
 </tr>
 <tr class="even">
 <td>T Oct 6</td>
-<td><a href="./chapters/chapter-normal-approximation.html">Normal Approximation and Sample Size Calculation</a> · <a href="decks/chapter-normal-approximation-slides.html">slides</a></td>
+<td><a href="readers/decks/chapter-normal-approximation-slides.html">Normal Approximation and Sample Size Calculation</a> · <a href="decks/chapter-normal-approximation-slides.html">slides</a></td>
 </tr>
 <tr class="odd">
 <td>Th Oct 8</td>
@@ -1196,11 +1356,11 @@ Checking your course work…
 </tr>
 <tr class="even">
 <td>T Oct 20</td>
-<td>Quality Assurance and Poisson Approximation · <a href="decks/chapter-quality-assurance-slides.html">slides</a></td>
+<td><a href="readers/decks/chapter-quality-assurance-slides.html">Quality Assurance and Poisson Approximation</a> · <a href="decks/chapter-quality-assurance-slides.html">slides</a></td>
 </tr>
 <tr class="odd">
 <td>Th Oct 22</td>
-<td><a href="./chapters/chapter-normal-approximation-proof.html">Normal Approximation: the Proof</a> · <a href="decks/chapter-normal-approximation-proof-slides.html">slides</a> · <strong>Exam 1 due</strong></td>
+<td><a href="readers/decks/chapter-normal-approximation-proof-slides.html">Normal Approximation: the Proof</a> · <a href="decks/chapter-normal-approximation-proof-slides.html">slides</a> · <strong>Exam 1 due</strong></td>
 </tr>
 <tr class="even">
 <td>F Oct 23</td>
@@ -1224,7 +1384,7 @@ Checking your course work…
 <tbody>
 <tr class="odd">
 <td>T Oct 27</td>
-<td><a href="./chapters/chapter-block-sampling.html">Block Sampling and the Difference in Group Means</a> · <a href="decks/candy-oct27.html">slides</a></td>
+<td><a href="readers/decks/candy-oct27.html">Differences in Means: Surveys and Experiments</a> · <a href="decks/candy-oct27.html">slides</a></td>
 </tr>
 <tr class="even">
 <td>Th Oct 29</td>
@@ -1236,11 +1396,11 @@ Checking your course work…
 </tr>
 <tr class="even">
 <td>T Nov 3</td>
-<td><a href="./chapters/chapter-comparing-two-groups.html">Comparing Two Groups: Precision, Power and Allocation</a> · <a href="decks/georgia-oct29.html">slides</a></td>
+<td><a href="readers/decks/georgia-oct29.html">Comparing Two Groups: Precision, Power and Allocation</a> · <a href="decks/georgia-oct29.html">slides</a></td>
 </tr>
 <tr class="odd">
 <td>Th Nov 5</td>
-<td><a href="./chapters/chapter-why-randomization-works.html">Why Randomization Works</a> · <a href="decks/nsw-identification-nov03.html">slides</a> · <em><a href="homework/homework-06.html">HW 6</a> out [<a href="homework/handouts/homework-06-handout.zip">download zip</a> · <a href="homework/handouts/homework-06-handout.pdf">PDF</a>]</em></td>
+<td><a href="readers/decks/nsw-identification-nov03.html">Why Randomization Works</a> · <a href="decks/nsw-identification-nov03.html">slides</a> · <em><a href="homework/homework-06.html">HW 6</a> out [<a href="homework/handouts/homework-06-handout.zip">download zip</a> · <a href="homework/handouts/homework-06-handout.pdf">PDF</a>]</em></td>
 </tr>
 <tr class="even">
 <td>F Nov 6</td>
@@ -1248,11 +1408,11 @@ Checking your course work…
 </tr>
 <tr class="odd">
 <td>T Nov 10</td>
-<td><a href="./chapters/chapter-randomization-precision.html">Randomization, Precision, and Power</a> · slides</td>
+<td>Randomization, Precision, and Power · slides</td>
 </tr>
 <tr class="even">
 <td>Th Nov 12</td>
-<td><a href="./chapters/chapter-randomization-and-sampling.html">Randomization and Sampling</a> · <a href="decks/conditioning-nov12.html">slides</a> · <em>HW 6 due [<a href="homework/homework-06-solutions.html">solutions</a>] · <a href="homework/homework-07.html">HW 7</a> out [<a href="homework/handouts/homework-07-handout.zip">download zip</a>]</em></td>
+<td><a href="readers/decks/conditioning-nov12.html">Randomization and Sampling</a> · <a href="decks/conditioning-nov12.html">slides</a> · <em>HW 6 due [<a href="homework/homework-06-solutions.html">solutions</a>] · <a href="homework/homework-07.html">HW 7</a> out [<a href="homework/handouts/homework-07-handout.zip">download zip</a>]</em></td>
 </tr>
 <tr class="odd">
 <td>F Nov 13</td>
@@ -1260,7 +1420,7 @@ Checking your course work…
 </tr>
 <tr class="even">
 <td>T Nov 17</td>
-<td><a href="./chapters/chapter-independent-pairs.html">The Math of Independent Pairs</a> · <a href="decks/ordinary-sampling-ii-nov17.html">slides</a></td>
+<td><a href="readers/decks/ordinary-sampling-ii-nov17.html">The Math of Independent Pairs</a> · <a href="decks/ordinary-sampling-ii-nov17.html">slides</a></td>
 </tr>
 <tr class="odd">
 <td>Th Nov 19</td>
@@ -1284,7 +1444,7 @@ Checking your course work…
 </tr>
 <tr class="even">
 <td>T Dec 1</td>
-<td>Why Was It So Hard to Prove Smoking Causes Cancer? · <a href="./chapters/chapter-internal-validity.html">Internal Validity</a> · <a href="decks/validity-dec01.html">slides</a></td>
+<td>Why Was It So Hard to Prove Smoking Causes Cancer? · Internal Validity · slides</td>
 </tr>
 <tr class="odd">
 <td>Th Dec 3</td>
@@ -1885,8 +2045,8 @@ window._ojs.runtime.interpretFromScriptTags();
   <div class="nav-page nav-page-previous">
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./chapters/chapter-social-pressure-experiment.html" class="pagination-link" aria-label="The Social Pressure Experiment">
-        <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">The Social Pressure Experiment</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./decks/chapter-social-pressure-experiment-slides.html" class="pagination-link" aria-label="Introduction">
+        <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
@@ -2901,6 +3061,60 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
     });
   }
 
+  function tldaParseRgb(color) {
+    if (typeof color !== 'string') return null;
+    var s = color.trim();
+    var hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
+    if (hex) {
+      var h = hex[1];
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    var rgb = /^rgba?\(\s*(\d+(?:\.\d+)?)\s*[,\s]\s*(\d+(?:\.\d+)?)\s*[,\s]\s*(\d+(?:\.\d+)?)(?:\s*[,/]\s*([0-9.]+%?))?\s*\)$/i.exec(s);
+    if (!rgb) return null;
+    if (rgb[4] !== undefined) {
+      var a = rgb[4].endsWith('%') ? parseFloat(rgb[4]) / 100 : parseFloat(rgb[4]);
+      if (!Number.isFinite(a) || a < 0.99) return null;
+    }
+    return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+  }
+
+  function tldaRelativeLuminance(rgb) {
+    var lin = rgb.map(function(v) {
+      var c = Math.max(0, Math.min(255, v)) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  }
+
+  function tldaContrastRatio(a, b) {
+    var la = tldaRelativeLuminance(a);
+    var lb = tldaRelativeLuminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+
+  function tldaResolveRasterGround(requestedGround, themeGround, inkColor) {
+    var fallback = (typeof themeGround === 'string' && themeGround.trim()) || '#ffffff';
+    var requested = typeof requestedGround === 'string' ? requestedGround.trim() : '';
+    if (!requested) return fallback;
+    // A dark viewer canvas (e.g. Fog Dark #1a2024) sits behind an inverted
+    // iframe in the live app, never behind this un-inverted capture clone.
+    // When the requested ground collides with the slide's ink (< 3:1 contrast),
+    // fall back to the deck's authored --r-background-color (or white) if it
+    // restores readable contrast.
+    var inkRgb = tldaParseRgb(inkColor);
+    var reqRgb = tldaParseRgb(requested);
+    if (inkRgb && reqRgb) {
+      var reqContrast = tldaContrastRatio(inkRgb, reqRgb);
+      if (reqContrast < 3) {
+        var themeRgb = tldaParseRgb(fallback);
+        if (themeRgb && tldaContrastRatio(inkRgb, themeRgb) > reqContrast) return fallback;
+        if (tldaContrastRatio(inkRgb, [255, 255, 255]) > reqContrast) return '#ffffff';
+      }
+    }
+    return requested;
+  }
+
   function tldaRasterizeCurrentSlide(opts) {
     var snapshot = null;
     if (opts && opts.expectedState !== undefined) {
@@ -2956,11 +3170,15 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
         }
       }
       // The ground: the viewer canvas's own colour when the walk found an
-      // opaque one, else the deck theme's background (--r-background-color),
-      // which is what the canvas takes on from the deck. The deck document
-      // itself is transparent in deck mode, so neither comes from its boxes.
+      // opaque one with readable contrast against this un-inverted slide's ink,
+      // else the deck theme's background (--r-background-color), else white.
+      // The deck document itself is transparent in deck mode, so neither comes
+      // from its boxes.
+      var slideStyle = typeof getComputedStyle === 'function' ? getComputedStyle(slide) : null;
+      var bodyStyle = typeof getComputedStyle === 'function' && document.body ? getComputedStyle(document.body) : null;
+      var inkColor = (slideStyle && slideStyle.color) || (bodyStyle && bodyStyle.color) || '';
       var themeGround = getComputedStyle(document.documentElement).getPropertyValue('--r-background-color').trim();
-      var ground = (opts && typeof opts.ground === 'string' && opts.ground) || themeGround || '#ffffff';
+      var ground = tldaResolveRasterGround(opts && opts.ground, themeGround, inkColor);
       var sourceBoxes = opts && opts.sourceBoxes ? tldaRasterSourceBoxes(slide, w, h) : [];
       var frozenMarks = snapshot ? readRasterMarks() : null;
       function readRasterMarks() {
@@ -4673,12 +4891,23 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
         config = await (await read(`${store}/api/projects/${route[1]}?include=page-info`)).json()
       }
       if (!wanted || !config || !(config.pages > 0)) return
-      const manifest = await (await read(new URL('document-manifest.json', base))).json()
-      if (manifest?.version !== 1 || manifest.kind !== 'tlda-document' || !Array.isArray(manifest.pages)
-        || !manifest.source?.format || !manifest.document?.format
-        || !['html-pages', 'slides', 'svg-pages', 'image-pages'].includes(manifest.view?.kind)) return
-      const pages = manifest.view.kind === 'slides' && manifest.pages.some(page => page.variant === 'slides')
-        ? manifest.pages.filter(page => page.variant === 'slides') : manifest.pages
+      // A published site is one document, described by its own manifest. A
+      // project's pages are its page listing, and whether its document is a
+      // deck is its built roots' own statement -- a project has no manifest.
+      let listed, deck
+      if (mode === 'files') {
+        const manifest = await (await read(new URL('document-manifest.json', base))).json()
+        if (manifest?.version !== 1 || manifest.kind !== 'tlda-document' || !Array.isArray(manifest.pages)
+          || !manifest.source?.format || !manifest.document?.format
+          || !['html-pages', 'slides', 'svg-pages', 'image-pages'].includes(manifest.view?.kind)) return
+        listed = manifest.pages
+        deck = manifest.view.kind === 'slides'
+      } else {
+        listed = config.pageInfo
+        deck = Array.isArray(config.documents) && config.documents.some(document => document?.built && document.document === 'slides')
+      }
+      if (!Array.isArray(listed)) return
+      const pages = deck && listed.some(page => page?.variant === 'slides') ? listed.filter(page => page.variant === 'slides') : listed
       // Match the same source/output alternatives used by presentationLocationMatchesPage.
       const encoded = wanted.split('/').map(encodeURIComponent).join('/')
       const legacy = wanted.replace(/^book\//, '')
@@ -4738,5 +4967,10 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
 })(document.currentScript.previousElementSibling,"files",function readClassroomTokenFrom(search, courseId, getStored) {
   const fromUrl = new URLSearchParams(search).get('classroomToken')
   if (fromUrl) return fromUrl
-  try { return getStored(`tlda-classroom-token:${courseId}`) } catch { return null }
+  try {
+    const stored = getStored(`tlda-classroom-token:${courseId}`)
+    if (!stored?.startsWith('{')) return stored
+    const { activeToken } = JSON.parse(stored)
+    return typeof activeToken === 'string' ? activeToken : null
+  } catch { return null }
 });</script><!--/tlda-file-app-switch--></body></html>
