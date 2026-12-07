@@ -93,27 +93,27 @@
 <circle cx='553.03' cy='11.90' r='2.49' style='stroke-width: 0.71; stroke: #00BFC4; stroke-opacity: 0.20; fill: #00BFC4; fill-opacity: 0.20;' />
 </g>
 <g clip-path='url(#cpMC4wMHw2MTIuMDB8MC4wMHwxNjUuMjQ=)'>
-<text x='9.37' y='145.38' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='9.37' y='129.32' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>1</text>
-<text x='9.37' y='113.26' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>2</text>
-<text x='9.37' y='97.21' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>3</text>
-<text x='9.37' y='81.15' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text x='9.37' y='65.09' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>5</text>
-<text x='9.37' y='49.03' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>6</text>
-<text x='9.37' y='32.97' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>7</text>
-<text x='9.37' y='16.91' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>8</text>
-<text x='66.75' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>1</text>
-<text x='110.96' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>2</text>
-<text x='155.17' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>3</text>
-<text x='199.37' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text x='243.58' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>5</text>
-<text x='287.79' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>6</text>
-<text x='331.99' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>7</text>
-<text x='376.20' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>8</text>
-<text x='420.41' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>9</text>
-<text x='464.62' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='15.56px' lengthAdjust='spacingAndGlyphs'>10</text>
-<text x='508.82' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='14.53px' lengthAdjust='spacingAndGlyphs'>11</text>
-<text x='553.03' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='15.56px' lengthAdjust='spacingAndGlyphs'>12</text>
+<text x='9.37' y='145.38' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='9.37' y='129.32' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>1</text>
+<text x='9.37' y='113.26' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='9.37' y='97.21' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>3</text>
+<text x='9.37' y='81.15' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='9.37' y='65.09' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>5</text>
+<text x='9.37' y='49.03' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='9.37' y='32.97' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>7</text>
+<text x='9.37' y='16.91' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>8</text>
+<text x='66.75' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>1</text>
+<text x='110.96' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='155.17' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>3</text>
+<text x='199.37' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='243.58' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>5</text>
+<text x='287.79' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='331.99' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>7</text>
+<text x='376.20' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>8</text>
+<text x='420.41' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='7.78px' lengthAdjust='spacingAndGlyphs'>9</text>
+<text x='464.62' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='15.56px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='508.82' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='14.53px' lengthAdjust='spacingAndGlyphs'>11</text>
+<text x='553.03' y='158.29' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='15.56px' lengthAdjust='spacingAndGlyphs'>12</text>
 </g>
 </g>
 </svg>

@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Normal Approximation and Sample Size Calculation</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="chapter-normal-approximation-slides_files/libs/clipboard/clipboard.min.js"></script>
+<script src="chapter-normal-approximation-slides_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="chapter-normal-approximation-slides_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="chapter-normal-approximation-slides_files/libs/quarto-html/popper.min.js"></script>
+<script src="chapter-normal-approximation-slides_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="chapter-normal-approximation-slides_files/libs/quarto-html/anchor.min.js"></script>
+<link href="chapter-normal-approximation-slides_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="chapter-normal-approximation-slides_files/libs/quarto-html/quarto-syntax-highlighting-2580600059c70f820f905c63c19e7fd5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="chapter-normal-approximation-slides_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="chapter-normal-approximation-slides_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="chapter-normal-approximation-slides_files/libs/bootstrap/bootstrap-4271b3f2f322423999a186ef12167630.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="chapter-normal-approximation-slides_files/libs/quarto-contrib/image-toggle-1.0.0/image-toggle.js"></script>
+<link href="chapter-normal-approximation-slides_files/libs/quarto-contrib/image-toggle-1.0.0/image-toggle.css" rel="stylesheet">
+<script src="chapter-normal-approximation-slides_files/libs/quarto-contrib/linetype-text-1.0.0/linetype-text.js"></script>
+<link href="chapter-normal-approximation-slides_files/libs/quarto-contrib/linetype-text-1.0.0/linetype-text.css" rel="stylesheet">
+<script src="chapter-normal-approximation-slides_files/libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="chapter-normal-approximation-slides_files/libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script src="chapter-normal-approximation-slides_files/libs/quarto-contrib/nsw-sequence-2.2/sequence.js"></script>
+<link href="chapter-normal-approximation-slides_files/libs/quarto-contrib/nsw-sequence-2.2/sequence.css" rel="stylesheet">
+<link href="chapter-normal-approximation-slides_files/libs/quarto-contrib/deck-reader-1.0.0/deck-reader.css" rel="stylesheet">
+<script type="module" src="chapter-normal-approximation-slides_files/libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="chapter-normal-approximation-slides_files/libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+<link href="chapter-normal-approximation-slides_files/libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="chapter-normal-approximation-slides_files/libs/pagedtable-1.1/js/pagedtable.js"></script>
+<script type="text/x-tex" id="qtm285-macros">
+% Course TeX defaults, shared through include-in-header (Skip, chat#9215600: "macros in
+% a tex file or whatever included in the like, config yaml file as
+% include-in-header"). Edit the definitions here; the script below hands them
+% to KaTeX.
+\providecommand{\invlogit}{\operatorname{logit}^{-1}}
+\providecommand{\E}{\operatorname{E}}
+\providecommand{\V}{\operatorname{V}}
+\providecommand{\Var}{\operatorname{V}}
+\providecommand{\sd}{\operatorname{sd}}
+\providecommand{\hVar}{\widehat{\operatorname{V}}}
+\providecommand{\bias}{\operatorname{bias}}
+\providecommand{\Cov}{\operatorname{Cov}}
+\providecommand{\argmin}{\operatorname*{argmin}}
+\providecommand{\qqtext}[1]{\quad\text{#1}\quad}
+\providecommand{\sb}[1]{[#1]}
+\providecommand{\p}[1]{(#1)}
+\providecommand{\cb}[1]{\{#1\}}
+\providecommand{\pp}[1]{\left(#1\right)}
+\providecommand{\sbb}[1]{\left[#1\right]}
+\providecommand{\cbb}[1]{\left\{#1\right\}}
+\newcommand{\se}[1]{\mathrm{se}_{#1}}
+\newcommand{\ind}[1]{1_{\{#1\}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\model}{\mathcal{M}}
+\newcommand{\all}{\text{all}}
+\newcommand{\lcb}[1]{\color{gray}\left\{ \color{black} #1 \color{gray} \right\} \color{black}}
+% KaTeX reads # inside a macro body as an argument marker, so colour hexes spell # as \hashmark.
+\newcommand{\hashmark}{#}
+\newcommand{\pcb}[1]{\color{\hashmark EF476F}\left\{ \color{black} #1 \color{\hashmark EF476F} \right\} \color{black}}
+\newcommand{\tcb}[1]{\color{\hashmark118AB2}\left\{ \color{black} #1 \color{\hashmark118AB2} \right\} \color{black}}
+
+\newcommand{\mapbg}{\color{\hashmark06D6A0}}
+\newcommand{\polla}{\color{\hashmark073B4C}}
+\newcommand{\pollb}{\color{\hashmark EF476F}}
+\newcommand{\pollc}{\color{\hashmark118AB2}}
+\newcommand{\polld}{\color{\hashmark06D6A0}}
+\newcommand{\polle}{\color{\hashmark FFD166}}
+\newcommand{\groupa}{\color{\hashmark F8766D}}
+\newcommand{\groupb}{\color{\hashmark00BFC4}}
+\newcommand{\faded}{\color{\hashmark404040}}
+
+\newcommand{\inmapbg}[1]{\textcolor{\hashmark06D6A0}{#1}}
+\newcommand{\inpolla}[1]{\textcolor{\hashmark073B4C}{#1}}
+\newcommand{\inpollb}[1]{\textcolor{\hashmark EF476F}{#1}}
+\newcommand{\inpollc}[1]{\textcolor{\hashmark118AB2}{#1}}
+\newcommand{\inpolld}[1]{\textcolor{\hashmark06D6A0}{#1}}
+\newcommand{\inpolle}[1]{\textcolor{\hashmark FFD166}{#1}}
+\newcommand{\ingroupa}[1]{\textcolor{\hashmark F8766D}{#1}}
+\newcommand{\ingroupb}[1]{\textcolor{\hashmark00BFC4}{#1}}
+
+\newcommand{\inred}[1]{\ingroupa{#1}}
+\newcommand{\ingreen}[1]{\ingroupb{#1}}
+\newcommand{\inblue}[1]{\textcolor{\hashmark0000FF}{#1}}
+\newcommand{\inmidnight}[1]{\inpolla{#1}}
+\newcommand{\inpink}[1]{\inpollb{#1}}
+\newcommand{\inteal}[1]{\inpollc{#1}}
+\newcommand{\inpurple}[1]{\textcolor{\hashmark A020F0}{#1}}
+\newcommand{\ingray}[1]{\textcolor{\hashmark969696}{#1}}
+
+\newcommand{\alert}[1]{\textcolor{\hashmark808080}{#1}}
+\newcommand{\faint}[1]{\textcolor{\hashmark808080}{#1}}
+\newcommand{\veryfaint}[1]{\textcolor{\hashmark C0C0C0}{#1}}
+
+\newcommand{\with}{\ingroupb{\text{degree}}}
+\newcommand{\without}{\ingroupa{\text{no degree}}}
+
+\newcommand{\explain}[2]{\overset{\texttip{\small{\text{?}}}{#2}}{#1}}
+\newcommand{\mathexplain}[2]{\overset{\mathtip{\small{\text{?}}}{#2}}{#1}}
+\newcommand{\explainwith}[3]{\overset{\texttip{\small{\text{#1}}}{#3}}{#2}}
+\newcommand{\mathexplainwith}[3]{\overset{\mathtip{\small{\text{#1}}}{#3}}{#2}}
+
+\newcommand{\wone}{\overset{\veryfaint{w}}{1}}
+\newcommand{\wzero}{\overset{\veryfaint{w}}{0}}
+\newcommand{\xone}{\overset{\veryfaint{x}}{1}}
+\newcommand{\xzero}{\overset{\veryfaint{x}}{0}}
+
+\newcommand{\Deltaall}{\Delta_{\text{all}}}
+\newcommand{\mua}[1]{\ingroupa{\mu(0, #1)}}
+\newcommand{\mub}[1]{\ingroupb{\mu(1, #1)}}
+\newcommand{\pa}[1]{\ingroupa{p_{#1 \mid 0}}}
+\newcommand{\pb}[1]{\ingroupb{p_{#1 \mid 1}}}
+\newcommand{\pall}[1]{\inpurple{p_{#1}}}
+\newcommand{\hmua}[1]{\ingroupa{\hat\mu(0, #1)}}
+\newcommand{\hmub}[1]{\ingroupb{\hat\mu(1, #1)}}
+\newcommand{\tmua}[1]{\ingroupa{\tilde\mu(0, #1)}}
+\newcommand{\tmub}[1]{\ingroupb{\tilde\mu(1, #1)}}
+\newcommand{\effect}[1]{\mub{#1}-\mua{#1}}
+\newcommand{\heffect}[1]{\hmub{#1}-\hmua{#1}}
+</script>
+<script>
+// Hand the definitions above to KaTeX.
+//
+// Pandoc's KaTeX loop and Quarto's typesetMath both call katex.render with an
+// empty macros object of their own, so no configuration reaches them; the seam
+// is katex.render itself. This wraps it once, before those loops run (a window
+// capture listener fires ahead of every document listener), and defines the
+// macros into whatever macros object each call carries. A page that also loads
+// the tlda base set wraps katex.render after this, so its shared object arrives
+// here and receives any course definitions it lacks.
+(function () {
+  var tex = document.getElementById('qtm285-macros').textContent
+  // Compile the defaults in their own KaTeX namespace. TeX parameter text
+  // preserves the declared arity even when the replacement ignores an argument.
+  var declarations = tex.replace(
+    /^[ \t]*\\(?:newcommand|providecommand|renewcommand)\s*\{\s*(\\[A-Za-z]+)\s*\}\s*(?:\[(\d)\])?/gm,
+    function (_, name, arity) {
+      var parameters = ''
+      for (var i = 1; i <= Number(arity || 0); i++) parameters += '#' + i
+      return '\\gdef' + name + parameters
+    }
+  )
+  var defaults
+  var seeded = typeof WeakSet === 'function' ? new WeakSet() : null
+  function seed(macros) {
+    if (seeded && seeded.has(macros)) return
+    if (!defaults) {
+      var compiled = {}
+      window.katex.renderToString(declarations, {
+        macros: compiled, globalGroup: true, throwOnError: true
+      })
+      defaults = compiled
+    }
+    for (var name of Object.keys(defaults)) {
+      if (!Object.prototype.hasOwnProperty.call(macros, name)) macros[name] = defaults[name]
+    }
+    if (seeded) seeded.add(macros)
+  }
+  function install() {
+    if (!window.katex || !window.katex.render || window.katex.render.__qtm285) return
+    var inner = window.katex.render
+    var wrapped = function (input, el, opts) {
+      opts = opts || {}
+      if (!opts.macros) opts.macros = {}
+      seed(opts.macros)
+      return inner.call(window.katex, input, el, opts)
+    }
+    wrapped.__qtm285 = true
+    window.katex.render = wrapped
+  }
+  window.addEventListener('DOMContentLoaded', install, true)
+})()
+</script>
+<script>
+// GENERATED by bin/generate-katex-macros.mjs from the tlda repo's
+// shared/katex-base-macros.mjs. Do not edit here -- edit the source and
+// re-run the generator, or the two copies drift and the book renders
+// different mathematics from the app.
+//
+// Course-side entries below are NOT generated and NOT in the tlda
+// source: \rmse, \MSE, \class, \texttip, \mathtip, \unicode. Edit them here.
+
+// Universal KaTeX base macros — given to everybody, superseded by a paper's own
+// extracted definitions.
+//
+// KaTeX has NO `\usepackage` mechanism and ships only a fixed built-in macro set
+// (plus the mhchem contrib). So commands provided by the LaTeX `physics` package
+// — \qty, \norm, \abs, \grad, the \q… text helpers, etc. — are unknown to KaTeX
+// unless we define them. This file is that physics.sty → KaTeX port.
+//
+// It contains ONLY commands that live in a package (nothing a paper writes in its
+// own preamble). Paper-specific macros (\chis, \hgamma, \dzetase, …) come from the
+// build's `*-macros.json` extraction and override anything here via merge order:
+//   { ...baseMacros, ...extractedPaperMacros }
+//
+// Single source of truth: imported by the browser renderer (src/katexMacros.ts)
+// and the server-side chat linter (mcp-server/fleet-tools.mjs).
+
+// Bare is fixed, starred stretches. KaTeX has no \DeclarePairedDelimiter and no
+// \@ifstar, so the star is read here by peeking at the next token.
+function pairedDelimiter(open, close) {
+  return (ctx) => {
+    const next = ctx.future()
+    if (next && next.text === "*") {
+      ctx.popToken()
+      return `\\left${open}#1\\right${close}`
+    }
+    return `${open}#1${close}`
+  }
+}
+
+// TeX source of a consumed group, spaces intact. Token texts alone lose
+// whitespace (the lexer skips it); the token offsets recover it exactly.
+// Falls back to joined texts if the lexer internals ever move.
+function groupSource(toks) {
+  // A group consumed inside a macro mixes tokens from two inputs: the macro
+  // body and the arguments substituted into it. \explainwith{🍽}… hands
+  // \texttip the group \small{\text{🍽}}, whose outer tokens come from the
+  // body and whose 🍽 comes from the page; slicing the body from the first
+  // token to the last returns \small{\text{#1}}, and KaTeX reads that #1 as
+  // a parameter of the expansion. So each token is taken from its own input,
+  // and the text between two tokens is kept only when both come from the
+  // same input and only whitespace lies between them.
+  let out = '';
+  let prev = null;
+  for (let i = toks.length - 1; i >= 0; i--) {
+    const t = toks[i];
+    const loc = t.loc;
+    const input = loc && loc.lexer && loc.lexer.input;
+    const own = typeof input === 'string' && loc.start != null && loc.end != null;
+    if (own && prev && prev.lexer === loc.lexer && loc.start >= prev.end) {
+      const gap = input.slice(prev.end, loc.start);
+      if (/^\s*$/.test(gap)) out += gap;
+      else if (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(t.text)) out += ' ';
+    } else if (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(t.text)) {
+      out += ' ';
+    }
+    out += own ? input.slice(loc.start, loc.end) : t.text;
+    prev = own ? loc : null;
+  }
+  return out;
+}
+
+// Tip payload encoding for the hover script below. The tip TeX travels
+// in an htmlData attribute, whose values split on commas and take no
+// escapes, so raw TeX cannot ride there. Unpadded base64url carries
+// arbitrary TeX (dollars, commas, braces, backslashes) in [A-Za-z0-9-_].
+function tipEncode(str) {
+  const bytes = new TextEncoder().encode(str)
+  let bin = ''
+  bytes.forEach((b) => { bin += String.fromCharCode(b) })
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+// The one trust rule for course math. KaTeX gates its html extension
+// (\htmlClass, \htmlData, \htmlId, \htmlStyle, \href, \url,
+// \includegraphics) on this callback; anything it rejects renders as
+// an unsupported-command error rather than HTML. Only the commands
+// our own macros emit are admitted, and only in the shapes they emit:
+// fragment classes, lone data-tip attributes, and data-tip plus a
+// data-mode of math (the mathtip marker). Strict is untouched.
+function tldaTrust(ctx) {
+  if (ctx.command === '\\htmlClass') {
+    return typeof ctx.class === 'string' &&
+      ctx.class.split(/\s+/).every((c) => c === 'fragment')
+  }
+  if (ctx.command === '\\htmlData') {
+    const attrs = ctx.attributes || {}
+    const keys = Object.keys(attrs)
+    // Numeric fragment grouping only: exactly that one attribute, digits
+    // only. Deliberately not a general data-* admission.
+    if (keys.length === 1 && keys[0] === 'data-fragment-index') {
+      return /^\d+$/.test(String(attrs['data-fragment-index']))
+    }
+    return keys.length <= 2 &&
+      ('data-tip' in attrs) &&
+      keys.every((k) => k === 'data-tip' || k === 'data-mode') &&
+      (!('data-mode' in attrs) || attrs['data-mode'] === 'math')
+  }
+  return false
+}
+window.__tldaKatexMacros = {
+  // physics: text spacers (\q… family)
+  "\\qq": "\\quad\\text{#1}\\quad",
+  // physics spells this one both ways and the long form is the one the course
+  // actually writes -- 358 uses against \qq's handful. It was absent here, so a
+  // course moving to KaTeX would have lost all 358 SILENTLY: an undefined macro
+  // renders as literal text with a clean console. Same expansion as \qq; they
+  // are the same command in physics.
+  "\\qqtext": "\\quad\\text{#1}\\quad",
+  "\\qwhere": "\\quad\\text{where}\\quad",
+  "\\qfor": "\\quad\\text{for}\\quad",
+  "\\qand": "\\quad\\text{and}\\quad",
+  "\\qor": "\\quad\\text{or}\\quad",
+  "\\qthen": "\\quad\\text{then}\\quad",
+  "\\qif": "\\quad\\text{if}\\quad",
+  "\\qelse": "\\quad\\text{else}\\quad",
+  "\\qotherwise": "\\quad\\text{otherwise}\\quad",
+  "\\qgiven": "\\quad\\text{given}\\quad",
+  "\\qall": "\\quad\\text{for all}\\quad",
+  "\\qsince": "\\quad\\text{since}\\quad",
+  "\\qlet": "\\quad\\text{let}\\quad",
+  "\\qimplies": "\\quad\\Rightarrow\\quad",
+  "\\qas": "\\quad\\text{as}\\quad",
+  "\\qc": ",",
+
+  // physics: delimiters & operators
+  // \qty dispatches on its delimiter: \qty(x) → (x), \qty[x] → [x], and
+  // \qty{x} keeps visible braces. The old "" no-op was exact for parens and
+  // brackets but dropped the curlies — 288 such sites in the course, rendering
+  // bare content where physics puts braces. KaTeX binds the following group to
+  // #1 once the expansion names it, so only the curly branch needs one.
+  "\\qty": (ctx) => {
+    const next = ctx.future();
+    if (next && next.text === '{') {
+      return '\\left\\{#1\\right\\}';
+    }
+    return '';
+  },
+  "\\abs": "\\left|#1\\right|",
+  "\\norm": "\\left\\|#1\\right\\|",
+  "\\eval": "\\left.#1\\right|",
+  "\\order": "\\mathcal{O}\\left(#1\\right)",
+  "\\dv": "\\frac{d#1}{d#2}",
+  "\\pdv": "\\frac{\\partial #1}{\\partial #2}",
+  "\\fdv": "\\frac{\\delta #1}{\\delta #2}",
+  "\\bra": "\\left\\langle #1\\right|",
+  "\\ket": "\\left|#1\\right\\rangle",
+  "\\braket": "\\left\\langle #1\\middle|#2\\right\\rangle",
+  "\\expval": "\\left\\langle #1\\right\\rangle",
+  "\\ev": "\\left\\langle #1\\right\\rangle",
+  "\\comm": "\\left[#1,\\,#2\\right]",
+  "\\acomm": "\\left\\{#1,\\,#2\\right\\}",
+  "\\vb": "\\mathbf{#1}",
+  "\\vbu": "\\hat{#1}",
+  "\\grad": "\\nabla",
+  "\\curl": "\\nabla\\times",
+  // physics defines \cross and this port had omitted it, so it would have gone
+  // silently literal at the renderer switch. Found by the used-minus-defined
+  // gate rather than by anyone noticing a formula.
+  "\\cross": "\\times",
+  // Course shorthands that arrive undefined: single-use spellings, each with one
+  // meaning in the tree. Defined here (not edited at the call sites) per the
+  // course owner's call — the call sites render literal-or-red without them,
+  // and these restore the evidently intended mathematics.
+  "\\rmse": "\\operatorname{rmse}",
+  "\\MSE": "\\operatorname{MSE}",
+  // reveal.js fragment wrapper. Emits a real fragment class so reveal
+  // steps the content on decks; in the book the span is inert (no
+  // reveal runtime, no fragment styling) and the content reads as
+  // before. Any other class name falls back to bare content.
+  "\\class": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    const cls = groupSource(args[0]).trim();
+    if (cls === 'fragment') {
+      return '\\htmlClass{fragment}{' + groupSource(args[1]) + '}';
+    }
+    // fragment=N puts both cells of an aligned row in one reveal step:
+    // reveal groups fragments sharing a data-fragment-index. KaTeX emits
+    // htmlClass and htmlData on separate nested spans, so the index is
+    // carried here and the fragment class is added after render, below.
+    const grouped = cls.match(/^fragment=(\d+)$/);
+    if (grouped) {
+      return '\\htmlData{fragment-index=' + grouped[1] + '}{' + groupSource(args[1]) + '}';
+    }
+    ctx.pushTokens(args[1]);
+    return '';
+  },
+  "\\tr": "\\operatorname{Tr}",
+  "\\Tr": "\\operatorname{Tr}",
+  "\\rank": "\\operatorname{rank}",
+  "\\diag": "\\operatorname{diag}",
+  "\\sgn": "\\operatorname{sgn}",
+
+  // The course's \DeclareMathOperator declarations, as plain entries. KaTeX has
+  // no \DeclareMathOperator and fails silently on it -- literal text, no console
+  // error -- so the operators have to live here instead.
+  //
+  // Skip, 2026-09-12: "um just define \E to be \operatorname{E} no? ... like
+  // it's not that hard?" It is not. The alarming 2,577-call-site number came
+  // from costing a TeX-level rewrite, where \newcommand vs \renewcommand is
+  // fragile -- one line changed there killed eight working operators while the
+  // error count went from 1 to 0. Here each declaration is one string and no
+  // call site changes at all.
+  //
+  // \argmin is defined by stock KaTeX; a later key wins, which is what makes
+  // redefining it safe here and was NOT safe in the TeX route.
+  "\\E": "\\operatorname{E}",
+  "\\P": "\\operatorname{P}",
+  "\\V": "\\operatorname{V}",
+  "\\Var": "\\operatorname{V}",
+  "\\Cov": "\\operatorname{Cov}",
+  "\\CATE": "\\operatorname{CATE}",
+  "\\RMSE": "\\operatorname{RMSE}",
+  "\\sd": "\\operatorname{sd}",
+  "\\bias": "\\operatorname{bias}",
+  "\\argmin": "\\operatorname{argmin}",
+  "\\invlogit": "\\operatorname{logit}^{-1}",
+  "\\hVar": "\\widehat{\\operatorname{V}}",
+
+  // Course annotations: \explain{X}{tip} is \overset{\texttip{marker}{tip}}{X}
+  // (and \mathexplain the math-mode twin). The marker renders; the tip
+  // rides encoded in a data-tip attribute (plus a data-mode marker on the
+  // math-mode twin) for the hover script below,
+  // which typesets it with this same KaTeX. Encoding (not parsing)
+  // carries dollars, commas and braces through the attribute intact.
+  "\\texttip": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    return '\\htmlData{tip=' + tipEncode(groupSource(args[1])) + '}{' + groupSource(args[0]) + '}';
+  },
+  "\\mathtip": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    return '\\htmlData{tip=' + tipEncode(groupSource(args[1])) + ',mode=math}{' + groupSource(args[0]) + '}';
+  },
+  // MathJax's [tex]/unicode package. KaTeX has no
+  // \unicode: hex or decimal becomes the character, anything else renders as
+  // text rather than literal backslash-soup. (The course's `r square` /
+  // `r triangle` / `r circle` shapes are not valid \unicode args —
+  // decimal-or-hex only — and the real glyph mapping is a content call, not this.)
+  "\\unicode": (ctx) => {
+    const raw = groupSource(ctx.consumeArgs(1)[0]);
+    const m = raw.match(/^x([0-9a-fA-F]{1,6})$/) || raw.match(/^([0-9]{1,7})$/);
+    if (m) {
+      const cp = parseInt(m[1], m[0][0] === 'x' ? 16 : 10);
+      if (cp <= 0x10ffff) {
+        return String.fromCodePoint(cp);
+      }
+    }
+    return `\\text{${raw}}`;
+  },
+
+  // Paired delimiters. Skip, 2026-09-12: "i said \p \cb \sb".
+  //
+  // Bare is fixed, starred stretches -- he uses * for tacit \left\right
+  // consistently. KaTeX has no \DeclarePairedDelimiter and no \@ifstar, so the
+  // star is read by a function macro peeking at the next token. Verified
+  // against KaTeX 0.16.47, including the counterfactual that a BARE macro on
+  // tall content stays fixed, so the check is not merely detecting \frac.
+  "\\p": pairedDelimiter("(", ")"),
+  "\\sb": pairedDelimiter("[", "]"),
+  "\\cb": pairedDelimiter("\\{", "\\}"),
+}
+</script>
+<script>
+// Give KaTeX the course's macro set.
+//
+// pandoc emits its own render loop and hardcodes `var macros = []` inside it --
+// function-scoped, unreachable from config, and there is no Quarto option that
+// reaches it either. Quarto's own re-render helper (window.Quarto.typesetMath)
+// hardcodes the same empty array. So the macros cannot be delivered by
+// configuration on the plain-HTML path; the only seam is katex.render itself,
+// which both of those call.
+//
+// This wraps it. The capture listener below fires before pandoc's
+// document-level bubble listener even when registered later; katex.min.js
+// is deferred, so by DOMContentLoaded it has executed and window.katex exists.
+//
+// Deliberately does NOT override a caller that supplied its own non-empty macros
+// object -- that is somebody meaning something specific, and this is a default.
+// Trust gets the same treatment: a supplied value wins, otherwise
+// the course allowlist above. Strict is untouched.
+(function () {
+  function install() {
+    if (!window.katex || !window.katex.render || window.__tldaKatexShimmed) return
+    var base = window.__tldaKatexMacros
+    if (!base) { console.error('[tlda] katex macro set missing; math will render without it'); return }
+    var inner = window.katex.render.bind(window.katex)
+    // One shared object, because KaTeX writes \def definitions back into it and
+    // they are expected to persist across calls within a page.
+    var shared = {}
+    for (var k in base) shared[k] = base[k]
+    window.katex.render = function (tex, el, opts) {
+      opts = opts || {}
+      if (!opts.macros || Object.keys(opts.macros).length === 0) opts.macros = shared
+      if (opts.globalGroup === undefined) opts.globalGroup = true
+      if (opts.trust == null) opts.trust = tldaTrust
+      const out = inner(tex, el, opts)
+      // Reveal reads data-fragment-index from the .fragment node itself,
+      // and KaTeX cannot put the class and the index on one span, so the
+      // class is added here -- scoped to the element just rendered.
+      if (el && el.querySelectorAll) {
+        el.querySelectorAll('[data-fragment-index]').forEach(function (n) {
+          if (/^\d+$/.test(n.getAttribute('data-fragment-index') || '')) n.classList.add('fragment')
+        })
+      }
+      return out
+    }
+    window.__tldaKatexShimmed = true
+  }
+  // Capture fires before pandoc's document-level bubble listener;
+  // immediate call if the document is already parsed.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, true)
+  else install()
+})()
+</script>
+<style>
+/* Explanation hover tips (see the script below). No visual change to
+   the equation itself besides the help cursor on the marker. */
+[data-tip] { cursor: help; position: relative; z-index: 1; }
+#tlda-tip {
+  position: fixed; z-index: 60; display: none; max-width: min(34em, 90vw);
+  background: #fff; color: #222; border: 1px solid #888; border-radius: 6px;
+  padding: .5em .7em; box-shadow: 0 4px 18px rgba(0,0,0,.25);
+  font-size: .85rem; line-height: 1.35; pointer-events: none;
+}
+#tlda-tip.on { display: block; }
+.tlda-tip-err { color: #c00; font-weight: bold; }
+</style>
+<script>
+// Explanation hovers. Marker spans carry the tip as encoded TeX in
+// data-tip (see \texttip above); this typesets it with the page KaTeX
+// on hover. Delegated listeners: no per-element binding, survives math
+// re-renders. Markers inside unrevealed fragments are skipped.
+(function () {
+  function markerOf(node) {
+    while (node && node !== document) {
+      if (node.getAttribute && node.getAttribute('data-tip') != null) return node
+      node = node.parentNode
+    }
+    return null
+  }
+  // Hidden markers never open: display:none ancestors (non-current slides)
+  // anywhere, plus any unrevealed ancestor fragment up to the reveal root —
+  // a visible inner fragment beneath a hidden outer stays hidden. The
+  // fragment walk runs only inside a reveal deck (book fragment spans never
+  // gain .visible, so it is deck-only there).
+  function isHidden(marker) {
+    if (marker.getClientRects().length === 0) return true
+    if (marker.closest && marker.closest('.reveal')) {
+      let node = marker.parentNode
+      while (node && node !== document) {
+        if (node.classList && node.classList.contains('reveal')) break
+        if (node.classList && node.classList.contains('fragment') && !node.classList.contains('visible')) return true
+        node = node.parentNode
+      }
+    }
+    return false
+  }
+  function tipDecode(s) {
+    const b64 = s.replace(/-/g, '+').replace(/_/g, '/')
+    const bin = atob(b64)
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
+    return new TextDecoder().decode(bytes)
+  }
+  function errSpan(text, detail) {
+    const err = document.createElement('span')
+    err.className = 'tlda-tip-err'
+    err.textContent = text
+    err.title = String(detail)
+    return err
+  }
+  // Mixed mode (texttip): text with $...$ math. Math mode (mathtip): the
+  // whole tip is math. Failed math shows an explicit error naming the
+  // failure; it never substitutes raw TeX silently.
+  function renderTip(tex, mode, box) {
+    box.textContent = ''
+    if (mode === 'math') {
+      const s = document.createElement('span')
+      box.appendChild(s)
+      try { window.katex.render(tex, s, {}) }
+      catch (e) { s.appendChild(errSpan('(math error)', (e && e.message) || e)) }
+      return
+    }
+    const parts = tex.split(/(?<!\\)\$/)
+    parts.forEach((seg, i) => {
+      if (seg === '') return
+      if (i % 2 === 1) {
+        const s = document.createElement('span')
+        box.appendChild(s)
+        try { window.katex.render(seg, s, {}) }
+        catch (e) { s.appendChild(errSpan('(math error)', (e && e.message) || e)) }
+      } else {
+        box.appendChild(document.createTextNode(seg))
+      }
+    })
+  }
+  var box = null
+  var current = null
+  function open(marker) {
+    if (!window.katex) return
+    if (isHidden(marker)) { close(); return }
+    const payload = marker.getAttribute('data-tip')
+    if (!payload) return
+    if (box && box.classList.contains('on') && current === marker) return
+    if (!box) {
+      box = document.createElement('div')
+      box.id = 'tlda-tip'
+      document.body.appendChild(box)
+    }
+    current = marker
+    try {
+      renderTip(tipDecode(payload), marker.getAttribute('data-mode'), box)
+    } catch (e) {
+      box.textContent = ''
+      box.appendChild(errSpan('(tip error)', (e && e.message) || e))
+    }
+    var r = marker.getBoundingClientRect()
+    box.classList.add('on')
+    var bw = box.offsetWidth, bh = box.offsetHeight
+    var x = Math.min(Math.max(8, r.left + r.width / 2 - bw / 2), window.innerWidth - bw - 8)
+    var y = r.top - bh - 10
+    if (y < 8) y = r.bottom + 10
+    box.style.left = x + 'px'
+    box.style.top = y + 'px'
+  }
+  function close() {
+    current = null
+    if (box) box.classList.remove('on')
+  }
+  document.addEventListener('mouseover', (e) => {
+    const m = markerOf(e.target)
+    if (m) open(m); else close()
+  })
+  document.addEventListener('mouseout', (e) => {
+    const m = markerOf(e.target)
+    if (m && !(e.relatedTarget && m.contains(e.relatedTarget))) close()
+  })
+  // Touch: a tap opens (and stays until tap elsewhere, scroll, or slide).
+  document.addEventListener('click', (e) => {
+    const m = markerOf(e.target)
+    if (m) open(m); else close()
+  })
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close() })
+  window.addEventListener('scroll', close, true)
+  window.addEventListener('resize', close)
+  // Reveal (a body-end synchronous script) exists by DOMContentLoaded, so
+  // the slide/fragment dismissal binds there rather than at parse time.
+  function bindReveal() {
+    if (!window.Reveal || !Reveal.on) return
+    Reveal.on('slidechanged', close)
+    Reveal.on('fragmenthidden', () => { if (current && isHidden(current)) close() })
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindReveal)
+  else bindReveal()
+})()
+
+</script>
+
+  <script defer="" src="../katex-assets/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <link rel="stylesheet" href="../katex-assets/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="chapter-normal-approximation-slides.html"><i class="bi bi-file-slides"></i>RevealJS (tlda-labs/tlda)</a></li></ul></div><div class="quarto-other-links"><h2>Other Links</h2><ul><li><a href="../../decks/chapter-normal-approximation-slides.html"><i class="bi bi-link-45deg"></i>Slides</a></li></ul></div></div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Normal Approximation and Sample Size Calculation</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="hidden">
+<p>$$ \newcommand{X}{} \newcommand{Y}{} % A hex digit after # inside a macro body is eaten by build-time expansion, so digit-leading hexes spell # via . </p>
+<p>$$</p>
+</div>
+<section id="review" class="level1">
+<h1>Review</h1>
+<section id="the-bootstrap" class="level2">
+<h2 class="anchored" data-anchor-id="the-bootstrap">The Bootstrap</h2>
+<div class="hidden">
+
+</div>
+<div class="columns">
+<div class="column">
+<p>The Sample <span class="math display">
+\begin{array}{r|rrrr|r}
+i    &amp;   1 &amp; 2 &amp; \dots &amp; 625 &amp; \bar{Y}_{625}  \\
+Y_i  &amp;  1 &amp; 1 &amp; \dots &amp; 1 &amp; 0.68 \\
+\end{array}
+</span></p>
+<p>The Bootstrap Sample</p>
+<p><span class="math display">
+\begin{array}{r|rrrr|r}
+i    &amp;   1 &amp; 2 &amp; \dots &amp; 625 &amp; \bar{Y}_{625}^*  \\
+Y_i^*  &amp;  1 &amp; 0 &amp; \dots &amp; 1 &amp; 0.68 \\
+\end{array}
+</span></p>
+</div><div class="column">
+<p>The Population</p>
+<p><span class="math display">
+\begin{array}{r|rrrr|r}
+j &amp; 1 &amp; 2 &amp; \dots &amp;   7.23M &amp; \bar{y}_{7.23M}  \\
+y_{j} &amp; 1 &amp; 1 &amp; \dots &amp; 1   &amp; 0.70  \\
+\end{array}
+</span></p>
+<p>The ‘Bootstrap Population’ — The Sample <span class="math display">
+\begin{array}{r|rrrr|r}
+j        &amp;   1 &amp; 2 &amp; \dots &amp; 625 &amp; \bar{y}^*_{625}  \\
+y_j^*  &amp;  1 &amp; 1 &amp; \dots &amp; 1 &amp; 0.68 \\
+\end{array}
+</span></p>
+</div>
+</div>
+<ul>
+<li>Last class, we looked at a general method for estimating sampling distributions: bootstrapping.
+<ol type="1">
+<li>Draw a sample of size <span class="math inline">n</span> from your sample. That’s <em>a bootstrap sample</em>.</li>
+<li>Calculate your estimator using that sample. That’s <em>a bootstrap estimate</em>.</li>
+<li>Repeat to get draws from the distribution of bootstrap estimates. That’s <em>the bootstrap sampling distribution</em>.</li>
+</ol></li>
+<li>It’s a <em>nonparametric estimate</em>. We’re approximating the sampling distribution without using its parametric form.</li>
+<li>This is useful because we usually don’t know its parametric form.
+<ul>
+<li>Estimating the proportion of 1s in a population of binary outcomes is a special case in which we do.</li>
+<li>But complicating things even a little, e.g.&nbsp;estimating a difference in proportions, changes that.</li>
+</ul></li>
+</ul>
+</section>
+<section id="bootstrapping-proportions" class="level2">
+<h2 class="anchored" data-anchor-id="bootstrapping-proportions">Bootstrapping Proportions</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-4-1.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-4-2.svg" class="img-fluid"></p>
+</div>
+</div>
+</div>
+<ul>
+<li>When we’re estimating a proportion, the <span class="teal">bootstrap sampling distribution</span> is <em>exactly the same</em> as<br>
+the parametric estimate we get by plugging the sample proportion into the Binomial distribution’s formula.
+<ul>
+<li>That’s good when we’ve sampled with replacement, so our <span class="red">sampling distribution is actually Binomial</span>.</li>
+<li>It’s less good when we’ve sampled without replacement, so our <span class="blue">sampling distribution is Hypergeometric</span>.</li>
+</ul></li>
+<li>Using this equivalence, we’ve talked a lot about how the bootstrap works in this special case.</li>
+</ul>
+</section>
+<section id="an-important-limitation-of-the-bootstrap" class="level2">
+<h2 class="anchored" data-anchor-id="an-important-limitation-of-the-bootstrap">An Important Limitation of the Bootstrap</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-5-1.svg" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The bootstrap is a great method for understand what we <em>have learned</em> after we have data.
+<ul>
+<li>It’s easy to use and we usually get good calibration.</li>
+</ul></li>
+<li>But it’s also important to be able to reason about what we <em>can learn</em> before we have data.
+<ul>
+<li>For this, the bootstrap is not very helpful.</li>
+</ul></li>
+<li>Today, we’ll talk about that. To do it, we’ll introduce a new tool: <em>normal approximation</em>.</li>
+<li>And we’ll use it for an important ‘before data reasoning’ task: sample size calculation.
+<ul>
+<li>This is using what you know—or are willing to assume—to choose the size of your study.</li>
+<li>In particular, to choose it so your confidence intervals are as narrow as you want them to be.</li>
+</ul></li>
+</ul>
+</section>
+</section>
+<section id="normal-approximation" class="level1">
+<h1>Normal Approximation</h1>
+<section id="the-normal-distribution" class="level2">
+<h2 class="anchored" data-anchor-id="the-normal-distribution">The Normal Distribution</h2>
+<div class="zoom-free">
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-6-1.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-6-2.svg" class="img-fluid"></p>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li><p>The normal distribution is a parametric family of distributions involving two parameters.</p>
+<ol type="1">
+<li>Its mean, <span class="math inline">\theta</span>.</li>
+<li>Its standard deviation, <span class="math inline">\sigma</span>.</li>
+</ol></li>
+<li><p>We say a random variable <span class="math inline">X</span> is normally distributed with mean <span class="math inline">\theta</span> and standard deviation <span class="math inline">\sigma</span> …</p></li>
+<li><p>… if the probability that it’s in an interval <span class="math inline">[a,b]</span> is given by this integral of its <em>probability density</em>. <span class="math display">
+P_{\theta,\sigma}(X \in [a,b]) = \int_a^b  f_{\theta,\sigma}(x)dx \qfor f_{\theta, \sigma}(x) = \frac{1}{\sqrt{2\pi}\sigma}e^{-\frac{(x-\theta)^2}{2\sigma^2}}
+</span></p></li>
+<li><p>We have to talk about the probability that it’s ‘in an interval’ rather than that it ‘takes a value’ because …</p></li>
+<li><p>… the probability it actually takes on any particular value is <span class="math inline">x</span> zero: it’s an integral from <span class="math inline">x</span> to <span class="math inline">x</span>.</p></li>
+<li><p>This seems like an annoyance, but given what the normal distribution is actually used for, it’s a blessing.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p></li>
+</ul>
+</section>
+<section id="normal-approximation-1" class="level2">
+<h2 class="anchored" data-anchor-id="normal-approximation-1">Normal Approximation</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-8-1.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-8-2.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-8-3.svg" class="img-fluid"></p>
+</div>
+</div>
+</div>
+<ul>
+<li>A distribution’s normal approximation is a normal distribution with the same mean <span class="math inline">\theta</span> and standard deviation <span class="math inline">\sigma</span>.
+<ul>
+<li>These show up everywhere because they’re easy to work with and the approximation tends to be good.</li>
+<li>Approximation is good, in particular, for the distribution of a mean of independent random variables.</li>
+<li>Or independent enough ones.</li>
+</ul></li>
+<li>Above, we see three Binomial distributions with their normal approximations:
+<ul>
+<li>the distributions of the mean of <span class="pollb">10</span>, <span class="pollc">30</span>, and <span class="polld">90</span> coin flips.</li>
+<li>These approximations get increasingly accurate as the number of flips <span class="math inline">n</span> increases.</li>
+<li>That’s universal. It always happens with means. It’s called the <em>Central Limit Theorem</em>.</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The Central Limit Theorem
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The sampling distribution of a mean of independent random variables, <span class="math inline">\color{#404040}\frac{1}{n}\sum\limits_{i=1}^n X_i</span>, gets arbitrarily close to its normal approximation<br>
+as the number of random variables <span class="math inline">\color{#404040}n</span> increases to infinity.</p>
+<p><em>Caveat</em>. This is only true if each random variable contributes infinitesimally to the mean, i.e.&nbsp;<span class="math inline">\color{#404040}\max_{i\le n} X_i/n \to 0</span> as <span class="math inline">\color{#404040}n \to \infty</span>.</p>
+</div>
+</div>
+</section>
+<section id="exact-and-approximate" class="level2">
+<h2 class="anchored" data-anchor-id="exact-and-approximate">Exact and Approximate</h2>
+<ul>
+<li>For a sample proportion, we can now put two answers to the same question side by side.
+<ol type="1">
+<li><strong>Exact:</strong> use Binomial probabilities for sampling with replacement and Hypergeometric probabilities for sampling without replacement.
+<ul>
+<li>This needs the whole distribution and the sampling design.</li>
+</ul></li>
+<li><strong>Approximate:</strong> use the normal distribution with the same mean and standard deviation.
+<ul>
+<li>This adds shape information and produces the familiar narrow interval (<span class="math inline">\approx 1.96</span> standard deviations on each side of the sample mean for 95% coverage).<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></li>
+</ul></li>
+</ol></li>
+<li>The standard deviation is the common yardstick: what changes is how much we claim to know about the distribution around it.</li>
+</ul>
+</section>
+<section id="the-width-of-normal-distributions" class="level2">
+<h2 class="anchored" data-anchor-id="the-width-of-normal-distributions">The Width of Normal Distributions</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-9-1.svg" height="300" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>One thing that’s convenient about the normal distribution is that it’s easy to reason about.</li>
+<li>In particular, it’s easy to reason about the width of its middle <em>x</em>%.
+<ul>
+<li>To include 68.3% of draws, you go out 1 standard deviation from its mean.</li>
+<li>To include 95.4% of draws, you go out 2 standard deviations.</li>
+<li>To include 99.7% of draws, you go out 3 standard deviations.</li>
+</ul></li>
+<li>To get almost exactly 95% of draws, we go out 1.96 standard deviations: <span class="math inline">\theta \pm 1.96\sigma</span>.</li>
+<li>Two is close enough in practice, but we tend to write 1.96 anyway.
+<ul>
+<li>It’s a signal about what we’re doing. You can get a 2 anywhere in a calculation.</li>
+<li>When you see a 1.96, you know you’re talking about the middle 95% of the normal.</li>
+</ul></li>
+</ul>
+</section>
+<section id="calibration-using-normal-approximation" class="level2">
+<h2 class="anchored" data-anchor-id="calibration-using-normal-approximation">Calibration Using Normal Approximation</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-11-1.svg" class="img-fluid figure-img"></p>
+<figcaption>The (Binomial) sampling distribution and its normal approximation.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-11-2.svg" class="img-fluid figure-img"></p>
+<figcaption>Binomial and normal estimates of the sampling distribution.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Calibrating interval estimates using normal approximation is easy.
+<ul>
+<li>You estimate the standard deviation of your point estimator.</li>
+<li>You go out ± 1.96 (estimated) standard deviations from your point estimate.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\text{interval estimate} = \hat\theta \pm 1.96 \hat\sigma
+</span></p>
+<ul>
+<li>We’re choosing our interval’s width essentially the same way we always have.
+<ul>
+<li>We’re still using the middle 95% of an estimate of the sample distribution.</li>
+<li>It just looks different because we have a convenient formula for that width.</li>
+</ul></li>
+<li>Above left, you can see two interval estimates superimposed on the sampling distribution of a sample proportion.
+<ul>
+<li>The red one is calibrated using the binomial as before.</li>
+<li>The blue one is calibrated using normal approximation.</li>
+</ul></li>
+<li>Above right, you can see the binomial and normal sampling distribution estimates these are based on.</li>
+</ul>
+</section>
+<section id="when-this-works" class="level2">
+<h2 class="anchored" data-anchor-id="when-this-works">When This Works</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-12-1.svg" class="img-fluid figure-img"></p>
+<figcaption>The (Binomial) sampling distribution and its normal approximation.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-12-2.svg" class="img-fluid figure-img"></p>
+<figcaption>Binomial and normal estimates of the sampling distribution.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>This all works if three things are true.</li>
+</ul>
+<ol type="1">
+<li>The sampling distribution needs to be in the right place, i.e.&nbsp;centered on the estimation target.</li>
+<li>The sampling distribution needs to be approximately normal.</li>
+<li>The estimated sampling distribution has approximately the right width.</li>
+</ol>
+<ul>
+<li>The first is called <em>unbiasedness</em> of our point estimator.
+<ul>
+<li>Most of the estimators we’ll talk about in this class are unbiased or almost unbiased.</li>
+<li>We’ll check this for the sample proportion in a minute.</li>
+</ul></li>
+<li>The second is something that the CLT tells us tends to happen, especially for large <span class="math inline">n</span>.
+<ul>
+<li>Talking about the accuracy of normal approximation is interesting, but beyond the scope of this class.</li>
+<li>I’d need at least a couple weeks to teach you about what’s going on there.</li>
+<li>But you can take it as a given for most of the estimators we’ll study.</li>
+</ul></li>
+<li>The third amounts to getting a good estimate of our point estimator’s standard deviation.
+<ul>
+<li>We’ll work on this, again for the sample proportion, later today.</li>
+<li>And we’ll talk about this for other estimators throughout the semester.</li>
+<li>It is, however, a bit of a pain. That’s one reason you might prefer the bootstrap.</li>
+</ul></li>
+</ul>
+</section>
+</section>
+<section id="normal-approximation-in-context" class="level1">
+<h1>Normal Approximation in Context</h1>
+<section id="a-proportion-when-sampling-with-replacement" class="level2">
+<h2 class="anchored" data-anchor-id="a-proportion-when-sampling-with-replacement">A Proportion when Sampling with Replacement</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-13-1.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-13-2.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-13-3.svg" class="img-fluid"></p>
+</div>
+</div>
+</div>
+<ul>
+<li>When we sample from a binary population with replacement, our sample proportion’s distribution is Binomial.
+<ul>
+<li>And we can estimate that distribution by plugging our sample proportion into the Binomial formula.</li>
+<li>But its normal approximation tends to be very good, so we can get away with estimating that instead.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+\text{normal approximation}     &amp; \ f_{\theta,\sigma}(x) \qfor  \sigma^2 = \frac{\theta(1-\theta)}{n} \\
+\text{corresponding estimate}   &amp; \ f_{\hat\theta, \hat \sigma}(x) \qfor \hat\sigma^2 = \frac{\hat \theta(1-\hat \theta)}{n}.
+\end{aligned}
+</span></p>
+<ul>
+<li>Pictured: three Binomial distributions with their normal approximations.
+<ul>
+<li>These are the distributions of the sample proportion when we draw a samples of size <span class="pollb">10</span>, <span class="pollc">30</span>, and <span class="polld">90</span> …</li>
+<li>… with replacement from a binary population in which the proportion of ones is <span class="math inline">\theta=.5</span>.</li>
+</ul></li>
+</ul>
+</section>
+<section id="a-proportion-when-sampling-without-replacement" class="level2">
+<h2 class="anchored" data-anchor-id="a-proportion-when-sampling-without-replacement">A Proportion when Sampling without Replacement</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-14-1.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-14-2.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-14-3.svg" class="img-fluid"></p>
+</div>
+</div>
+</div>
+<ul>
+<li>When we sample from a binary population <em>without</em> replacement, our sample proportion’s distribution is Hypergeometric.
+<ul>
+<li>And we can estimate that distribution by plugging our sample proportion into the Hypergeometric formula.</li>
+<li>But again, its normal approximation tends to be very good, so we can get away with estimating that instead.</li>
+</ul></li>
+<li>When we do this, we can see where we go wrong when use use the Binomial—or equivalently the bootstrap.
+<ul>
+<li>When our sample size <span class="math inline">\color{#404040}n</span> is a meaningful fraction of our population size <span class="math inline">\color{#404040}m</span>, the Binomial is too wide.</li>
+<li>The Hypergeometric’s standard deviation differs from the Binomial’s by a factor of <span class="math inline">\color{#404040}\sqrt{\frac{m-n}{m-1}}</span>.</li>
+<li>When we’re sampling half our population, i.e.&nbsp;<span class="math inline">n=m/2</span>, that’s roughly <span class="math inline">\color{#404040}\sqrt{1/2} \approx .7</span>.</li>
+</ul></li>
+</ul>
+<p><span class="math display">
+\begin{aligned}
+\text{normal approximation}     &amp; \ f_{\theta,\sigma}(x) \qfor \sigma^2 = \frac{\theta(1-\theta)}{n} \times  \frac{m-n}{m-1} \\
+\text{corresponding estimate}   &amp; \ f_{\hat\theta, \hat \sigma}(x) \qfor \hat\sigma^2 = \frac{\hat \theta(1-\hat \theta)}{n} \times \frac{m-n}{m-1}.
+\end{aligned}
+</span></p>
+<ul>
+<li>Pictured: three Hypergeometric distributions with their normal approximations.
+<ul>
+<li>These are the distribution of the sample proportion when we draw a samples of size <span class="pollb">10</span>, <span class="pollc">30</span>, and <span class="polld">90</span> …</li>
+<li>… without replacement from a binary population twice the size in which the proportion of ones is <span class="math inline">\color{#404040}\theta=.5</span>.</li>
+</ul></li>
+</ul>
+</section>
+<section id="using-normal-approximation" class="level2">
+<h2 class="anchored" data-anchor-id="using-normal-approximation">Using Normal Approximation</h2>
+<span class="math display">\begin{aligned}
+&amp;f_{\hat\theta, \hat \sigma}(x) \qfor \hat\sigma^2 = \frac{\hat \theta(1-\hat \theta)}{n} &amp;&amp; \text{a proportion when sampling with replacement} \\
+&amp;f_{\hat\theta, \hat \sigma}(x) \qfor \hat\sigma^2 = \frac{\hat \theta(1-\hat \theta)}{n} \times \frac{m-n}{m-1} &amp;&amp; \text{a proportion when sampling without replacement} \\
+&amp;f_{\hat\theta, \hat \sigma}(x) \qfor \hat\sigma^2 = \frac{\hat \mu(1)\{1-\hat \mu(1)\}}{N_1} + \frac{\hat \mu(0)\{1-\hat \mu(0)\}}{N_0} &amp;&amp; \text{a difference in proportions when sampling with replacement}
+\end{aligned}</span>
+<ul>
+<li>What makes all this work is that we’re using good estimates of our estimator’s standard deviation.
+<ul>
+<li>If we have a formula for the estimator’s standard deviation, this is usuallly not so hard.</li>
+<li>We estimate whatever population summaries show up in the formula and plug them in.</li>
+</ul></li>
+<li>But we do need to do a bit of work to get that formula. We’ll do that in a few minutes.</li>
+<li>This involves calculating expectations, so we’ll start there.</li>
+</ul>
+</section>
+</section>
+<section id="closing-exercise" class="level1">
+<h1>Closing Exercise</h1>
+<section id="sample-size-for-the-nsw-treated-mean" class="level2">
+<h2 class="anchored" data-anchor-id="sample-size-for-the-nsw-treated-mean">Sample Size for the NSW Treated Mean</h2>
+<p>The NSW data contain 185 treated participants. We want to estimate their population’s mean 1978 income. Use these observations as a pilot: their income SD estimates the population income SD we need for planning another sample.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["n"],"name":[1],"type":["int"],"align":["right"]},{"label":["mean"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["sd"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"185","2":"6349.14","3":"7867.4"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+</section>
+<section id="one-draw-and-the-average-of-185" class="level2">
+<h2 class="anchored" data-anchor-id="one-draw-and-the-average-of-185">One Draw, and the Average of 185</h2>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/nsw-sample-vs-bootstrap-1.svg" class="img-fluid" alt="Left: the 185 treated incomes, piled at zero with a long right tail past sixty thousand dollars; the dotted 95% band reaches below zero. Right: ten thousand bootstrap means, a symmetric mound about six hundred dollars wide."></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/nsw-sample-vs-bootstrap-2.svg" class="img-fluid" alt="Left: the 185 treated incomes, piled at zero with a long right tail past sixty thousand dollars; the dotted 95% band reaches below zero. Right: ten thousand bootstrap means, a symmetric mound about six hundred dollars wide."></p>
+</div>
+</div>
+</div>
+<ul>
+<li>On the left, one draw: incomes piled at zero with a long right tail, SD 7867.4 dollars.</li>
+<li>On the right, the average of 185 of them, SD 571.11 dollars — narrower by about <span class="math inline">\sqrt{185}</span>, which is the <a href="https://qtm285.github.io/static/book/chapters/chapter-standard-deviation.html"><span class="math inline">\sigma/\sqrt{n}</span> we calculated for a sample mean</a>.</li>
+<li>The left is skewed and its dotted 95% band runs below zero, which no income does. The right is a symmetric mound.
+<ul>
+<li>That is the thing worth seeing: the average is close to normal even though one draw is nothing like it.</li>
+</ul></li>
+</ul>
+<p>For independent draws, the <a href="https://qtm285.github.io/static/book/chapters/chapter-standard-deviation.html">SD of the sample mean</a> is the population income SD divided by the square root of the sample size. Using the pilot SD <span class="math inline">s</span>, the planned width of a 95% normal interval is <span class="math display">
+w_n = 2 \times 1.96 \times \frac{s}{\sqrt{n}}.
+</span></p>
+</section>
+<section id="plan-the-sample" class="level2">
+<h2 class="anchored" data-anchor-id="plan-the-sample">Plan the Sample</h2>
+<div class="callout callout-style-simple callout-exercise no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Exercise</span>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="callout-exercise">
+<p>Use the pilot SD to plan the total size of a new sample.</p>
+<ol type="1">
+<li>How many observations do you need for a planned interval width of 2,000 dollars?</li>
+<li>How many do you need for a width of 1,000 dollars?</li>
+<li>Why does halving the width require four times as many observations?</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-solution no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Solution</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="callout-solution" data-collapse="true">
+<p>Solving the width inequality and rounding up, the required total sample size is <span class="math display">
+n \ge \left(\frac{2 \times 1.96 \times s}{w}\right)^2.
+</span> With the pilot SD of 7,867.40 dollars, widths of 2,000 and 1,000 dollars require 238 and 952 observations. Halving <span class="math inline">w</span> doubles the quantity being squared, so it multiplies the sample size by four.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/nsw-planning-plot-1.svg" class="img-fluid figure-img" alt="Planned 95 percent interval width for the NSW treated mean income against planned sample size; dashed guides mark 238 observations for a width of 2,000 dollars and 952 observations for a width of 1,000 dollars."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This is a planning calculation using an estimated SD and a normal approximation. It does not guarantee the width or coverage of a future realized interval.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="appendix" class="level1">
+<h1>Appendix</h1>
+<section id="sec-a-blessing" class="level2">
+<h2 class="anchored" data-anchor-id="sec-a-blessing">Why Continuous Distribution is a Blessing</h2>
+<div>
+<div class="reader-note">
+<p>Deck reader: this flipbook sits inside a slide layout, so its 2 frames are shown one after another instead of in place.</p>
+</div>
+<div class="reader-layers">
+<div class="reader-layer">
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-17-1.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-17-2.svg" class="img-fluid"></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="reader-layers">
+<div class="reader-layer">
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-18-1.svg" class="img-fluid"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="chapter-normal-approximation-slides_files/figure-html/unnamed-chunk-18-2.svg" class="img-fluid"></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>Think about what happens when you tried to compare binomial distributions for different sample sizes <span class="math inline">n</span>.</li>
+<li>If you’re lucky, and your sample sizess are all multiples of each other, then the probability shown in one wide bar<br>
+gets split up into several narrow bars when sample size increases.
+<ul>
+<li>E.g., how the probability in the bar <span class="math inline">\color{#EF476F}5/10</span> gets split into <span class="math inline">\color{#118AB2}14/30</span>, <span class="math inline">\color{#118AB2}15/30</span>, and <span class="math inline">\color{#118AB2}16/30</span> …</li>
+<li>… and then into <span class="math inline">\color{#06D6A0}42/90 \ldots 48/90</span> as sample size goes from <span class="math inline">\color{#EF476F}10</span> to <span class="math inline">\color{#118AB2}30</span> to <span class="math inline">\color{#06D6A0}90</span>.</li>
+<li>That’s what’s going on in the plot on the left. What we see on the right is worse.</li>
+</ul></li>
+<li>If your sample sizes aren’t multiples, we don’t just split up one wide bar’s probability into several narrow ones.
+<ul>
+<li>For the narrow bars we see straddling two wide bars, we have to ‘merge’ probability from two wide bars.</li>
+<li>It’s a mess. And using bars hides the worst of it.</li>
+<li>Most of the points that have mass for one <span class="math inline">n</span> will have none for the others.</li>
+<li>It’s not possible to have a sample mean of <span class="math inline">5/10</span> with a sample size of <span class="math inline">25</span>. It’s the wrong denominator.
+<ul>
+<li>Probability mass at <span class="math inline">\hat\theta = 1/2</span> can go from maximal for <span class="math inline">n=10</span> to zero for <span class="math inline">n=25</span> …</li>
+<li>… even if the population mean is the same: always <span class="math inline">\theta=1/2</span>. That happens in the right plot.</li>
+</ul></li>
+</ul></li>
+<li>Using an approximation with zero mass at any particular point, like the <span class="step-cue" data-step="0" data-label="normal curves">normal distribution</span>, lets us avoid all this.
+<ul>
+<li>We do have to integrate whenever we want to calculate a probability.</li>
+<li>But we can easily compare the probabilities of the same interval at different sample sizes.</li>
+<li>In a sense, all the ‘splitting’ and ‘merging’ is built into the approximation.</li>
+</ul></li>
+</ul>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn1"><p>See <a href="#sec-a-blessing" class="quarto-xref">Section&nbsp;5.1</a> if you’re curious about what I mean by that.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>In Homework 4, you also compare this with a worst-case guarantee that uses only the mean and standard deviation, without assuming normality.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</main>
+
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../..";
+window._ojs.paths.runtimeToRoot = "../../../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        const annoteTargets = window.document.querySelectorAll('.code-annotation-anchor');
+        for (let i=0; i<annoteTargets.length; i++) {
+          const annoteTarget = annoteTargets[i];
+          const targetCell = annoteTarget.getAttribute("data-target-cell");
+          const targetAnnotation = annoteTarget.getAttribute("data-target-annotation");
+          const contentFn = () => {
+            const content = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+            if (content) {
+              const tipContent = content.cloneNode(true);
+              tipContent.classList.add("code-annotation-tip-content");
+              return tipContent.outerHTML;
+            }
+          }
+          const config = {
+            allowHTML: true,
+            content: contentFn,
+            onShow: (instance) => {
+              selectCodeLines(instance.reference);
+              instance.reference.classList.add('code-annotation-active');
+              window.tippy.hideAll();
+            },
+            onHide: (instance) => {
+              unselectCodeLines();
+              instance.reference.classList.remove('code-annotation-active');
+            },
+            maxWidth: 300,
+            delay: [50, 0],
+            duration: [200, 0],
+            offset: [5, 10],
+            arrow: true,
+            appendTo: function(el) {
+              return el.parentElement.parentElement.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'quarto',
+            placement: 'right',
+            popperOptions: {
+              modifiers: [
+              {
+                name: 'flip',
+                options: {
+                  flipVariations: false, // true by default
+                  allowedAutoPlacements: ['right'],
+                  fallbackPlacements: ['right', 'top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left'],
+                },
+              },
+              {
+                name: 'preventOverflow',
+                options: {
+                  mainAxis: false,
+                  altAxis: false
+                }
+              }
+              ]        
+            }      
+          };
+          window.tippy(annoteTarget, config); 
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> 
+
+
+
+
+</body></html>

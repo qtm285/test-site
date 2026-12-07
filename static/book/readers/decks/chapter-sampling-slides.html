@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Sampling</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="chapter-sampling-slides_files/libs/clipboard/clipboard.min.js"></script>
+<script src="chapter-sampling-slides_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="chapter-sampling-slides_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="chapter-sampling-slides_files/libs/quarto-html/popper.min.js"></script>
+<script src="chapter-sampling-slides_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="chapter-sampling-slides_files/libs/quarto-html/anchor.min.js"></script>
+<link href="chapter-sampling-slides_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="chapter-sampling-slides_files/libs/quarto-html/quarto-syntax-highlighting-2580600059c70f820f905c63c19e7fd5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="chapter-sampling-slides_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="chapter-sampling-slides_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="chapter-sampling-slides_files/libs/bootstrap/bootstrap-4271b3f2f322423999a186ef12167630.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="chapter-sampling-slides_files/libs/quarto-contrib/image-toggle-1.0.0/image-toggle.js"></script>
+<link href="chapter-sampling-slides_files/libs/quarto-contrib/image-toggle-1.0.0/image-toggle.css" rel="stylesheet">
+<script src="chapter-sampling-slides_files/libs/quarto-contrib/linetype-text-1.0.0/linetype-text.js"></script>
+<link href="chapter-sampling-slides_files/libs/quarto-contrib/linetype-text-1.0.0/linetype-text.css" rel="stylesheet">
+<script src="chapter-sampling-slides_files/libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="chapter-sampling-slides_files/libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script src="chapter-sampling-slides_files/libs/quarto-contrib/nsw-sequence-2.2/sequence.js"></script>
+<link href="chapter-sampling-slides_files/libs/quarto-contrib/nsw-sequence-2.2/sequence.css" rel="stylesheet">
+<link href="chapter-sampling-slides_files/libs/quarto-contrib/deck-reader-1.0.0/deck-reader.css" rel="stylesheet">
+<script type="module" src="chapter-sampling-slides_files/libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="chapter-sampling-slides_files/libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+<link href="chapter-sampling-slides_files/libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="chapter-sampling-slides_files/libs/pagedtable-1.1/js/pagedtable.js"></script>
+<script type="text/x-tex" id="qtm285-macros">
+% Course TeX defaults, shared through include-in-header (Skip, chat#9215600: "macros in
+% a tex file or whatever included in the like, config yaml file as
+% include-in-header"). Edit the definitions here; the script below hands them
+% to KaTeX.
+\providecommand{\invlogit}{\operatorname{logit}^{-1}}
+\providecommand{\E}{\operatorname{E}}
+\providecommand{\V}{\operatorname{V}}
+\providecommand{\Var}{\operatorname{V}}
+\providecommand{\sd}{\operatorname{sd}}
+\providecommand{\hVar}{\widehat{\operatorname{V}}}
+\providecommand{\bias}{\operatorname{bias}}
+\providecommand{\Cov}{\operatorname{Cov}}
+\providecommand{\argmin}{\operatorname*{argmin}}
+\providecommand{\qqtext}[1]{\quad\text{#1}\quad}
+\providecommand{\sb}[1]{[#1]}
+\providecommand{\p}[1]{(#1)}
+\providecommand{\cb}[1]{\{#1\}}
+\providecommand{\pp}[1]{\left(#1\right)}
+\providecommand{\sbb}[1]{\left[#1\right]}
+\providecommand{\cbb}[1]{\left\{#1\right\}}
+\newcommand{\se}[1]{\mathrm{se}_{#1}}
+\newcommand{\ind}[1]{1_{\{#1\}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\model}{\mathcal{M}}
+\newcommand{\all}{\text{all}}
+\newcommand{\lcb}[1]{\color{gray}\left\{ \color{black} #1 \color{gray} \right\} \color{black}}
+% KaTeX reads # inside a macro body as an argument marker, so colour hexes spell # as \hashmark.
+\newcommand{\hashmark}{#}
+\newcommand{\pcb}[1]{\color{\hashmark EF476F}\left\{ \color{black} #1 \color{\hashmark EF476F} \right\} \color{black}}
+\newcommand{\tcb}[1]{\color{\hashmark118AB2}\left\{ \color{black} #1 \color{\hashmark118AB2} \right\} \color{black}}
+
+\newcommand{\mapbg}{\color{\hashmark06D6A0}}
+\newcommand{\polla}{\color{\hashmark073B4C}}
+\newcommand{\pollb}{\color{\hashmark EF476F}}
+\newcommand{\pollc}{\color{\hashmark118AB2}}
+\newcommand{\polld}{\color{\hashmark06D6A0}}
+\newcommand{\polle}{\color{\hashmark FFD166}}
+\newcommand{\groupa}{\color{\hashmark F8766D}}
+\newcommand{\groupb}{\color{\hashmark00BFC4}}
+\newcommand{\faded}{\color{\hashmark404040}}
+
+\newcommand{\inmapbg}[1]{\textcolor{\hashmark06D6A0}{#1}}
+\newcommand{\inpolla}[1]{\textcolor{\hashmark073B4C}{#1}}
+\newcommand{\inpollb}[1]{\textcolor{\hashmark EF476F}{#1}}
+\newcommand{\inpollc}[1]{\textcolor{\hashmark118AB2}{#1}}
+\newcommand{\inpolld}[1]{\textcolor{\hashmark06D6A0}{#1}}
+\newcommand{\inpolle}[1]{\textcolor{\hashmark FFD166}{#1}}
+\newcommand{\ingroupa}[1]{\textcolor{\hashmark F8766D}{#1}}
+\newcommand{\ingroupb}[1]{\textcolor{\hashmark00BFC4}{#1}}
+
+\newcommand{\inred}[1]{\ingroupa{#1}}
+\newcommand{\ingreen}[1]{\ingroupb{#1}}
+\newcommand{\inblue}[1]{\textcolor{\hashmark0000FF}{#1}}
+\newcommand{\inmidnight}[1]{\inpolla{#1}}
+\newcommand{\inpink}[1]{\inpollb{#1}}
+\newcommand{\inteal}[1]{\inpollc{#1}}
+\newcommand{\inpurple}[1]{\textcolor{\hashmark A020F0}{#1}}
+\newcommand{\ingray}[1]{\textcolor{\hashmark969696}{#1}}
+
+\newcommand{\alert}[1]{\textcolor{\hashmark808080}{#1}}
+\newcommand{\faint}[1]{\textcolor{\hashmark808080}{#1}}
+\newcommand{\veryfaint}[1]{\textcolor{\hashmark C0C0C0}{#1}}
+
+\newcommand{\with}{\ingroupb{\text{degree}}}
+\newcommand{\without}{\ingroupa{\text{no degree}}}
+
+\newcommand{\explain}[2]{\overset{\texttip{\small{\text{?}}}{#2}}{#1}}
+\newcommand{\mathexplain}[2]{\overset{\mathtip{\small{\text{?}}}{#2}}{#1}}
+\newcommand{\explainwith}[3]{\overset{\texttip{\small{\text{#1}}}{#3}}{#2}}
+\newcommand{\mathexplainwith}[3]{\overset{\mathtip{\small{\text{#1}}}{#3}}{#2}}
+
+\newcommand{\wone}{\overset{\veryfaint{w}}{1}}
+\newcommand{\wzero}{\overset{\veryfaint{w}}{0}}
+\newcommand{\xone}{\overset{\veryfaint{x}}{1}}
+\newcommand{\xzero}{\overset{\veryfaint{x}}{0}}
+
+\newcommand{\Deltaall}{\Delta_{\text{all}}}
+\newcommand{\mua}[1]{\ingroupa{\mu(0, #1)}}
+\newcommand{\mub}[1]{\ingroupb{\mu(1, #1)}}
+\newcommand{\pa}[1]{\ingroupa{p_{#1 \mid 0}}}
+\newcommand{\pb}[1]{\ingroupb{p_{#1 \mid 1}}}
+\newcommand{\pall}[1]{\inpurple{p_{#1}}}
+\newcommand{\hmua}[1]{\ingroupa{\hat\mu(0, #1)}}
+\newcommand{\hmub}[1]{\ingroupb{\hat\mu(1, #1)}}
+\newcommand{\tmua}[1]{\ingroupa{\tilde\mu(0, #1)}}
+\newcommand{\tmub}[1]{\ingroupb{\tilde\mu(1, #1)}}
+\newcommand{\effect}[1]{\mub{#1}-\mua{#1}}
+\newcommand{\heffect}[1]{\hmub{#1}-\hmua{#1}}
+</script>
+<script>
+// Hand the definitions above to KaTeX.
+//
+// Pandoc's KaTeX loop and Quarto's typesetMath both call katex.render with an
+// empty macros object of their own, so no configuration reaches them; the seam
+// is katex.render itself. This wraps it once, before those loops run (a window
+// capture listener fires ahead of every document listener), and defines the
+// macros into whatever macros object each call carries. A page that also loads
+// the tlda base set wraps katex.render after this, so its shared object arrives
+// here and receives any course definitions it lacks.
+(function () {
+  var tex = document.getElementById('qtm285-macros').textContent
+  // Compile the defaults in their own KaTeX namespace. TeX parameter text
+  // preserves the declared arity even when the replacement ignores an argument.
+  var declarations = tex.replace(
+    /^[ \t]*\\(?:newcommand|providecommand|renewcommand)\s*\{\s*(\\[A-Za-z]+)\s*\}\s*(?:\[(\d)\])?/gm,
+    function (_, name, arity) {
+      var parameters = ''
+      for (var i = 1; i <= Number(arity || 0); i++) parameters += '#' + i
+      return '\\gdef' + name + parameters
+    }
+  )
+  var defaults
+  var seeded = typeof WeakSet === 'function' ? new WeakSet() : null
+  function seed(macros) {
+    if (seeded && seeded.has(macros)) return
+    if (!defaults) {
+      var compiled = {}
+      window.katex.renderToString(declarations, {
+        macros: compiled, globalGroup: true, throwOnError: true
+      })
+      defaults = compiled
+    }
+    for (var name of Object.keys(defaults)) {
+      if (!Object.prototype.hasOwnProperty.call(macros, name)) macros[name] = defaults[name]
+    }
+    if (seeded) seeded.add(macros)
+  }
+  function install() {
+    if (!window.katex || !window.katex.render || window.katex.render.__qtm285) return
+    var inner = window.katex.render
+    var wrapped = function (input, el, opts) {
+      opts = opts || {}
+      if (!opts.macros) opts.macros = {}
+      seed(opts.macros)
+      return inner.call(window.katex, input, el, opts)
+    }
+    wrapped.__qtm285 = true
+    window.katex.render = wrapped
+  }
+  window.addEventListener('DOMContentLoaded', install, true)
+})()
+</script>
+<script>
+// GENERATED by bin/generate-katex-macros.mjs from the tlda repo's
+// shared/katex-base-macros.mjs. Do not edit here -- edit the source and
+// re-run the generator, or the two copies drift and the book renders
+// different mathematics from the app.
+//
+// Course-side entries below are NOT generated and NOT in the tlda
+// source: \rmse, \MSE, \class, \texttip, \mathtip, \unicode. Edit them here.
+
+// Universal KaTeX base macros — given to everybody, superseded by a paper's own
+// extracted definitions.
+//
+// KaTeX has NO `\usepackage` mechanism and ships only a fixed built-in macro set
+// (plus the mhchem contrib). So commands provided by the LaTeX `physics` package
+// — \qty, \norm, \abs, \grad, the \q… text helpers, etc. — are unknown to KaTeX
+// unless we define them. This file is that physics.sty → KaTeX port.
+//
+// It contains ONLY commands that live in a package (nothing a paper writes in its
+// own preamble). Paper-specific macros (\chis, \hgamma, \dzetase, …) come from the
+// build's `*-macros.json` extraction and override anything here via merge order:
+//   { ...baseMacros, ...extractedPaperMacros }
+//
+// Single source of truth: imported by the browser renderer (src/katexMacros.ts)
+// and the server-side chat linter (mcp-server/fleet-tools.mjs).
+
+// Bare is fixed, starred stretches. KaTeX has no \DeclarePairedDelimiter and no
+// \@ifstar, so the star is read here by peeking at the next token.
+function pairedDelimiter(open, close) {
+  return (ctx) => {
+    const next = ctx.future()
+    if (next && next.text === "*") {
+      ctx.popToken()
+      return `\\left${open}#1\\right${close}`
+    }
+    return `${open}#1${close}`
+  }
+}
+
+// TeX source of a consumed group, spaces intact. Token texts alone lose
+// whitespace (the lexer skips it); the token offsets recover it exactly.
+// Falls back to joined texts if the lexer internals ever move.
+function groupSource(toks) {
+  // A group consumed inside a macro mixes tokens from two inputs: the macro
+  // body and the arguments substituted into it. \explainwith{🍽}… hands
+  // \texttip the group \small{\text{🍽}}, whose outer tokens come from the
+  // body and whose 🍽 comes from the page; slicing the body from the first
+  // token to the last returns \small{\text{#1}}, and KaTeX reads that #1 as
+  // a parameter of the expansion. So each token is taken from its own input,
+  // and the text between two tokens is kept only when both come from the
+  // same input and only whitespace lies between them.
+  let out = '';
+  let prev = null;
+  for (let i = toks.length - 1; i >= 0; i--) {
+    const t = toks[i];
+    const loc = t.loc;
+    const input = loc && loc.lexer && loc.lexer.input;
+    const own = typeof input === 'string' && loc.start != null && loc.end != null;
+    if (own && prev && prev.lexer === loc.lexer && loc.start >= prev.end) {
+      const gap = input.slice(prev.end, loc.start);
+      if (/^\s*$/.test(gap)) out += gap;
+      else if (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(t.text)) out += ' ';
+    } else if (/\\[A-Za-z]+$/.test(out) && /^[A-Za-z]/.test(t.text)) {
+      out += ' ';
+    }
+    out += own ? input.slice(loc.start, loc.end) : t.text;
+    prev = own ? loc : null;
+  }
+  return out;
+}
+
+// Tip payload encoding for the hover script below. The tip TeX travels
+// in an htmlData attribute, whose values split on commas and take no
+// escapes, so raw TeX cannot ride there. Unpadded base64url carries
+// arbitrary TeX (dollars, commas, braces, backslashes) in [A-Za-z0-9-_].
+function tipEncode(str) {
+  const bytes = new TextEncoder().encode(str)
+  let bin = ''
+  bytes.forEach((b) => { bin += String.fromCharCode(b) })
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+// The one trust rule for course math. KaTeX gates its html extension
+// (\htmlClass, \htmlData, \htmlId, \htmlStyle, \href, \url,
+// \includegraphics) on this callback; anything it rejects renders as
+// an unsupported-command error rather than HTML. Only the commands
+// our own macros emit are admitted, and only in the shapes they emit:
+// fragment classes, lone data-tip attributes, and data-tip plus a
+// data-mode of math (the mathtip marker). Strict is untouched.
+function tldaTrust(ctx) {
+  if (ctx.command === '\\htmlClass') {
+    return typeof ctx.class === 'string' &&
+      ctx.class.split(/\s+/).every((c) => c === 'fragment')
+  }
+  if (ctx.command === '\\htmlData') {
+    const attrs = ctx.attributes || {}
+    const keys = Object.keys(attrs)
+    // Numeric fragment grouping only: exactly that one attribute, digits
+    // only. Deliberately not a general data-* admission.
+    if (keys.length === 1 && keys[0] === 'data-fragment-index') {
+      return /^\d+$/.test(String(attrs['data-fragment-index']))
+    }
+    return keys.length <= 2 &&
+      ('data-tip' in attrs) &&
+      keys.every((k) => k === 'data-tip' || k === 'data-mode') &&
+      (!('data-mode' in attrs) || attrs['data-mode'] === 'math')
+  }
+  return false
+}
+window.__tldaKatexMacros = {
+  // physics: text spacers (\q… family)
+  "\\qq": "\\quad\\text{#1}\\quad",
+  // physics spells this one both ways and the long form is the one the course
+  // actually writes -- 358 uses against \qq's handful. It was absent here, so a
+  // course moving to KaTeX would have lost all 358 SILENTLY: an undefined macro
+  // renders as literal text with a clean console. Same expansion as \qq; they
+  // are the same command in physics.
+  "\\qqtext": "\\quad\\text{#1}\\quad",
+  "\\qwhere": "\\quad\\text{where}\\quad",
+  "\\qfor": "\\quad\\text{for}\\quad",
+  "\\qand": "\\quad\\text{and}\\quad",
+  "\\qor": "\\quad\\text{or}\\quad",
+  "\\qthen": "\\quad\\text{then}\\quad",
+  "\\qif": "\\quad\\text{if}\\quad",
+  "\\qelse": "\\quad\\text{else}\\quad",
+  "\\qotherwise": "\\quad\\text{otherwise}\\quad",
+  "\\qgiven": "\\quad\\text{given}\\quad",
+  "\\qall": "\\quad\\text{for all}\\quad",
+  "\\qsince": "\\quad\\text{since}\\quad",
+  "\\qlet": "\\quad\\text{let}\\quad",
+  "\\qimplies": "\\quad\\Rightarrow\\quad",
+  "\\qas": "\\quad\\text{as}\\quad",
+  "\\qc": ",",
+
+  // physics: delimiters & operators
+  // \qty dispatches on its delimiter: \qty(x) → (x), \qty[x] → [x], and
+  // \qty{x} keeps visible braces. The old "" no-op was exact for parens and
+  // brackets but dropped the curlies — 288 such sites in the course, rendering
+  // bare content where physics puts braces. KaTeX binds the following group to
+  // #1 once the expansion names it, so only the curly branch needs one.
+  "\\qty": (ctx) => {
+    const next = ctx.future();
+    if (next && next.text === '{') {
+      return '\\left\\{#1\\right\\}';
+    }
+    return '';
+  },
+  "\\abs": "\\left|#1\\right|",
+  "\\norm": "\\left\\|#1\\right\\|",
+  "\\eval": "\\left.#1\\right|",
+  "\\order": "\\mathcal{O}\\left(#1\\right)",
+  "\\dv": "\\frac{d#1}{d#2}",
+  "\\pdv": "\\frac{\\partial #1}{\\partial #2}",
+  "\\fdv": "\\frac{\\delta #1}{\\delta #2}",
+  "\\bra": "\\left\\langle #1\\right|",
+  "\\ket": "\\left|#1\\right\\rangle",
+  "\\braket": "\\left\\langle #1\\middle|#2\\right\\rangle",
+  "\\expval": "\\left\\langle #1\\right\\rangle",
+  "\\ev": "\\left\\langle #1\\right\\rangle",
+  "\\comm": "\\left[#1,\\,#2\\right]",
+  "\\acomm": "\\left\\{#1,\\,#2\\right\\}",
+  "\\vb": "\\mathbf{#1}",
+  "\\vbu": "\\hat{#1}",
+  "\\grad": "\\nabla",
+  "\\curl": "\\nabla\\times",
+  // physics defines \cross and this port had omitted it, so it would have gone
+  // silently literal at the renderer switch. Found by the used-minus-defined
+  // gate rather than by anyone noticing a formula.
+  "\\cross": "\\times",
+  // Course shorthands that arrive undefined: single-use spellings, each with one
+  // meaning in the tree. Defined here (not edited at the call sites) per the
+  // course owner's call — the call sites render literal-or-red without them,
+  // and these restore the evidently intended mathematics.
+  "\\rmse": "\\operatorname{rmse}",
+  "\\MSE": "\\operatorname{MSE}",
+  // reveal.js fragment wrapper. Emits a real fragment class so reveal
+  // steps the content on decks; in the book the span is inert (no
+  // reveal runtime, no fragment styling) and the content reads as
+  // before. Any other class name falls back to bare content.
+  "\\class": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    const cls = groupSource(args[0]).trim();
+    if (cls === 'fragment') {
+      return '\\htmlClass{fragment}{' + groupSource(args[1]) + '}';
+    }
+    // fragment=N puts both cells of an aligned row in one reveal step:
+    // reveal groups fragments sharing a data-fragment-index. KaTeX emits
+    // htmlClass and htmlData on separate nested spans, so the index is
+    // carried here and the fragment class is added after render, below.
+    const grouped = cls.match(/^fragment=(\d+)$/);
+    if (grouped) {
+      return '\\htmlData{fragment-index=' + grouped[1] + '}{' + groupSource(args[1]) + '}';
+    }
+    ctx.pushTokens(args[1]);
+    return '';
+  },
+  "\\tr": "\\operatorname{Tr}",
+  "\\Tr": "\\operatorname{Tr}",
+  "\\rank": "\\operatorname{rank}",
+  "\\diag": "\\operatorname{diag}",
+  "\\sgn": "\\operatorname{sgn}",
+
+  // The course's \DeclareMathOperator declarations, as plain entries. KaTeX has
+  // no \DeclareMathOperator and fails silently on it -- literal text, no console
+  // error -- so the operators have to live here instead.
+  //
+  // Skip, 2026-09-12: "um just define \E to be \operatorname{E} no? ... like
+  // it's not that hard?" It is not. The alarming 2,577-call-site number came
+  // from costing a TeX-level rewrite, where \newcommand vs \renewcommand is
+  // fragile -- one line changed there killed eight working operators while the
+  // error count went from 1 to 0. Here each declaration is one string and no
+  // call site changes at all.
+  //
+  // \argmin is defined by stock KaTeX; a later key wins, which is what makes
+  // redefining it safe here and was NOT safe in the TeX route.
+  "\\E": "\\operatorname{E}",
+  "\\P": "\\operatorname{P}",
+  "\\V": "\\operatorname{V}",
+  "\\Var": "\\operatorname{V}",
+  "\\Cov": "\\operatorname{Cov}",
+  "\\CATE": "\\operatorname{CATE}",
+  "\\RMSE": "\\operatorname{RMSE}",
+  "\\sd": "\\operatorname{sd}",
+  "\\bias": "\\operatorname{bias}",
+  "\\argmin": "\\operatorname{argmin}",
+  "\\invlogit": "\\operatorname{logit}^{-1}",
+  "\\hVar": "\\widehat{\\operatorname{V}}",
+
+  // Course annotations: \explain{X}{tip} is \overset{\texttip{marker}{tip}}{X}
+  // (and \mathexplain the math-mode twin). The marker renders; the tip
+  // rides encoded in a data-tip attribute (plus a data-mode marker on the
+  // math-mode twin) for the hover script below,
+  // which typesets it with this same KaTeX. Encoding (not parsing)
+  // carries dollars, commas and braces through the attribute intact.
+  "\\texttip": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    return '\\htmlData{tip=' + tipEncode(groupSource(args[1])) + '}{' + groupSource(args[0]) + '}';
+  },
+  "\\mathtip": (ctx) => {
+    const args = ctx.consumeArgs(2);
+    return '\\htmlData{tip=' + tipEncode(groupSource(args[1])) + ',mode=math}{' + groupSource(args[0]) + '}';
+  },
+  // MathJax's [tex]/unicode package. KaTeX has no
+  // \unicode: hex or decimal becomes the character, anything else renders as
+  // text rather than literal backslash-soup. (The course's `r square` /
+  // `r triangle` / `r circle` shapes are not valid \unicode args —
+  // decimal-or-hex only — and the real glyph mapping is a content call, not this.)
+  "\\unicode": (ctx) => {
+    const raw = groupSource(ctx.consumeArgs(1)[0]);
+    const m = raw.match(/^x([0-9a-fA-F]{1,6})$/) || raw.match(/^([0-9]{1,7})$/);
+    if (m) {
+      const cp = parseInt(m[1], m[0][0] === 'x' ? 16 : 10);
+      if (cp <= 0x10ffff) {
+        return String.fromCodePoint(cp);
+      }
+    }
+    return `\\text{${raw}}`;
+  },
+
+  // Paired delimiters. Skip, 2026-09-12: "i said \p \cb \sb".
+  //
+  // Bare is fixed, starred stretches -- he uses * for tacit \left\right
+  // consistently. KaTeX has no \DeclarePairedDelimiter and no \@ifstar, so the
+  // star is read by a function macro peeking at the next token. Verified
+  // against KaTeX 0.16.47, including the counterfactual that a BARE macro on
+  // tall content stays fixed, so the check is not merely detecting \frac.
+  "\\p": pairedDelimiter("(", ")"),
+  "\\sb": pairedDelimiter("[", "]"),
+  "\\cb": pairedDelimiter("\\{", "\\}"),
+}
+</script>
+<script>
+// Give KaTeX the course's macro set.
+//
+// pandoc emits its own render loop and hardcodes `var macros = []` inside it --
+// function-scoped, unreachable from config, and there is no Quarto option that
+// reaches it either. Quarto's own re-render helper (window.Quarto.typesetMath)
+// hardcodes the same empty array. So the macros cannot be delivered by
+// configuration on the plain-HTML path; the only seam is katex.render itself,
+// which both of those call.
+//
+// This wraps it. The capture listener below fires before pandoc's
+// document-level bubble listener even when registered later; katex.min.js
+// is deferred, so by DOMContentLoaded it has executed and window.katex exists.
+//
+// Deliberately does NOT override a caller that supplied its own non-empty macros
+// object -- that is somebody meaning something specific, and this is a default.
+// Trust gets the same treatment: a supplied value wins, otherwise
+// the course allowlist above. Strict is untouched.
+(function () {
+  function install() {
+    if (!window.katex || !window.katex.render || window.__tldaKatexShimmed) return
+    var base = window.__tldaKatexMacros
+    if (!base) { console.error('[tlda] katex macro set missing; math will render without it'); return }
+    var inner = window.katex.render.bind(window.katex)
+    // One shared object, because KaTeX writes \def definitions back into it and
+    // they are expected to persist across calls within a page.
+    var shared = {}
+    for (var k in base) shared[k] = base[k]
+    window.katex.render = function (tex, el, opts) {
+      opts = opts || {}
+      if (!opts.macros || Object.keys(opts.macros).length === 0) opts.macros = shared
+      if (opts.globalGroup === undefined) opts.globalGroup = true
+      if (opts.trust == null) opts.trust = tldaTrust
+      const out = inner(tex, el, opts)
+      // Reveal reads data-fragment-index from the .fragment node itself,
+      // and KaTeX cannot put the class and the index on one span, so the
+      // class is added here -- scoped to the element just rendered.
+      if (el && el.querySelectorAll) {
+        el.querySelectorAll('[data-fragment-index]').forEach(function (n) {
+          if (/^\d+$/.test(n.getAttribute('data-fragment-index') || '')) n.classList.add('fragment')
+        })
+      }
+      return out
+    }
+    window.__tldaKatexShimmed = true
+  }
+  // Capture fires before pandoc's document-level bubble listener;
+  // immediate call if the document is already parsed.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, true)
+  else install()
+})()
+</script>
+<style>
+/* Explanation hover tips (see the script below). No visual change to
+   the equation itself besides the help cursor on the marker. */
+[data-tip] { cursor: help; position: relative; z-index: 1; }
+#tlda-tip {
+  position: fixed; z-index: 60; display: none; max-width: min(34em, 90vw);
+  background: #fff; color: #222; border: 1px solid #888; border-radius: 6px;
+  padding: .5em .7em; box-shadow: 0 4px 18px rgba(0,0,0,.25);
+  font-size: .85rem; line-height: 1.35; pointer-events: none;
+}
+#tlda-tip.on { display: block; }
+.tlda-tip-err { color: #c00; font-weight: bold; }
+</style>
+<script>
+// Explanation hovers. Marker spans carry the tip as encoded TeX in
+// data-tip (see \texttip above); this typesets it with the page KaTeX
+// on hover. Delegated listeners: no per-element binding, survives math
+// re-renders. Markers inside unrevealed fragments are skipped.
+(function () {
+  function markerOf(node) {
+    while (node && node !== document) {
+      if (node.getAttribute && node.getAttribute('data-tip') != null) return node
+      node = node.parentNode
+    }
+    return null
+  }
+  // Hidden markers never open: display:none ancestors (non-current slides)
+  // anywhere, plus any unrevealed ancestor fragment up to the reveal root —
+  // a visible inner fragment beneath a hidden outer stays hidden. The
+  // fragment walk runs only inside a reveal deck (book fragment spans never
+  // gain .visible, so it is deck-only there).
+  function isHidden(marker) {
+    if (marker.getClientRects().length === 0) return true
+    if (marker.closest && marker.closest('.reveal')) {
+      let node = marker.parentNode
+      while (node && node !== document) {
+        if (node.classList && node.classList.contains('reveal')) break
+        if (node.classList && node.classList.contains('fragment') && !node.classList.contains('visible')) return true
+        node = node.parentNode
+      }
+    }
+    return false
+  }
+  function tipDecode(s) {
+    const b64 = s.replace(/-/g, '+').replace(/_/g, '/')
+    const bin = atob(b64)
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
+    return new TextDecoder().decode(bytes)
+  }
+  function errSpan(text, detail) {
+    const err = document.createElement('span')
+    err.className = 'tlda-tip-err'
+    err.textContent = text
+    err.title = String(detail)
+    return err
+  }
+  // Mixed mode (texttip): text with $...$ math. Math mode (mathtip): the
+  // whole tip is math. Failed math shows an explicit error naming the
+  // failure; it never substitutes raw TeX silently.
+  function renderTip(tex, mode, box) {
+    box.textContent = ''
+    if (mode === 'math') {
+      const s = document.createElement('span')
+      box.appendChild(s)
+      try { window.katex.render(tex, s, {}) }
+      catch (e) { s.appendChild(errSpan('(math error)', (e && e.message) || e)) }
+      return
+    }
+    const parts = tex.split(/(?<!\\)\$/)
+    parts.forEach((seg, i) => {
+      if (seg === '') return
+      if (i % 2 === 1) {
+        const s = document.createElement('span')
+        box.appendChild(s)
+        try { window.katex.render(seg, s, {}) }
+        catch (e) { s.appendChild(errSpan('(math error)', (e && e.message) || e)) }
+      } else {
+        box.appendChild(document.createTextNode(seg))
+      }
+    })
+  }
+  var box = null
+  var current = null
+  function open(marker) {
+    if (!window.katex) return
+    if (isHidden(marker)) { close(); return }
+    const payload = marker.getAttribute('data-tip')
+    if (!payload) return
+    if (box && box.classList.contains('on') && current === marker) return
+    if (!box) {
+      box = document.createElement('div')
+      box.id = 'tlda-tip'
+      document.body.appendChild(box)
+    }
+    current = marker
+    try {
+      renderTip(tipDecode(payload), marker.getAttribute('data-mode'), box)
+    } catch (e) {
+      box.textContent = ''
+      box.appendChild(errSpan('(tip error)', (e && e.message) || e))
+    }
+    var r = marker.getBoundingClientRect()
+    box.classList.add('on')
+    var bw = box.offsetWidth, bh = box.offsetHeight
+    var x = Math.min(Math.max(8, r.left + r.width / 2 - bw / 2), window.innerWidth - bw - 8)
+    var y = r.top - bh - 10
+    if (y < 8) y = r.bottom + 10
+    box.style.left = x + 'px'
+    box.style.top = y + 'px'
+  }
+  function close() {
+    current = null
+    if (box) box.classList.remove('on')
+  }
+  document.addEventListener('mouseover', (e) => {
+    const m = markerOf(e.target)
+    if (m) open(m); else close()
+  })
+  document.addEventListener('mouseout', (e) => {
+    const m = markerOf(e.target)
+    if (m && !(e.relatedTarget && m.contains(e.relatedTarget))) close()
+  })
+  // Touch: a tap opens (and stays until tap elsewhere, scroll, or slide).
+  document.addEventListener('click', (e) => {
+    const m = markerOf(e.target)
+    if (m) open(m); else close()
+  })
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close() })
+  window.addEventListener('scroll', close, true)
+  window.addEventListener('resize', close)
+  // Reveal (a body-end synchronous script) exists by DOMContentLoaded, so
+  // the slide/fragment dismissal binds there rather than at parse time.
+  function bindReveal() {
+    if (!window.Reveal || !Reveal.on) return
+    Reveal.on('slidechanged', close)
+    Reveal.on('fragmenthidden', () => { if (current && isHidden(current)) close() })
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindReveal)
+  else bindReveal()
+})()
+
+</script>
+
+  <script defer="" src="../katex-assets/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <link rel="stylesheet" href="../katex-assets/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="chapter-sampling-slides.html"><i class="bi bi-file-slides"></i>RevealJS (tlda-labs/tlda)</a></li></ul></div><div class="quarto-other-links"><h2>Other Links</h2><ul><li><a href="../../decks/chapter-sampling-slides.html"><i class="bi bi-link-45deg"></i>Slides</a></li></ul></div></div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Sampling</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<div class="cell">
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImNhY2hlIjpmYWxzZSwiZWNobyI6ZmFsc2UsImVkaXQiOmZhbHNlLCJldmFsIjp0cnVlLCJmaWctcmV0aW5hIjp0cnVlLCJmaWctd2lkdGgiOiIxNCIsImluY2x1ZGUiOmZhbHNlLCJsYWJlbCI6ImxvYWQtbGlicmFyaWVzLXdlYnIiLCJvdXRwdXQiOmZhbHNlfSwiY29kZSI6IlxubGlicmFyeShnZ3Bsb3QyKVxubGlicmFyeShkcGx5cilcbmxpYnJhcnkocHVycnIpXG5saWJyYXJ5KHRpZHlyKVxubGlicmFyeShodG1sdG9vbHMpXG5saWJyYXJ5KHNjYWxlcylcbmxpYnJhcnkoa25pdHIpXG5cbmRlZmF1bHQuc2VlZCA9IDBcbnBlcmNlbnQgPSBsYWJlbF9wZXJjZW50KGFjY3VyYWN5PTEpXG5wZXJjZW50cG9pbnQgPSBsYWJlbF9wZXJjZW50KGFjY3VyYWN5PS4xKVxuYXBwcm94ICA9IGZ1bmN0aW9uKHgsYWNjdXJhY3k9LjAxKSB7IFxuICAgIGxhYmVsX251bWJlcihhY2N1cmFjeT1hY2N1cmFjeSwgc2NhbGVfY3V0PWN1dF9zaG9ydF9zY2FsZSgpKSh4KSBcbn1cbnRob3VzYW5kID0gZnVuY3Rpb24oeCwgYWNjdXJhY3k9LjEpIHtcbiAgICBhcHByb3gocm91bmQoKHgvMTAwMCkgLyBhY2N1cmFjeSkgKiAxMDAwICogYWNjdXJhY3ksIGFjY3VyYWN5KVxufVxucm91bmQyID0gZnVuY3Rpb24oeCkgeyByb3VuZCh4LCAyKSB9In0=
+</script>
+</div>
+</div>
+<div class="cell">
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImNhY2hlIjpmYWxzZSwiZWNobyI6ZmFsc2UsImVkaXQiOmZhbHNlLCJldmFsIjp0cnVlLCJmaWctcmV0aW5hIjp0cnVlLCJmaWctd2lkdGgiOiIxNCIsImxhYmVsIjoiZ2dwbG90LXRoZW1lcy13ZWJyIn0sImNvZGUiOiJcbmNsYXNzLnRoZW1lID0gdGhlbWUocGxvdC5iYWNrZ3JvdW5kID0gZWxlbWVudF9yZWN0KGZpbGwgPSBcInRyYW5zcGFyZW50XCIsIGNvbG91ciA9IE5BKSxcbiAgICAgICAgcGFuZWwuYmFja2dyb3VuZCA9IGVsZW1lbnRfcmVjdChmaWxsID0gXCJ0cmFuc3BhcmVudFwiLCBjb2xvdXIgPSBOQSksXG4gICAgICAgICAgICAgICAgICAgIGxlZ2VuZC5iYWNrZ3JvdW5kID0gZWxlbWVudF9yZWN0KGZpbGw9XCJ0cmFuc3BhcmVudFwiLCBjb2xvdXIgPSBOQSksXG4gICAgICAgICAgICAgICAgICAgIGxlZ2VuZC5ib3guYmFja2dyb3VuZCA9IGVsZW1lbnRfcmVjdChmaWxsPVwidHJhbnNwYXJlbnRcIiwgY29sb3VyID0gTkEpLFxuICAgICAgICAgICAgICAgICAgICBsZWdlbmQua2V5ID0gZWxlbWVudF9yZWN0KGZpbGw9XCJ0cmFuc3BhcmVudFwiLCBjb2xvdXIgPSBOQSksXG4gICAgICAgIGF4aXMudGlja3MueCA9IGVsZW1lbnRfYmxhbmsoKSxcbiAgICAgICAgYXhpcy50aWNrcy55ID0gZWxlbWVudF9ibGFuaygpLFxuICAgICAgICBheGlzLnRleHQueCAgPSBlbGVtZW50X3RleHQoY29sb3VyID0gXCIjNjA2YzcwXCIsIHNpemUgPSAxNCksXG4gICAgICAgIGF4aXMudGV4dC55ICA9IGVsZW1lbnRfdGV4dChjb2xvdXIgPSBcIiM2MDZjNzBcIiwgc2l6ZSA9IDE0KSxcbiAgICAgICAgYXhpcy50aXRsZS54ICA9IGVsZW1lbnRfdGV4dChjb2xvdXIgPSBcIiNhYWFhYWFcIiksXG4gICAgICAgIGF4aXMudGl0bGUueSAgPSBlbGVtZW50X3RleHQoY29sb3VyID0gXCIjYWFhYWFhXCIsIGFuZ2xlPTkwKVxuKVxuXG50aGVtZV9zZXQoY2xhc3MudGhlbWUpXG50aGVtZV91cGRhdGUoYXhpcy50aXRsZS54ICA9IGVsZW1lbnRfYmxhbmsoKSxcbiAgICAgICAgICAgICBheGlzLnRpdGxlLnkgID0gZWxlbWVudF9ibGFuaygpKVxuc2ltcGxpZmllZC50aGVtZSA9IHRoZW1lX2dldCgpXG5cbnRoZW1lX3VwZGF0ZShheGlzLnRleHQueCAgID0gZWxlbWVudF9ibGFuaygpLCBcbiAgICAgICAgICAgICAgYXhpcy50ZXh0LnkgICA9IGVsZW1lbnRfYmxhbmsoKSlcbmJsYW5rLnRoZW1lID0gdGhlbWVfZ2V0KClcblxudGhlbWVfdXBkYXRlKHBhbmVsLmdyaWQubWFqb3I9ZWxlbWVudF9saW5lKGNvbG9yPXJnYigxLDAsMCwuMSwgIG1heENvbG9yVmFsdWU9MSkpLFxuICAgICAgICAgICBwYW5lbC5ncmlkLm1pbm9yPWVsZW1lbnRfbGluZShjb2xvcj1yZ2IoMCwxLDAsLjEsIG1heENvbG9yVmFsdWU9MSkpKVxuZ3JpZC50aGVtZSA9IHRoZW1lX2dldCgpXG5cbndoaXRlYmcudGhlbWUgPSBmdW5jdGlvbihsaWdodGdyYXk9XCIjYWFhYWFhXCIsIGdyaWRjb2xvcj1yZ2IoMCwwLDAsLjA3LCBtYXhDb2xvclZhbHVlPTEpLCBsYWJzPUZBTFNFKSB7XG4gICAgdGhlbWUoXG4gICAgICAgIHBsb3QuYmFja2dyb3VuZCA9IGVsZW1lbnRfcmVjdChmaWxsID0gXCJ0cmFuc3BhcmVudFwiLCBjb2xvdXIgPSBOQSksXG4gICAgICAgIHBhbmVsLmJhY2tncm91bmQgPSBlbGVtZW50X3JlY3QoZmlsbCA9IFwidHJhbnNwYXJlbnRcIiwgY29sb3VyID0gTkEpLFxuICAgICAgICAgICAgICAgICAgICBsZWdlbmQuYmFja2dyb3VuZCA9IGVsZW1lbnRfcmVjdChmaWxsPVwidHJhbnNwYXJlbnRcIiwgY29sb3VyID0gTkEpLFxuICAgICAgICAgICAgICAgICAgICBsZWdlbmQuYm94LmJhY2tncm91bmQgPSBlbGVtZW50X3JlY3QoZmlsbD1cInRyYW5zcGFyZW50XCIsIGNvbG91ciA9IE5BKSxcbiAgICAgICAgICAgICAgICAgICAgbGVnZW5kLmtleSA9IGVsZW1lbnRfcmVjdChmaWxsPVwidHJhbnNwYXJlbnRcIiwgY29sb3VyID0gTkEpLFxuICAgICAgICBheGlzLnRpY2tzLnggPSBlbGVtZW50X2JsYW5rKCksXG4gICAgICAgIGF4aXMudGlja3MueSA9IGVsZW1lbnRfYmxhbmsoKSxcbiAgICAgICAgYXhpcy50ZXh0LnggID0gZWxlbWVudF90ZXh0KGNvbG91ciA9IGxpZ2h0Z3JheSwgc2l6ZSA9IDE0KSxcbiAgICAgICAgYXhpcy50ZXh0LnkgID0gZWxlbWVudF90ZXh0KGNvbG91ciA9IGxpZ2h0Z3JheSwgc2l6ZSA9IDE0KSxcbiAgICAgICAgYXhpcy50aXRsZS54ICA9IGlmKGxhYnMpIHsgZWxlbWVudF90ZXh0KGNvbG91cj1saWdodGdyYXkpIH0gZWxzZSB7IGVsZW1lbnRfYmxhbmsoKSB9LFxuICAgICAgICBheGlzLnRpdGxlLnkgID0gaWYobGFicykgeyBlbGVtZW50X3RleHQoY29sb3VyPWxpZ2h0Z3JheSwgYW5nbGU9OTApIH0gZWxzZSB7IGVsZW1lbnRfYmxhbmsoKSB9LFxuICAgICAgICBwYW5lbC5ncmlkLm1ham9yPWVsZW1lbnRfbGluZShjb2xvdXI9Z3JpZGNvbG9yKSxcbiAgICAgICAgcGFuZWwuZ3JpZC5taW5vcj1lbGVtZW50X2xpbmUoY29sb3VyPWdyaWRjb2xvciwgbGluZXdpZHRoPTAuMjUpKVxufVxubGFicyA9IGZ1bmN0aW9uKC4uLikgeyBsaXN0KGdncGxvdDI6OmxhYnMoLi4uKSwgd2hpdGViZy50aGVtZShsYWJzPVRSVUUpKSB9XG53aGl0ZWJ3LnRoZW1lID0gd2hpdGViZy50aGVtZVxuXG4jIFBsb3RzIHdpdGhvdXQgbGFicygpIGluaGVyaXQgdGhlIGdsb2JhbCB0aGVtZTogbGVhdmUgaXQgb24gY2xhc3MudGhlbWUsIG5vdCB0aGUgZGVidWcgZ3JpZCBhYm92ZS5cbnRoZW1lX3NldChzaW1wbGlmaWVkLnRoZW1lKSJ9
+</script>
+</div>
+</div>
+<div class="cell">
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVjaG8iOmZhbHNlLCJlZGl0IjpmYWxzZSwiZXZhbCI6dHJ1ZSwiZmlnLXJldGluYSI6dHJ1ZSwiZmlnLXdpZHRoIjoiMTQiLCJsYWJlbCI6ImRlZmluZS1zaGFwZXMtd2ViciJ9LCJjb2RlIjoiXG5cbiMgVGhlc2UgYXJlIHRoZSBIVE1MIGVudGl0aWVzIGZvciBzaGFwZXMgd2UgdXNlIGluIHRoZSB0ZXh0LiBcbiMgVGhpcyBsZXRzIHVzIHdyaXRlIGByIGNpcmNsZWAgaW5zdGVhZCBvZiAmIzk2Nzk7IHdoZW4gd2Ugd2FudCBhIGNpcmNsZS5cbnRyaWFuZ2xlID0gICcmIzk2NTA7J1xuY2lyY2xlID0gJyYjOTY3OTsnXG5wb2ludHJhbmdlID0gJyYjOTA4NzsnXG5cbmZpbGxlZCA9IGxpc3QoXG4gICAgZG93bnRyaWFuZ2xlID0gMjUsIFxuICAgIHVwdHJpYW5nbGUgPSAyNCxcbiAgICBkaWFtb25kID0gMjMsXG4gICAgc3F1YXJlID0gMjIsXG4gICAgY2lyY2xlID0gMjEpXG5jb21wYXJpc29uX3N0eWxlcyA9IGxpc3QoXG4gICAgc2NhbGVfc2hhcGVfbWFudWFsKHZhbHVlcz1jKCcwJz1maWxsZWQkZG93bnRyaWFuZ2xlLCAnMSc9ZmlsbGVkJHVwdHJpYW5nbGUpKSxcbiAgICBndWlkZXMoc2hhcGU9J25vbmUnLCBjb2xvcj0nbm9uZScsIGZpbGw9J25vbmUnKSkifQ==
+</script>
+</div>
+</div>
+<div class="cell">
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVjaG8iOmZhbHNlLCJlZGl0IjpmYWxzZSwiZXZhbCI6dHJ1ZSwiZmlnLXJldGluYSI6dHJ1ZSwiZmlnLXdpZHRoIjoiMTQiLCJsYWJlbCI6ImRlZmluZS1jb2xvcnMtd2ViciJ9LCJjb2RlIjoiXG50d29jb2xvci5yZWQgICA9IHJnYigyNDgsMTE4LDEwOSwgbWF4Q29sb3JWYWx1ZT0yNTUpXG50d29jb2xvci5ncmVlbiA9IHJnYigwLDE5MSwxOTYsICAgbWF4Q29sb3JWYWx1ZT0yNTUpXG5ncm91cGEgPSB0d29jb2xvci5yZWRcbmdyb3VwYiA9IHR3b2NvbG9yLmdyZWVuXG5cbnBpbmsgICAgID0gJyNlZjQ3NmYnICAjIHJnYigyMzksNzEsMTExKVxubXVzdGFyZCAgPSAnI2ZmZDE2NicgICMgcmdiKDI1NSwyMDksMTAyKVxuZ3JlZW4gICAgPSAnIzA2ZDZhMCcgICMgcmdiKDYsIDIxNCwxNjApXG50ZWFsICAgICA9ICcjMTE4YWIyJyAgIyByZ2IoMTcsMTM4LDE3OClcbm1pZG5pZ2h0ID0gJyMwNzNiNGMnICAjIHJnYig3LDU5LDc2KVxuIyBmd2l3LCBjb2wycmdiIGlzIGEgZnVuY3Rpb24gdGhhdCBjb252ZXJ0cyBhIGNvbG9yIHRvIGl0cyBSR0IgdmFsdWVzXG5cbm1hcC5iYWNrZ3JvdW5kID0gZ3JlZW5cbnBvbGxhICA9IG1pZG5pZ2h0XG5wb2xsYiAgPSBwaW5rXG5wb2xsYyAgPSB0ZWFsXG5wb2xsZCAgPSBncmVlblxucG9sbGUgID0gbXVzdGFyZFxuIyBUSEVTRSBDT0xPUlMgQVJFIERFRklORUQgSU4gY2xhc3Muc2NzcywgVE9PLiBJRiBZT1UgQ0hBTkdFIFRIRU0gSEVSRSwgQ0hBTkdFIFRIRU0gVEhFUkUuIn0=
+</script>
+</div>
+</div>
+<div class="cell">
+<div>
+<div id="webr-5" class="exercise-cell">
+
+</div>
+<script type="webr-5-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImNhY2hlIjpmYWxzZSwiZWNobyI6ZmFsc2UsImVkaXQiOmZhbHNlLCJldmFsIjp0cnVlLCJmaWctcmV0aW5hIjp0cnVlLCJmaWctd2lkdGgiOiIxNCIsImxhYmVsIjoidGFibGUtc3R5bGluZy13ZWJyIn0sImNvZGUiOiJcbmVsbGlwc2lzID0gZnVuY3Rpb24oZGYsIG5oZWFkPTVMLCBudGFpbD0yKSB7XG4gICAgcm93bmFtZXMoZGYpID0gaWYoaXMubnVsbChyb3duYW1lcyhkZikpKSB7IFxuICAgICAgICBhcy5jaGFyYWN0ZXIoMTpucm93KGRmKSkgXG4gICAgfSBlbHNlIHsgXG4gICAgICAgIGFzLmNoYXJhY3Rlcihyb3duYW1lcyhkZikpXG4gICAgfVxuICAgIHN0b3BpZm5vdChcImRhdGEuZnJhbWVcIiAlaW4lIGNsYXNzKGRmKSlcbiAgICBlbHMgPSByZXAoTkEsIG5jb2woZGYpKSB8PlxuICAgICAgICBtYXRyaXgobnJvdz0xLCBkaW1uYW1lcz1saXN0KE5VTEwsIG5hbWVzKGRmKSkpIHw+XG4gICAgICAgIGRhdGEuZnJhbWUoc3RyaW5nc0FzRmFjdG9ycz1GQUxTRSkgfD5cbiAgICAgICAgYXNfdGliYmxlKClcbiAgICByb3duYW1lcyhlbHMpID0gXCLii65cIlxuICAgIGRwbHlyOjpiaW5kX3Jvd3MoaGVhZChkZiwgbmhlYWQpLCBlbHMsIHRhaWwoZGYsIG50YWlsKSlcbn1cbm9wdGlvbnMoa25pdHIua2FibGUuTkEgPSAnJykifQ==
+</script>
+</div>
+</div>
+<div class="cell">
+<div>
+<div id="webr-6" class="exercise-cell">
+
+</div>
+<script type="webr-6-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVjaG8iOmZhbHNlLCJlZGl0IjpmYWxzZSwiZXZhbCI6dHJ1ZSwiZmlnLXJldGluYSI6dHJ1ZSwiZmlnLXdpZHRoIjoiMTQiLCJsYWJlbCI6IndpdGgtc2VlZC13ZWJyIn0sImNvZGUiOiJcbndpdGhfc2VlZCA9IGZ1bmN0aW9uKHgsIHNlZWQ9ZGVmYXVsdC5zZWVkKSB7XG4gICAgaGFkX3NlZWQgPSBleGlzdHMoXCIuUmFuZG9tLnNlZWRcIiwgZW52aXI9Lkdsb2JhbEVudiwgaW5oZXJpdHM9RkFMU0UpXG4gICAgaWYoaGFkX3NlZWQpIHtcbiAgICAgICAgb2xkX3NlZWQgPSBnZXQoXCIuUmFuZG9tLnNlZWRcIiwgZW52aXI9Lkdsb2JhbEVudiwgaW5oZXJpdHM9RkFMU0UpXG4gICAgfVxuICAgIG9uLmV4aXQoe1xuICAgICAgICBpZihoYWRfc2VlZCkge1xuICAgICAgICAgICAgYXNzaWduKFwiLlJhbmRvbS5zZWVkXCIsIG9sZF9zZWVkLCBlbnZpcj0uR2xvYmFsRW52KVxuICAgICAgICB9IGVsc2UgaWYoZXhpc3RzKFwiLlJhbmRvbS5zZWVkXCIsIGVudmlyPS5HbG9iYWxFbnYsIGluaGVyaXRzPUZBTFNFKSkge1xuICAgICAgICAgICAgcm0oXCIuUmFuZG9tLnNlZWRcIiwgZW52aXI9Lkdsb2JhbEVudilcbiAgICAgICAgfVxuICAgIH0sIGFkZD1UUlVFKVxuICAgIHNldC5zZWVkKHNlZWQpXG4gICAgZm9yY2UoeClcbn0ifQ==
+</script>
+</div>
+</div>
+<div class="hidden">
+<p>$$ \newcommand{X}{} \newcommand{Y}{} % A hex digit after # inside a macro body is eaten by build-time expansion, so digit-leading hexes spell # via . </p>
+<p>$$</p>
+</div>
+</section>
+<section id="chocolate-sampling" class="level1">
+<h1>Chocolate Sampling</h1>
+<p>Today one of us is the surveyor. Everybody else is the population.</p>
+<p>Take a card from the blue deck. That number is you. The surveyor holds the matching red deck and draws from it to decide who to ask.</p>
+<p>We’ll run three surveys, each about a different pair.</p>
+<ul>
+<li>Survey 1: rainbow straws or pickle roulette</li>
+<li>Survey 2: camu camu or golden berry</li>
+<li>Survey 3: maca crispy or yacon nibs</li>
+</ul>
+<hr>
+<p>In this chapter, we’ll explore different sampling methods and their implications for statistical inference. If you’re in a room with at least six people who are willing to talk to you, that’s great! That’ll be your <strong>population</strong>. You’ll be polling them to find out which of two things they tend to prefer. Don’t worry: you won’t need to talk to all of them. That would be too much work.</p>
+<p>If you’re not in a room with six people, you’ll have to pretend. Here’s a way to do it. Put six coins in a bag, shake it, and arrange them into a line without looking. That’s who you’re polling: coin 1 … coin 6. And you’ll be asking whether they’d choose to sit heads-up or tails-up.</p>
+<p>Sampling is a way to cut down on the effort we put into surveying our population at the cost of a bit of accuracy. In short, we survey some fraction of the people in our population instead of the whole thing. When it’s done carefully, we can do some math to reason about how accurate our estimate is.</p>
+<p>Often, people aren’t clear about how they actually get their sample, or they do the math as if they’d sampled some other way. This might be okay if doing the math ‘right’ and doing it ‘wrong’ lead to the same inferences. In that case, you might say you’re using a <em>simplifying approximation</em>. Today, we’ll look into how much <em>how we sample</em> affects what we learn about our population.</p>
+<section id="sec-our-population" class="level2">
+<h2 class="anchored" data-anchor-id="sec-our-population">Our Population</h2>
+<p>We need a way to represent our population mathematically. When doing math, we tend to refer to a version of the population without irrelevant detail. We boil it down to a list of numbers. In this case, preferences. We’ll use 0 for thing A and 1 for thing B.</p>
+<p><span class="math display">
+y_1 \ldots y_m \qqtext{ is the standard notation. }
+</span></p>
+<p>To get a sense of what a population looks like, we can plot one. Since we’re not going to talk to our whole population, we’ll have to make one up.</p>
+<div class="cell">
+<div>
+<div id="webr-7" class="exercise-cell">
+
+</div>
+<script type="webr-7-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJmaWctcG9wdWxhdGlvbi1wbG90In0sImNvZGUiOiJtID0gNlxubiA9IDNcblxuYWx0ZXJuYXRpbmcgPSBmdW5jdGlvbihtKSB7IHJlcChjKDAsMSksIGxlbmd0aC5vdXQ9bSkgfVxuXG5wb3AgPSBkYXRhLmZyYW1lKGo9MTptLCB5PWFsdGVybmF0aW5nKG0pKVxuICAgICAgICAgICAgICAgICBcbnNjYWxlcyA9IGxpc3Qoc2NhbGVfeF9jb250aW51b3VzKGJyZWFrcyA9IDE6bSksXG4gICAgICAgICAgICAgIHNjYWxlX3lfY29udGludW91cyhicmVha3MgPSAoMDpuKS9uLCBsYWJlbHM9c3ByaW50ZihcIiVkLyVkXCIsIDA6biwgbikpKSBcblxucG9wLnBsb3QgPSBnZ3Bsb3QocG9wLCBhZXMoeCA9IGosIHkgPSB5KSkgKyBcbiAgICAgICAgICAgZ2VvbV9wb2ludChzaGFwZT0nY2lyY2xlJywgYWxwaGE9LjEsIHNpemU9NSkgKyBcbiAgICAgICAgICAgc2NhbGVzICAgICAgICAgICAgICAgXG5wb3AucGxvdCJ9
+</script>
+</div>
+</div>
+<p>In the code block above, we define our population with <span class="math inline">m</span> people, using the letter <span class="math inline">j</span> to count them out and the letter <span class="math inline">y</span> to record their preferences. Then we plot our population as a set of <span class="math inline">m</span> dots. A dot’s x-coordinate shows the person’s position in our list; the first person is on the left and the last is on the right. The dot’s y-coordinate shows their preference.</p>
+</section>
+<section id="what-were-estimating" class="level2">
+<h2 class="anchored" data-anchor-id="what-were-estimating">What We’re Estimating</h2>
+<p>We want to estimate the proportion of these people who prefer B, i.e., who have <span class="math inline">y_j=1</span>. While this could be easy since we’ve just looked at all the <span class="math inline">y_j</span>s, we’ll make it hard for ourselves by acting as if we haven’t. This practice of <em>fake data simulation</em> is an important tool when understanding methods. This is what we do.</p>
+<ol type="1">
+<li>We make up a fake population.</li>
+<li>We run a fake (simulated) study on them exactly like the one we’re thinking about running on our actual population.</li>
+<li>We compare the resulting estimate to the thing we wanted to estimate.</li>
+</ol>
+<p>Because it’s fake, we get to poll the whole population so we know what the right answer is (if we don’t, we don’t have a well-defined question) and we can run the study over and over again to look at the <em>distribution</em> of estimates.</p>
+<p>If we’re not satisfied with that distribution, that’s evidence it’s a study we shouldn’t be running. Once we’ve done this for a few study designs and seen what works — or at least what doesn’t — we’ll choose one to use on our actual population. In mathematical notation, our estimand looks like this. <span class="math display">
+\text{estimand} = \frac{1}{m}\sum_{j=1}^m y_j  
+</span></p>
+<div class="cell">
+<div>
+<div id="webr-8" class="exercise-cell">
+
+</div>
+<script type="webr-8-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJmaWctZXN0aW1hbmQifSwiY29kZSI6ImVzdGltYW5kID0gbWVhbihwb3AkeSlcbmVzdGltYW5kIn0=
+</script>
+</div>
+</div>
+<div class="cell">
+<div>
+<div id="webr-9" class="exercise-cell">
+
+</div>
+<script type="webr-9-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJmaWctZXN0aW1hbmQtdmlzdWFsIn0sImNvZGUiOiJwb3AucGxvdCArXG4gIGdlb21faGxpbmUoeWludGVyY2VwdD1lc3RpbWFuZCxcbiAgICAgICAgICAgICBjb2xvcj0nZ3JlZW4nLCBsaW5ld2lkdGg9MiwgYWxwaGE9LjIpIn0=
+</script>
+</div>
+</div>
+</section>
+<section id="estimating-it" class="level2">
+<h2 class="anchored" data-anchor-id="estimating-it">Estimating It</h2>
+<p>Let’s assume we’ve been <em>given</em> a sample. Some list of preferences. <span class="math display">
+Y_1 \ldots Y_n \qqtext{ is the standard notation }
+</span></p>
+<p>We’ll take our plot of the population and <em>color in</em> the dots we talked to.</p>
+<div class="cell">
+<div>
+<div id="webr-10" class="exercise-cell">
+
+</div>
+<script type="webr-10-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJmaWctc2FtcGxlIn0sImNvZGUiOiJzYW0gPSBwb3BbMTpuLCBdXG5cbnNhbS5wbG90ID0gcG9wLnBsb3QgK1xuICBnZW9tX3BvaW50KGFlcyh4PWosIHk9eSksIGRhdGE9c2FtLFxuICAgICAgICAgICAgIHNpemU9NSwgY29sb3I9J2JsdWUnLCBhbHBoYT0uNSxcbiAgICAgICAgICAgICBwb3NpdGlvbj1wb3NpdGlvbl9kb2RnZTIod2lkdGg9LjMpKVxuc2FtLnBsb3QifQ==
+</script>
+</div>
+</div>
+<p><span class="math display">
+\text{estimator} = \frac{1}{n}\sum_{i=1}^n Y_i  \qqtext{ where } Y_1 \ldots Y_n \qqtext{ is our sample }
+</span></p>
+<div class="cell">
+<div>
+<div id="webr-11" class="exercise-cell">
+
+</div>
+<script type="webr-11-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJmaWctZXN0aW1hdG9yIn0sImNvZGUiOiJlc3RpbWF0b3IgPSBmdW5jdGlvbihzYW0pIHtcbiAgWSA9IHNhbSR5XG4gIG1lYW4oWSlcbn1cbmVzdGltYXRvcihzYW0pIn0=
+</script>
+</div>
+</div>
+<div class="cell">
+<div>
+<div id="webr-12" class="exercise-cell">
+
+</div>
+<script type="webr-12-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJmaWctZXN0aW1hdG9yLXZpc3VhbCJ9LCJjb2RlIjoic2FtLnBsb3QgK1xuICBnZW9tX2hsaW5lKHlpbnRlcmNlcHQ9ZXN0aW1hdG9yKHNhbSksIGNvbG9yPSdibHVlJykifQ==
+</script>
+</div>
+</div>
+<p>The horizontal line shows the mean of our sample <span class="math inline">Y_1 \ldots Y_n</span>. It’s the fraction of times we heard ‘I prefer B’ when asking someone’s preference.</p>
+</section>
+<section id="understanding-the-notation" class="level2">
+<h2 class="anchored" data-anchor-id="understanding-the-notation">Understanding the Notation</h2>
+<p>People often talk as if both <span class="math inline">Y_i</span> and <span class="math inline">y_j</span> are the same kind of thing (e.g., people’s preferences). This can be a source of confusion because they aren’t. To make this clear, let’s be concrete.</p>
+<p>Calling someone to find out their preference is how we do it.</p>
+<ul>
+<li><span class="math inline">y_j</span> is <em>a person’s preference</em>. A real person, e.g., the <span class="math inline">j</span>th one in the phone book.</li>
+<li><span class="math inline">Y_i</span> is <em>an utterance</em>. It’s <em>what we hear</em> on our <span class="math inline">i</span>th call.</li>
+</ul>
+<p>In this class, no matter what the context, we’ll say ‘<span class="math inline">i</span>th call’ and ‘<span class="math inline">j</span>th’ person. It could be a quality control application in a brewery where we’re opening and pouring a few beers to check that we haven’t overcarbonated. In that case, our <span class="math inline">j</span>th person is a can and our <span class="math inline">i</span>th call is a glass.</p>
+<p>Using different letters for samples and population helps us distinguish them. Typically, people use the same letter to communicate that each (big) <span class="math inline">Y</span> is <em>somebody’s</em> (little) <span class="math inline">y</span>, remembering that <span class="math inline">Y_1</span> and <span class="math inline">y_1</span> are different things. In this book, we’ll also count them out with different letters.</p>
+<ul>
+<li><span class="math inline">Y_i</span> for <span class="math inline">i</span> from <span class="math inline">1</span> to <span class="math inline">n</span> is our sample.</li>
+<li><span class="math inline">y_j</span> from <span class="math inline">j</span> from <span class="math inline">1</span> to <span class="math inline">m</span> is our population.</li>
+</ul>
+<p>This’ll help us keep track of whether we’re referring to a person or an utterance when we count. That’s not a particularly popular convention, so you shouldn’t expect to see it done elsewhere, but it can be helpful when you’re first learning about this stuff.</p>
+</section>
+</section>
+<section id="sampling" class="level1">
+<h1>Sampling</h1>
+<p>We’ll repeat the sampling process many times to understand the distribution of our estimates.</p>
+<div class="cell">
+<div>
+<div id="webr-13" class="exercise-cell">
+
+</div>
+<script type="webr-13-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJmaWctcmVwZXRpdGlvbnMifSwiY29kZSI6IlIgPSAxMDAwXG5ncmlkX2Fsb25nID0gZnVuY3Rpb24oeCkgc2VxX2Fsb25nKHgpL2xlbmd0aCh4KSJ9
+</script>
+</div>
+</div>
+<p>For now, we won’t look at the code that does it too closely. We’ll just run it and see what happens. We’ll come back to what’s going on in the code in <a href="#sec-sampling-code" class="quarto-xref">Section&nbsp;3</a>.</p>
+<section id="survey-1-convenience" class="level2">
+<h2 class="anchored" data-anchor-id="survey-1-convenience">Survey 1 — Convenience</h2>
+<p>A convenience sample is what it sounds like. Pick any <span class="math inline">n</span> people you want. Most people will pick them however it’s easiest. That’s why it’s called what it is.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Do It Yourself.</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Have <strong>R</strong> Do It For You?</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cell">
+<div>
+<div id="webr-14" class="exercise-cell">
+
+</div>
+<script type="webr-14-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJzYW1wbGUtYnktY29udmVuaWVuY2UtYnktaGFuZCIsIndhcm5pbmciOmZhbHNlfSwiY29kZSI6IkogPSByZXAoMCwgbikgXG5zYW0gPSBwb3BbSiwgXVxuZXN0aW1hdGUgPSBtZWFuKHNhbSR5KVxuZXN0aW1hdGUuYnkuY29udmVuaWVuY2UgPSBlc3RpbWF0ZVxuXG5zYW0ucGxvdCA9IHBvcC5wbG90ICtcbiAgZ2VvbV9wb2ludChhZXMoeD1qLCB5PXkpLCBkYXRhPXNhbSwgXG4gICAgICAgICAgICAgc2l6ZT01LCBjb2xvcj0nYmx1ZScsIGFscGhhPS41LCBcbiAgICAgICAgICAgICBwb3NpdGlvbj1wb3NpdGlvbl9kb2RnZTIod2lkdGg9LjMpKSArIFxuICBnZW9tX2hsaW5lKHlpbnRlcmNlcHQ9ZXN0aW1hdGUsIGNvbG9yPSdibHVlJykgXG5cbnNhbS5wbG90In0=
+</script>
+</div>
+</div>
+<p>You know the drill. Draw in your sample and your estimate.</p>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cell">
+<div>
+<div id="webr-15" class="exercise-cell">
+
+</div>
+<script type="webr-15-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJkZWZpbmUtYnktY29udmVuaWVuY2UiLCJ3YXJuaW5nIjpmYWxzZX0sImNvZGUiOiJieS5jb252ZW5pZW5jZSA9IGZ1bmN0aW9uKHBvcCkge1xuICBKID0gcmVwKDAsIG4pICMgV2hhdCBTaG91bGQgV2UgV3JpdGUgSGVyZT8gXG4gIHNhbSA9IHBvcFtKLF1cbiAgZXN0aW1hdG9yKHNhbSlcbn0ifQ==
+</script>
+</div>
+</div>
+<p>You’ll have to give <strong>R</strong> a little guidance if you want it done for you. What’s convenient? You tell it.</p>
+</div>
+</div>
+</div>
+<p>People who collect data like this more than people who analyze it. What do you think about this approach? How do you analyze it? Can you sketch the estimator’s distribution?</p>
+</section>
+<section id="survey-2-with-replacement" class="level2">
+<h2 class="anchored" data-anchor-id="survey-2-with-replacement">Survey 2 — With Replacement</h2>
+<p>To sample <em>with</em> replacement, we roll a (<span class="math inline">m</span>-sided) die <span class="math inline">n</span> times. The first roll tells us who we call first, the second who we call second, etc. If our <span class="math inline">i</span>th roll is <span class="math inline">4</span>, <span class="math inline">Y_i=y_4</span>. You can also pick balls numbered 1…m out of a hat. Or an urn. Whatever is at hand. But you have to <em>replace</em> the ball you picked before you pick again.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">Do It Yourself.</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">Have <strong>R</strong> Do It</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<div class="cell">
+<div>
+<div id="webr-16" class="exercise-cell">
+
+</div>
+<script type="webr-16-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJzYW1wbGUtd2l0aC1yZXBsYWNlbWVudC1ieS1oYW5kIiwid2FybmluZyI6ZmFsc2V9LCJjb2RlIjoiSiA9IHJlcCgwLCBuKSBcbnNhbSA9IHBvcFtKLCBdXG5lc3RpbWF0ZSA9IG1lYW4oc2FtJHkpXG5lc3RpbWF0ZS53aXRoLnJlcGxhY2VtZW50ID0gZXN0aW1hdGVcblxuc2FtLnBsb3QgPSBwb3AucGxvdCArXG4gIGdlb21fcG9pbnQoYWVzKHg9aiwgeT15KSwgZGF0YT1zYW0sIFxuICAgICAgICAgICAgIHNpemU9NSwgY29sb3I9J2JsdWUnLCBhbHBoYT0uNSwgXG4gICAgICAgICAgICAgcG9zaXRpb249cG9zaXRpb25fZG9kZ2UyKHdpZHRoPS4zKSkgKyBcbiAgZ2VvbV9obGluZSh5aW50ZXJjZXB0PWVzdGltYXRlLCBjb2xvcj0nYmx1ZScpIFxuXG5zYW0ucGxvdCAgICAgICAgICAifQ==
+</script>
+</div>
+</div>
+<p>Roll a die or pick a ball <span class="math inline">n</span> times. Color in the dots you talked to. If talked to the same one multiple times, draw in another copy of the dot next to it. Then draw a horizontal line indicating your estimate: the mean of your sample <span class="math inline">Y_1 \ldots Y_n</span>. I tend to use blue when I draw estimates in this book.</p>
+<p>You can use the built-in whiteboard tool to draw on the image above with your stylus, mouse, trackpad, etc. If you have a tablet with an active stylus like an apple pencil, you should be able to just draw with it. If you’re using a mouse, trackpad, or finger, it’s a little more complicated. Double-click/double-tap on the image to open the whiteboard tool.</p>
+<p>If you prefer to let <strong>R</strong> draw for you, change <code>J</code> in the code block above to the list of numbers you rolled then rerun the code block. It’ll color your dots and draw your line for you.</p>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<div class="cell">
+<div>
+<div id="webr-17" class="exercise-cell">
+
+</div>
+<script type="webr-17-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJkZWZpbmUtd2l0aC1yZXBsYWNlbWVudCIsIndhcm5pbmciOmZhbHNlfSwiY29kZSI6IndpdGgucmVwbGFjZW1lbnQgPSBmdW5jdGlvbihwb3ApIHtcbiAgSiA9IHNhbXBsZSgxOm0sIG4sIHJlcGxhY2U9VFJVRSkgIFxuICBzYW0gPSBwb3BbSixdICAgICAgICAgICAgICAgICAgICAgICBcbiAgZXN0aW1hdG9yKHNhbSkgICAgICAgICAgICAgICAgICAgIFxufSJ9
+</script>
+</div>
+</div>
+<p>We can use <strong>R</strong> to repeat this sampling process many times. The built-in function <code>sample</code> rolls the die for us. We’ll look more closely at how to write code to do this later in <a href="#sec-sampling-code" class="quarto-xref">Section&nbsp;3</a>.</p>
+</div>
+</div>
+</div>
+<p>It might feel wasteful to use a sampling method in which we might call the same person twice. If you were willing to make <span class="math inline">n</span> calls, you could’ve gained more information. But there is something to like. The math is easy. We say the utterances <span class="math inline">Y_1 \ldots Y_n</span> are <em>independent</em> and <em>identically distributed</em>.</p>
+<ul>
+<li><em>Independent</em> means that each call is a fresh start. What you hear one the first one has no impact on what you’ll hear on the second.</li>
+<li><em>Identically distributed</em> means that we do the same thing each call. We’re rolling the same die and using the same list of people.</li>
+</ul>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">A Question about Independence</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">The Answer</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+<p>It can feel a little counterintuitive that this process gives you independence. After all, you might place two calls to the same person. And the second time you wouldn’t have to ask. You’d know their response. Why, informally, does this not make the utterances <span class="math inline">Y_1 \ldots Y_n</span> dependent?</p>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<p>Because what you gain from that first call is knowledge about a person, <em>not a call</em>. Ask yourself whether, if you already knew the preferences <span class="math inline">y_1 \ldots y_m</span> of the whole population, you’d know more about what you’d hear on your second call after placing your first one. If you wouldn’t, <span class="math inline">Y_1</span> and <span class="math inline">Y_2</span> are independent.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="survey-3-without-replacement" class="level2">
+<h2 class="anchored" data-anchor-id="survey-3-without-replacement">Survey 3 — Without Replacement</h2>
+<p>We <em>sample without replacement</em> by picking balls from a hat one after another without replacing the balls we’ve picked. That way, one you’ve called somebody, you can’t call them again. If you don’t have balls and a hat, you can use cards. Shuffle card labeled <span class="math inline">1 \ldots m</span> then draw the first <span class="math inline">n</span> cards off the top. <span class="math inline">Y_1</span> is what you hear when you call the person on your first card, <span class="math inline">Y_2</span> is what you hear when you call the second, etc.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">Do It Yourself</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">Have <strong>R</strong> Do It</a></li></ul>
+<div class="tab-content">
+<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
+<div class="cell">
+<div>
+<div id="webr-18" class="exercise-cell">
+
+</div>
+<script type="webr-18-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJzYW1wbGUtd2l0aG91dC1yZXBsYWNlbWVudC1ieS1oYW5kIiwid2FybmluZyI6ZmFsc2V9LCJjb2RlIjoiSiA9IHJlcCgwLCBuKSBcbnNhbSA9IHBvcFtKLCBdXG5lc3RpbWF0ZSA9IG1lYW4oc2FtJHkpXG5lc3RpbWF0ZS53aXRob3V0LnJlcGxhY2VtZW50ID0gZXN0aW1hdGVcblxuc2FtLnBsb3QgPSBwb3AucGxvdCArXG4gIGdlb21fcG9pbnQoYWVzKHg9aiwgeT15KSwgZGF0YT1zYW0sIFxuICAgICAgICAgICAgIHNpemU9NSwgY29sb3I9J2JsdWUnLCBhbHBoYT0uNSwgXG4gICAgICAgICAgICAgcG9zaXRpb249cG9zaXRpb25fZG9kZ2UyKHdpZHRoPS4zKSkgKyBcbiAgZ2VvbV9obGluZSh5aW50ZXJjZXB0PWVzdGltYXRlLCBjb2xvcj0nYmx1ZScpIFxuXG5zYW0ucGxvdCAgICAgICAgICAifQ==
+</script>
+</div>
+</div>
+<p>Choose <span class="math inline">n</span> of the <span class="math inline">m</span> people in our population to call by picking balls from a hat (without replacing them) or drawing cards from a shuffled deck. Draw in your sample and your estimate like you did when you sampled with replacement.</p>
+</div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<div class="cell">
+<div>
+<div id="webr-19" class="exercise-cell">
+
+</div>
+<script type="webr-19-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJkZWZpbmUtd2l0aG91dC1yZXBsYWNlbWVudCIsIndhcm5pbmciOmZhbHNlfSwiY29kZSI6IndpdGhvdXQucmVwbGFjZW1lbnQgPSBmdW5jdGlvbihwb3ApIHtcbiAgSiA9IHNhbXBsZSgxOm0sIG4sIHJlcGxhY2U9RkFMU0UpXG4gIHNhbSA9IHBvcFtKLF1cbiAgZXN0aW1hdG9yKHNhbSlcbn0ifQ==
+</script>
+</div>
+</div>
+<p>We can use <strong>R</strong> to repeat this sampling process many times too. The built-in function <code>sample</code> will draw cards from a shuffled deck for us too. We just have to tell it whether to sample with or without replacement by passing <code>replace=TRUE</code> or <code>replace=FALSE</code>.</p>
+</div>
+</div>
+</div>
+<p>People like sampling without replacement because it doesn’t feel wasteful. You don’t call the same person twice. However, it makes the math a bit harder because calls <em>aren’t independent</em>. So people often <em>do</em> this, then <em>do the math</em> as if they’d sampled with replacement. The justification is that, if you have enough balls, you weren’t going to pick the same one twice anyway. What do you think about this? We’ll look into it a few chapters from now.</p>
+</section>
+<section id="talking-about-the-process" class="level2">
+<h2 class="anchored" data-anchor-id="talking-about-the-process">Talking About the Process</h2>
+<p>Now let’s get to the point. You really to estimate the proportion of people in the population who prefer thing B to thing A, i.e.&nbsp;the ones in the top row of our population plot (<a href="#sec-our-population" class="quarto-xref">Section&nbsp;1.1</a>). We’ve looked at three reasonable ways to sample from the population and are looking at the the <em>sampling distribution</em> of our estimator—the corresponding sample proportion—for each of them. Which would you use? Why?</p>
+<hr>
+<div class="cell">
+<div>
+<div id="webr-20" class="exercise-cell">
+
+</div>
+<script type="webr-20-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJmaWctY29tcGFyaXNvbiJ9LCJjb2RlIjoiYWxsLnNhbXBsZXMgPSByZXAobGlzdChwb3ApLCBSKSB8PiBtYXAoZnVuY3Rpb24oLi4uKSB7XG4gIGRhdGEuZnJhbWUod2l0aC5yZXBsYWNlbWVudD13aXRoLnJlcGxhY2VtZW50KHBvcCksXG4gICAgICAgICAgICAgd2l0aG91dC5yZXBsYWNlbWVudD13aXRob3V0LnJlcGxhY2VtZW50KHBvcCksXG4gICAgICAgICAgICAgYnkuY29udmVuaWVuY2U9YnkuY29udmVuaWVuY2UocG9wKSlcbn0pIHw+IGJpbmRfcm93cygpIHw+XG4gICAgICBwaXZvdF9sb25nZXIoY29scz1ldmVyeXRoaW5nKCksXG4gICAgICBuYW1lc190bz0nc2FtcGxpbmcnLCB2YWx1ZXNfdG89J2VzdGltYXRlJykgfD5cbiAgICAgIGZpbHRlcighaXMubmEoZXN0aW1hdGUpKSAgIyBGaWx0ZXIgb3V0IE5BIHZhbHVlc1xuXG5nZ3Bsb3QoYWxsLnNhbXBsZXMpICtcbiAgZ2VvbV9oaXN0b2dyYW0oYWVzKHg9ZXN0aW1hdGUsIHk9YWZ0ZXJfc3RhdChkZW5zaXR5KSksIGFscGhhPS4yLCBiaW53aWR0aD0wLjEpICtcbiAgZmFjZXRfZ3JpZChjb2xzPXZhcnMoc2FtcGxpbmcpKSJ9
+</script>
+</div>
+</div>
+<hr>
+<p>Once you’ve made your choice, sample your population and make your calls. The proportion of times you hear ‘B’ is your estimate of the proportion of your population that prefers B to A. Then go ahead and ask everyone else in your population so you can calculate your estimand. It’s only <span class="math inline">m</span> people after all. Did you get close?</p>
+<hr>
+<p>Now the sampling distributions. Same three procedures, run <span class="math inline">R=1000</span> times each.</p>
+<div class="cell">
+<div>
+<div id="webr-21" class="exercise-cell">
+
+</div>
+<script type="webr-21-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJwbG90LWVzdGltYXRlcy13aXRoLXJlcGxhY2VtZW50Iiwid2FybmluZyI6ZmFsc2V9LCJjb2RlIjoiZXN0aW1hdG9yLnNhbXBsZXMgPSAgcmVwKGxpc3QocG9wKSwgUikgfD4gbWFwX3ZlYyh3aXRoLnJlcGxhY2VtZW50KVxuZ2dwbG90KGRhdGEuZnJhbWUoc2FtcGxlPWVzdGltYXRvci5zYW1wbGVzLCByZXA9Z3JpZF9hbG9uZyhlc3RpbWF0b3Iuc2FtcGxlcykpKSArIFxuICBnZW9tX2JhcihhZXMoeD1zYW1wbGUsIHk9YWZ0ZXJfc3RhdChwcm9wKSksIGFscGhhPS4zKSArXG4gIGdlb21fcG9pbnQoYWVzKHg9c2FtcGxlLCB5PXJlcCksIHBvc2l0aW9uPXBvc2l0aW9uX2ppdHRlcih3PS4wMSxoPTApLCBjb2xvcj0ncHVycGxlJywgYWxwaGE9LjEpICsgXG4gIGdlb21fcG9pbnQoeD1lc3RpbWF0ZS53aXRoLnJlcGxhY2VtZW50LCB5PS41LCBjb2xvcj0nYmx1ZScpIn0=
+</script>
+</div>
+</div>
+<p>What we see above is the result of repeating this <span class="math inline">R=1000</span> times. Each of the <span class="math inline">1000</span> estimates we get is shown as a purple dot. If we estimate <span class="math inline">2/n</span> 200 times, we’ll see 200 dots in a column around <span class="math inline">2/n</span>. So that we don’t have to count dots ourselves, we use bars to show what fraction of the 1000 dots is in each column. We call this our estimator’s <em>sampling distribution</em>. Why are there <span class="math inline">n+1</span> bars?</p>
+<p>If you typed in your sample back in Survey 2, you should see a blue dot indicating your estimate. If you didn’t, you use the whiteboard tool to draw one in yourself. There’s nothing special about that dot other than the color. It’s just the one you happened to get when you went through the process once. You could draw 1000 dots too and you’d get essentially the same picture you see above. It’d just take a while.</p>
+<p>And there are <span class="math inline">n+1</span> bars because we can hear ‘I prefer B’ <span class="math inline">0 \ldots n</span> times when we make <span class="math inline">n</span> calls. We’ll see <span class="math inline">0 \ldots n</span> dots in each column.</p>
+<hr>
+<div class="cell">
+<div>
+<div id="webr-22" class="exercise-cell">
+
+</div>
+<script type="webr-22-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJwbG90LWVzdGltYXRlcy13aXRob3V0LXJlcGxhY2VtZW50Iiwid2FybmluZyI6ZmFsc2V9LCJjb2RlIjoiZXN0aW1hdG9yLnNhbXBsZXMgPSByZXAobGlzdChwb3ApLCBSKSB8PiBtYXBfdmVjKHdpdGhvdXQucmVwbGFjZW1lbnQpXG5nZ3Bsb3QoZGF0YS5mcmFtZShzYW1wbGU9ZXN0aW1hdG9yLnNhbXBsZXMsIHJlcD1ncmlkX2Fsb25nKGVzdGltYXRvci5zYW1wbGVzKSkpICsgXG4gIGdlb21fYmFyKGFlcyh4PXNhbXBsZSwgeT1hZnRlcl9zdGF0KHByb3ApKSwgYWxwaGE9LjMpICtcbiAgZ2VvbV9wb2ludChhZXMoeD1zYW1wbGUsIHk9cmVwKSwgcG9zaXRpb249cG9zaXRpb25faml0dGVyKHc9LjAxLGg9MCksIGNvbG9yPSdwdXJwbGUnLCBhbHBoYT0uMSkgKyBcbiAgZ2VvbV9wb2ludCh4PWVzdGltYXRlLndpdGhvdXQucmVwbGFjZW1lbnQsIHk9LjUsIGNvbG9yPSdibHVlJykifQ==
+</script>
+</div>
+</div>
+<hr>
+<p>Now Survey 1.</p>
+<div class="cell">
+<div>
+<div id="webr-23" class="exercise-cell">
+
+</div>
+<script type="webr-23-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJwbG90LWVzdGltYXRlcy1ieS1jb252ZW5pZW5jZSIsIndhcm5pbmciOmZhbHNlfSwiY29kZSI6ImVzdGltYXRvci5zYW1wbGVzID0gcmVwKGxpc3QocG9wKSwgUikgfD4gbWFwX3ZlYyhieS5jb252ZW5pZW5jZSlcbmdncGxvdChkYXRhLmZyYW1lKHNhbXBsZT1lc3RpbWF0b3Iuc2FtcGxlcywgcmVwPWdyaWRfYWxvbmcoZXN0aW1hdG9yLnNhbXBsZXMpKSkgKyBcbiAgZ2VvbV9iYXIoYWVzKHg9c2FtcGxlLCB5PWFmdGVyX3N0YXQocHJvcCkpLCBhbHBoYT0uMykgK1xuICBnZW9tX3BvaW50KGFlcyh4PXNhbXBsZSwgeT1yZXApLCBwb3NpdGlvbj1wb3NpdGlvbl9qaXR0ZXIodz0uMDEsaD0wKSwgY29sb3I9J3B1cnBsZScsIGFscGhhPS4xKSArIFxuICBnZW9tX3ZsaW5lKHhpbnRlcmNlcHQ9ZXN0aW1hdGUuYnkuY29udmVuaWVuY2UpIn0=
+</script>
+</div>
+</div>
+<hr>
+<p>Do you think you had good luck? Bad luck? Or were just about as accurate as you’d expect? To investigate, enter your population’s preferences into the code block in <a href="#sec-our-population" class="quarto-xref">Section&nbsp;1.1</a>, then come back and rerun the code blocks above to see the sampling distribution of your estimator with each of the three sampling methods you considered. Did that change your mind?</p>
+</section>
+</section>
+<section id="sec-sampling-code" class="level1">
+<h1>What’s Going On in the Sampling Code?</h1>
+<section id="sampling-with-replacement-1" class="level2">
+<h2 class="anchored" data-anchor-id="sampling-with-replacement-1">Sampling with Replacement</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-1"><pre class="sourceCode r code-annotation-code code-with-copy code-annotated"><code class="sourceCode r"><button class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="1">1</button><span id="annotated-cell-1-1" class="code-annotation-target"><a href="#annotated-cell-1-1" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">=</span> <span class="fu">data.frame</span>(<span class="at">j=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>,</span>
+<span id="annotated-cell-1-2"><a href="#annotated-cell-1-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">y=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">1</span>))</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="2">2</button><span id="annotated-cell-1-3" class="code-annotation-target"><a href="#annotated-cell-1-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">=</span> <span class="fu">nrow</span>(pop)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-annotation">
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-1" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="1,2" data-code-annotation="1">We input our population as a data frame <code>pop</code> with two columns, <code>j</code> and <code>y</code>, corresponding to the <em>rows</em> on in the table below.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="3" data-code-annotation="2">We record our population size as <code>m</code> for later use.</span>
+</dd>
+</dl>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">j</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">y</span></td>
+<td><span class="math inline">\underset{y_1}{0}</span></td>
+<td><span class="math inline">\underset{y_2}{1}</span></td>
+<td><span class="math inline">\underset{y_3}{0}</span></td>
+<td><span class="math inline">\underset{y_4}{1}</span></td>
+<td><span class="math inline">\underset{y_5}{0}</span></td>
+<td><span class="math inline">\underset{y_6}{1}</span></td>
+</tr>
+</tbody>
+</table>
+<section id="plotting" class="level3">
+<h3 class="anchored" data-anchor-id="plotting">Plotting</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-2"><pre class="sourceCode r code-annotation-code code-with-copy code-annotated"><code class="sourceCode r"><button class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="1">1</button><span id="annotated-cell-2-1" class="code-annotation-target"><a href="#annotated-cell-2-1" aria-hidden="true" tabindex="-1"></a>scales <span class="ot">=</span> <span class="fu">list</span>(<span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>),</span>
+<span id="annotated-cell-2-2"><a href="#annotated-cell-2-2" aria-hidden="true" tabindex="-1"></a>              <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> (<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span><span class="sc">/</span><span class="dv">3</span>), <span class="at">labels=</span><span class="fu">sprintf</span>(<span class="st">"%d/3"</span>, <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>)))</span>
+<span id="annotated-cell-2-3"><a href="#annotated-cell-2-3" aria-hidden="true" tabindex="-1"></a></span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="2">2</button><span id="annotated-cell-2-4" class="code-annotation-target"><a href="#annotated-cell-2-4" aria-hidden="true" tabindex="-1"></a>pop.plot <span class="ot">=</span> <span class="fu">ggplot</span>(pop, <span class="fu">aes</span>(<span class="at">x =</span> j, <span class="at">y =</span> y)) <span class="sc">+</span></span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="3">3</button><span id="annotated-cell-2-5" class="code-annotation-target"><a href="#annotated-cell-2-5" aria-hidden="true" tabindex="-1"></a>           <span class="fu">geom_point</span>(<span class="at">size=</span><span class="dv">5</span>, <span class="at">shape=</span><span class="st">'circle'</span>, <span class="at">alpha=</span>.<span class="dv">1</span>) <span class="sc">+</span></span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="4">4</button><span id="annotated-cell-2-6" class="code-annotation-target"><a href="#annotated-cell-2-6" aria-hidden="true" tabindex="-1"></a>           scales</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="5">5</button><span id="annotated-cell-2-7" class="code-annotation-target"><a href="#annotated-cell-2-7" aria-hidden="true" tabindex="-1"></a>pop.plot</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-annotation">
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-2" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="1,2" data-code-annotation="1">Before we plot, we’ll define the ‘scales’ to communicate to <strong>ggplot</strong> the grid lines (<code>breaks</code>) we want in our plot and how we want them labeled.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="4" data-code-annotation="2">We create a plot <code>pop.plot</code> that uses <code>pop</code> as its data source and interprets its columns <code>j</code> and <code>y</code> as x and y-coordinates respectively.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="5" data-code-annotation="3">We add a visualization that plots these points <span class="math inline">(j, y_j)</span>. Adding plot elements is done with <code>+</code>. The arguments we pass to <code>geom_point</code> tell us how to style points. We ask that they be 5mm circles (<code>size=5, shape='circle'</code>) that are fairly transparent (<code>alpha=.1</code> for roughly 10% opacity). Why those choices? It looked right to me. Styling is a bit of a trial and error process.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="6" data-code-annotation="4">We add the scales we defined before. This is done with <code>+</code> again.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="7" data-code-annotation="5">So far, we’ve defined but not displayed the plot. Here we ‘return’ the plot to the <strong>R</strong> terminal so it gets displayed.</span>
+</dd>
+</dl>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter-sampling-slides_files/figure-html/plot-population-1.svg" class="img-fluid figure-img" alt="Six translucent population points indexed one through six, alternating between outcomes zero and one."></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="accessing-rows-and-columns" class="level3">
+<h3 class="anchored" data-anchor-id="accessing-rows-and-columns">Accessing Rows and Columns</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-3"><pre class="sourceCode r code-annotation-code code-with-copy code-annotated"><code class="sourceCode r"><button class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="1">1</button><span id="annotated-cell-3-1" class="code-annotation-target"><a href="#annotated-cell-3-1" aria-hidden="true" tabindex="-1"></a>pop<span class="sc">$</span>y</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-annotation">
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-3" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="1" data-code-annotation="1">Saying <code>pop$y</code> gets the <code>y</code> column of <code>pop</code>. That’s a vector.</span>
+</dd>
+</dl>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0 1 0 1 0 1</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-4"><pre class="sourceCode r code-annotation-code code-with-copy code-annotated"><code class="sourceCode r"><button class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="2">2</button><span id="annotated-cell-4-1" class="code-annotation-target"><a href="#annotated-cell-4-1" aria-hidden="true" tabindex="-1"></a>pop[<span class="dv">1</span>,]</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-annotation">
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-4" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="1" data-code-annotation="2">Saying <code>pop[1,]</code> gets the first row of <code>pop</code>. That’s still a data frame.</span>
+</dd>
+</dl>
+</div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["j"],"name":[1],"type":["int"],"align":["right"]},{"label":["y"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"0","_rn_":"1"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-5"><pre class="sourceCode r code-annotation-code code-with-copy code-annotated"><code class="sourceCode r"><button class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="3">3</button><span id="annotated-cell-5-1" class="code-annotation-target"><a href="#annotated-cell-5-1" aria-hidden="true" tabindex="-1"></a>J <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">1</span>)</span>
+<span id="annotated-cell-5-2"><a href="#annotated-cell-5-2" aria-hidden="true" tabindex="-1"></a>J</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-annotation">
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-5" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="1" data-code-annotation="3">Saying <code>c(1,2,1)</code> gives us a vector of three numbers: the vector <span class="math inline">[1,2,1]</span>.</span>
+</dd>
+</dl>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1 2 1</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-6"><pre class="sourceCode r code-annotation-code code-with-copy code-annotated"><code class="sourceCode r"><button class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="4">4</button><span id="annotated-cell-6-1" class="code-annotation-target"><a href="#annotated-cell-6-1" aria-hidden="true" tabindex="-1"></a>pop[J,]</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-annotation">
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-6" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="1" data-code-annotation="4">Saying <code>pop[J,]</code>, if <code>J</code> is a vector of numbers, stacks the rows of <code>pop[J[1],]</code>, <code>pop[J[2],]</code>… into a data frame. It handles repetition in <code>J</code> by repeating rows. This one is <code>pop[1,]</code>, <code>pop[2,]</code>, and <code>pop[1,]</code> stacked.</span>
+</dd>
+</dl>
+</div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["j"],"name":[1],"type":["int"],"align":["right"]},{"label":["y"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"1","2":"0","_rn_":"1"},{"1":"2","2":"1","_rn_":"2"},{"1":"1","2":"0","_rn_":"1.1"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-7"><pre class="sourceCode r code-annotation-code code-with-copy code-annotated"><code class="sourceCode r"><button class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="5">5</button><span id="annotated-cell-7-1" class="code-annotation-target"><a href="#annotated-cell-7-1" aria-hidden="true" tabindex="-1"></a>pop<span class="sc">$</span>y[J]</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-annotation">
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-7" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="1" data-code-annotation="5">You can do the same thing with a vector, e.g.&nbsp;<code>pop$y</code>. This one is <code>pop$y[1]</code>, <code>pop$y[2]</code>, and <code>pop$y[1]</code>.</span>
+</dd>
+</dl>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0 1 0</code></pre>
+</div>
+</div>
+</section>
+<section id="sampling-1" class="level3">
+<h3 class="anchored" data-anchor-id="sampling-1">Sampling</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-8"><pre class="sourceCode r code-annotation-code code-with-copy code-annotated"><code class="sourceCode r"><span id="annotated-cell-8-1"><a href="#annotated-cell-8-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">=</span> <span class="dv">3</span>  </span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="1">1</button><span id="annotated-cell-8-2" class="code-annotation-target"><a href="#annotated-cell-8-2" aria-hidden="true" tabindex="-1"></a>J <span class="ot">=</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>m, n, <span class="at">replace=</span><span class="cn">TRUE</span>)</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="2">2</button><span id="annotated-cell-8-3" class="code-annotation-target"><a href="#annotated-cell-8-3" aria-hidden="true" tabindex="-1"></a>sam <span class="ot">=</span> pop[J, ]</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-annotation">
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-8" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="2" data-code-annotation="1">We ask <strong>R</strong> to sample <code>n</code> numbers from 1 to <code>m</code> with replacement, as if we were rolling an <code>m</code>-sided die <code>n</code> times. It gives us in a vector length <code>n</code> that we will call <code>J</code>. <code>J[1]</code> (in code) or <span class="math inline">J_1</span> (in math) is the first number in this list and so on for 2,3,…</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="3" data-code-annotation="2">We ask <strong>R</strong> to give us a data frame <code>sam</code> with <span class="math inline">n</span> rows: its <span class="math inline">i</span>th row is the row of the population specified by our <span class="math inline">i</span>th dice roll: <code>sam[i,]=pop[J[i],]</code> (code) and <span class="math inline">Y_i = Y_{J_i}</span> (math).</span>
+</dd>
+</dl>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">i</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">J_i</span></td>
+<td>3</td>
+<td>6</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">Y_i</span></td>
+<td><span class="math inline">\underset{y_{3}}{0}</span></td>
+<td><span class="math inline">\underset{y_{6}}{1}</span></td>
+<td><span class="math inline">\underset{y_{5}}{0}</span></td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-9"><pre class="sourceCode r code-annotation-code code-with-copy code-annotated"><code class="sourceCode r"><button class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="3">3</button><span id="annotated-cell-9-1" class="code-annotation-target"><a href="#annotated-cell-9-1" aria-hidden="true" tabindex="-1"></a>pop.plot <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">x=</span>j, <span class="at">y=</span>y), <span class="at">data=</span>sam,</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="4">4</button><span id="annotated-cell-9-2" class="code-annotation-target"><a href="#annotated-cell-9-2" aria-hidden="true" tabindex="-1"></a>                      <span class="at">color=</span><span class="st">'blue'</span>, <span class="at">size=</span><span class="dv">4</span>,</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="5">5</button><span id="annotated-cell-9-3" class="code-annotation-target"><a href="#annotated-cell-9-3" aria-hidden="true" tabindex="-1"></a>                      <span class="at">position=</span><span class="fu">position_dodge2</span>(<span class="at">width=</span>.<span class="dv">3</span>))</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-annotation">
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-9" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="1" data-code-annotation="3">What we’re doing here is adding a visualization of our sample <em>on top of</em> our population plot. We have to specify a new data source <code>data=sam</code> for this visualization because it would otherwise think we were using the population plot’s data source <code>pop</code>. And that we want to use the <code>j</code> column as the x-coordinate so we plot our sample points on top of the corresponding population points. We usually can’t do this because we don’t know the population, but this can be useful when can, e.g.&nbsp;in simulated studies.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="2" data-code-annotation="4">Use 4mm blue dots.<br>
+</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="3" data-code-annotation="5">Using <code>position=position_dodge2(...)</code> lets us see when we have multiple copies of the same point in our sample. It plots the copies side-by-side instead of on top of each other. The <code>width</code> argument tells ggplot how much space to put between the points.</span>
+</dd>
+</dl>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter-sampling-slides_files/figure-html/plot-sample-on-population-1.svg" class="img-fluid figure-img" alt="The six translucent population points with three sampled observations overlaid in blue at their selected population indices; repeated selections are separated horizontally."></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="and-forgetting" class="level3">
+<h3 class="anchored" data-anchor-id="and-forgetting">… and Forgetting</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">i</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">J_i</span></td>
+<td>3</td>
+<td>6</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">Y_i</span></td>
+<td><span class="math inline">\underset{y_{3}}{0}</span></td>
+<td><span class="math inline">\underset{y_{6}}{1}</span></td>
+<td><span class="math inline">\underset{y_{5}}{0}</span></td>
+</tr>
+</tbody>
+</table>
+<p><em>becomes</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">i</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">Y_i</span></td>
+<td><span class="math inline">\underset{\color{lightgray}y_{3}}{0}</span></td>
+<td><span class="math inline">\underset{\color{lightgray}y_{6}}{1}</span></td>
+<td><span class="math inline">\underset{\color{lightgray}y_{5}}{0}</span></td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-10"><pre class="sourceCode r code-annotation-code code-with-copy code-annotated"><code class="sourceCode r"><button class="code-annotation-anchor" data-target-cell="annotated-cell-10" data-target-annotation="1">1</button><span id="annotated-cell-10-1" class="code-annotation-target"><a href="#annotated-cell-10-1" aria-hidden="true" tabindex="-1"></a>sam<span class="sc">$</span>i <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span>n</span>
+<span id="annotated-cell-10-2"><a href="#annotated-cell-10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(sam) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">x=</span>i, <span class="at">y=</span>y),</span>
+<span id="annotated-cell-10-3"><a href="#annotated-cell-10-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">color=</span><span class="st">'blue'</span>, <span class="at">size=</span><span class="dv">4</span>)  <span class="sc">+</span> scales                                         </span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-annotation">
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-10" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-10" data-code-lines="1,2" data-code-annotation="1">Usually, instead of plotting on top of the population, we just plot the sample as its own thing. We use <span class="math inline">i</span> as the x-coordinate instead of <span class="math inline">J_i</span> like we did before. no need to dodge because <span class="math inline">i</span> isn’t duplicated even if <span class="math inline">J_i</span> is.</span>
+</dd>
+</dl>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter-sampling-slides_files/figure-html/plot-sample-forgetting-order-1.svg" class="img-fluid figure-img" alt="Three blue sample observations plotted by sample position rather than by their original population indices, illustrating that the sampling indices have been discarded."></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="repeating-it" class="level2">
+<h2 class="anchored" data-anchor-id="repeating-it">Repeating It</h2>
+<p>To do this efficiently, we’ll use the function <em>map_vec</em> from the package <strong>purrr</strong>. This function takes two arguments — a list and a function — and calls the function on every element of the list, returning a vector of the results. This saves us from writing a for loop and handling the ‘filing’ ourselves.</p>
+<div class="cell">
+<div>
+<div id="webr-24" class="exercise-cell">
+
+</div>
+<script type="webr-24-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJmaWctbWFwLWV4YW1wbGUifSwiY29kZSI6InBsdXMub25lID0gZnVuY3Rpb24oeCkgeyB4ICsgMSB9XG5vbmUudG8udGVuID0gMDo5IHw+IG1hcF92ZWMocGx1cy5vbmUpXG5vbmUudG8udGVuIn0=
+</script>
+</div>
+</div>
+<p>We can also use an <em>anonymous function</em> to make it a one-liner:</p>
+<div class="cell">
+<div>
+<div id="webr-25" class="exercise-cell">
+
+</div>
+<script type="webr-25-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJmaWctbWFwLWFub255bW91cyJ9LCJjb2RlIjoib25lLnRvLnRlbi5hZ2FpbiA9IDA6OSB8PiBtYXBfdmVjKFxcKHgpIHgrMSlcbm9uZS50by50ZW4uYWdhaW4ifQ==
+</script>
+</div>
+</div>
+<p>We’ll write a function that … 1. Takes as input a population. 2. Samples the population. 3. Returns the sample’s mean—an estimate of the population mean.</p>
+<p>We’ll run it <code>R</code> times on our population by <em>mapping</em> our function over a list containing <code>R</code> copies of the population.</p>
+<div class="cell">
+<div>
+<div id="webr-26" class="exercise-cell">
+
+</div>
+<script type="webr-26-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOnRydWUsImVkaXQiOnRydWUsImV2YWwiOnRydWUsImZpZy1yZXRpbmEiOnRydWUsImZpZy13aWR0aCI6IjE0IiwibGFiZWwiOiJmaWctcG9wdWxhdGlvbi1jb3BpZXMifSwiY29kZSI6InBvcHMgPSByZXAobGlzdChwb3ApLCBSKSJ9
+</script>
+</div>
+</div>
+<script type="webr-data">
+eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC41LjgvIn0sInBhY2thZ2VzIjp7InBrZ3MiOlsiZXZhbHVhdGUiLCJrbml0ciIsImh0bWx0b29scyIsImdncGxvdDIiLCJwdXJyciIsImRwbHlyIiwidGlkeXIiXSwicmVwb3MiOltdfSwicmVuZGVyX2RmIjoiZGVmYXVsdCJ9
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yNiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjY7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0yNiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzI2ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjYtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0yNi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8yNiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMjYsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yNSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjU7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0yNSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzI1ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjUtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0yNS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8yNSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMjUsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0yNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzI0ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0yNC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8yNCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMjQsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjM7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0yMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIzID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0yMy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8yMyA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMjMsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjI7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0yMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIyID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjItY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0yMi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8yMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMjIsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0yMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIxID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0yMS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8yMSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMjEsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yMCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjA7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0yMCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIwID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMjAtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0yMC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8yMCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMjAsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTk7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE5ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTktY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xOS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xOSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTksIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xOCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTg7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xOCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE4ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTgtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xOC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xOCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTgsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xNyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xNyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE3ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xNy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xNyA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTcsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xNiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTY7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xNiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE2ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTYtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xNi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xNiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTYsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xNSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTU7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xNSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE1ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTUtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xNS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xNSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTUsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xNCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzE0ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xNC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xNCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTQsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTM7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEzID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMyA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTMsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTI7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEyID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTItY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTIsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzExID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTEsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTA7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEwID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTAtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTAsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC05IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV85O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzkgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici05LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItOS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV85ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl85LCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtOCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfODtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTgiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl84ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItOC1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTgtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfOCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfOCwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTciLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici03IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNyA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici03LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzcgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzcsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC02IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV82O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItNiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJfd2Vicl92YWx1ZV82ID0ge1xuICBjb25zdCB7IGhpZ2hsaWdodFIsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTYtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV2YWx1YXRpb24gY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7XG4gICAgaWQ6IFwid2Vici02LWNvbnRlbnRzXCIsXG4gICAgZWNobzogdHJ1ZSxcbiAgICBvdXRwdXQ6IHRydWVcbiAgfSwgYmxvY2suYXR0cik7XG5cbiAgLy8gRXZhbHVhdGUgdGhlIHByb3ZpZGVkIFIgY29kZVxuICBjb25zdCByZXN1bHQgPSB3ZWJST2pzLnByb2Nlc3Moe2NvZGU6IGJsb2NrLmNvZGUsIG9wdGlvbnN9LCB7fSk7XG5cbiAgLy8gRWFybHkgeWllbGQgd2hpbGUgd2Ugd2FpdCBmb3IgdGhlIGZpcnN0IGV2YWx1YXRpb24gYW5kIHJlbmRlclxuICBpZiAob3B0aW9ucy5vdXRwdXQgJiYgIShcIjZcIiBpbiB3ZWJST2pzLnJlbmRlcmVkT2pzKSkge1xuICAgIGNvbnN0IGNvbnRhaW5lciA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJkaXZcIik7XG4gICAgY29uc3Qgc3Bpbm5lciA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJkaXZcIik7XG5cbiAgICBpZiAob3B0aW9ucy5lY2hvKSB7XG4gICAgICAvLyBTaG93IG91dHB1dCBhcyBoaWdobGlnaHRlZCBzb3VyY2VcbiAgICAgIGNvbnN0IHByZUVsZW0gPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwicHJlXCIpO1xuICAgICAgY29udGFpbmVyLmNsYXNzTmFtZSA9IFwic291cmNlQ29kZVwiO1xuICAgICAgcHJlRWxlbS5jbGFzc05hbWUgPSBcInNvdXJjZUNvZGUgclwiO1xuICAgICAgcHJlRWxlbS5hcHBlbmRDaGlsZChoaWdobGlnaHRSKGJsb2NrLmNvZGUpKTtcbiAgICAgIHNwaW5uZXIuY2xhc3NOYW1lID0gXCJzcGlubmVyLWdyb3cgc3Bpbm5lci1ncm93LXNtIG0tMiBwb3NpdGlvbi1hYnNvbHV0ZSB0b3AtMCBlbmQtMFwiO1xuICAgICAgcHJlRWxlbS5hcHBlbmRDaGlsZChzcGlubmVyKTtcbiAgICAgIGNvbnRhaW5lci5hcHBlbmRDaGlsZChwcmVFbGVtKTtcbiAgICB9IGVsc2Uge1xuICAgICAgc3Bpbm5lci5jbGFzc05hbWUgPSBcInNwaW5uZXItYm9yZGVyIHNwaW5uZXItYm9yZGVyLXNtXCI7XG4gICAgICBjb250YWluZXIuYXBwZW5kQ2hpbGQoc3Bpbm5lcik7XG4gICAgfVxuXG4gICAgeWllbGQgY29udGFpbmVyO1xuICB9XG5cbiAgd2ViUk9qcy5yZW5kZXJlZE9qc1tcIjZcIl0gPSB0cnVlO1xuICB5aWVsZCBhd2FpdCByZXN1bHQ7XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtNSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTUiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoiX3dlYnJfdmFsdWVfNSA9IHtcbiAgY29uc3QgeyBoaWdobGlnaHRSLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici01LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgLy8gRGVmYXVsdCBldmFsdWF0aW9uIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oe1xuICAgIGlkOiBcIndlYnItNS1jb250ZW50c1wiLFxuICAgIGVjaG86IHRydWUsXG4gICAgb3V0cHV0OiB0cnVlXG4gIH0sIGJsb2NrLmF0dHIpO1xuXG4gIC8vIEV2YWx1YXRlIHRoZSBwcm92aWRlZCBSIGNvZGVcbiAgY29uc3QgcmVzdWx0ID0gd2ViUk9qcy5wcm9jZXNzKHtjb2RlOiBibG9jay5jb2RlLCBvcHRpb25zfSwge30pO1xuXG4gIC8vIEVhcmx5IHlpZWxkIHdoaWxlIHdlIHdhaXQgZm9yIHRoZSBmaXJzdCBldmFsdWF0aW9uIGFuZCByZW5kZXJcbiAgaWYgKG9wdGlvbnMub3V0cHV0ICYmICEoXCI1XCIgaW4gd2ViUk9qcy5yZW5kZXJlZE9qcykpIHtcbiAgICBjb25zdCBjb250YWluZXIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpO1xuICAgIGNvbnN0IHNwaW5uZXIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpO1xuXG4gICAgaWYgKG9wdGlvbnMuZWNobykge1xuICAgICAgLy8gU2hvdyBvdXRwdXQgYXMgaGlnaGxpZ2h0ZWQgc291cmNlXG4gICAgICBjb25zdCBwcmVFbGVtID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcInByZVwiKTtcbiAgICAgIGNvbnRhaW5lci5jbGFzc05hbWUgPSBcInNvdXJjZUNvZGVcIjtcbiAgICAgIHByZUVsZW0uY2xhc3NOYW1lID0gXCJzb3VyY2VDb2RlIHJcIjtcbiAgICAgIHByZUVsZW0uYXBwZW5kQ2hpbGQoaGlnaGxpZ2h0UihibG9jay5jb2RlKSk7XG4gICAgICBzcGlubmVyLmNsYXNzTmFtZSA9IFwic3Bpbm5lci1ncm93IHNwaW5uZXItZ3Jvdy1zbSBtLTIgcG9zaXRpb24tYWJzb2x1dGUgdG9wLTAgZW5kLTBcIjtcbiAgICAgIHByZUVsZW0uYXBwZW5kQ2hpbGQoc3Bpbm5lcik7XG4gICAgICBjb250YWluZXIuYXBwZW5kQ2hpbGQocHJlRWxlbSk7XG4gICAgfSBlbHNlIHtcbiAgICAgIHNwaW5uZXIuY2xhc3NOYW1lID0gXCJzcGlubmVyLWJvcmRlciBzcGlubmVyLWJvcmRlci1zbVwiO1xuICAgICAgY29udGFpbmVyLmFwcGVuZENoaWxkKHNwaW5uZXIpO1xuICAgIH1cblxuICAgIHlpZWxkIGNvbnRhaW5lcjtcbiAgfVxuXG4gIHdlYlJPanMucmVuZGVyZWRPanNbXCI1XCJdID0gdHJ1ZTtcbiAgeWllbGQgYXdhaXQgcmVzdWx0O1xufVxuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTQiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici00IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6Il93ZWJyX3ZhbHVlXzQgPSB7XG4gIGNvbnN0IHsgaGlnaGxpZ2h0UiwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItNC1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXZhbHVhdGlvbiBjb25maWd1cmF0aW9uXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHtcbiAgICBpZDogXCJ3ZWJyLTQtY29udGVudHNcIixcbiAgICBlY2hvOiB0cnVlLFxuICAgIG91dHB1dDogdHJ1ZVxuICB9LCBibG9jay5hdHRyKTtcblxuICAvLyBFdmFsdWF0ZSB0aGUgcHJvdmlkZWQgUiBjb2RlXG4gIGNvbnN0IHJlc3VsdCA9IHdlYlJPanMucHJvY2Vzcyh7Y29kZTogYmxvY2suY29kZSwgb3B0aW9uc30sIHt9KTtcblxuICAvLyBFYXJseSB5aWVsZCB3aGlsZSB3ZSB3YWl0IGZvciB0aGUgZmlyc3QgZXZhbHVhdGlvbiBhbmQgcmVuZGVyXG4gIGlmIChvcHRpb25zLm91dHB1dCAmJiAhKFwiNFwiIGluIHdlYlJPanMucmVuZGVyZWRPanMpKSB7XG4gICAgY29uc3QgY29udGFpbmVyID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcImRpdlwiKTtcbiAgICBjb25zdCBzcGlubmVyID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcImRpdlwiKTtcblxuICAgIGlmIChvcHRpb25zLmVjaG8pIHtcbiAgICAgIC8vIFNob3cgb3V0cHV0IGFzIGhpZ2hsaWdodGVkIHNvdXJjZVxuICAgICAgY29uc3QgcHJlRWxlbSA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJwcmVcIik7XG4gICAgICBjb250YWluZXIuY2xhc3NOYW1lID0gXCJzb3VyY2VDb2RlXCI7XG4gICAgICBwcmVFbGVtLmNsYXNzTmFtZSA9IFwic291cmNlQ29kZSByXCI7XG4gICAgICBwcmVFbGVtLmFwcGVuZENoaWxkKGhpZ2hsaWdodFIoYmxvY2suY29kZSkpO1xuICAgICAgc3Bpbm5lci5jbGFzc05hbWUgPSBcInNwaW5uZXItZ3JvdyBzcGlubmVyLWdyb3ctc20gbS0yIHBvc2l0aW9uLWFic29sdXRlIHRvcC0wIGVuZC0wXCI7XG4gICAgICBwcmVFbGVtLmFwcGVuZENoaWxkKHNwaW5uZXIpO1xuICAgICAgY29udGFpbmVyLmFwcGVuZENoaWxkKHByZUVsZW0pO1xuICAgIH0gZWxzZSB7XG4gICAgICBzcGlubmVyLmNsYXNzTmFtZSA9IFwic3Bpbm5lci1ib3JkZXIgc3Bpbm5lci1ib3JkZXItc21cIjtcbiAgICAgIGNvbnRhaW5lci5hcHBlbmRDaGlsZChzcGlubmVyKTtcbiAgICB9XG5cbiAgICB5aWVsZCBjb250YWluZXI7XG4gIH1cblxuICB3ZWJST2pzLnJlbmRlcmVkT2pzW1wiNFwiXSA9IHRydWU7XG4gIHlpZWxkIGF3YWl0IHJlc3VsdDtcbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0zIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8zO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJfd2Vicl92YWx1ZV8zID0ge1xuICBjb25zdCB7IGhpZ2hsaWdodFIsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICAvLyBEZWZhdWx0IGV2YWx1YXRpb24gY29uZmlndXJhdGlvblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7XG4gICAgaWQ6IFwid2Vici0zLWNvbnRlbnRzXCIsXG4gICAgZWNobzogdHJ1ZSxcbiAgICBvdXRwdXQ6IHRydWVcbiAgfSwgYmxvY2suYXR0cik7XG5cbiAgLy8gRXZhbHVhdGUgdGhlIHByb3ZpZGVkIFIgY29kZVxuICBjb25zdCByZXN1bHQgPSB3ZWJST2pzLnByb2Nlc3Moe2NvZGU6IGJsb2NrLmNvZGUsIG9wdGlvbnN9LCB7fSk7XG5cbiAgLy8gRWFybHkgeWllbGQgd2hpbGUgd2Ugd2FpdCBmb3IgdGhlIGZpcnN0IGV2YWx1YXRpb24gYW5kIHJlbmRlclxuICBpZiAob3B0aW9ucy5vdXRwdXQgJiYgIShcIjNcIiBpbiB3ZWJST2pzLnJlbmRlcmVkT2pzKSkge1xuICAgIGNvbnN0IGNvbnRhaW5lciA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJkaXZcIik7XG4gICAgY29uc3Qgc3Bpbm5lciA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJkaXZcIik7XG5cbiAgICBpZiAob3B0aW9ucy5lY2hvKSB7XG4gICAgICAvLyBTaG93IG91dHB1dCBhcyBoaWdobGlnaHRlZCBzb3VyY2VcbiAgICAgIGNvbnN0IHByZUVsZW0gPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwicHJlXCIpO1xuICAgICAgY29udGFpbmVyLmNsYXNzTmFtZSA9IFwic291cmNlQ29kZVwiO1xuICAgICAgcHJlRWxlbS5jbGFzc05hbWUgPSBcInNvdXJjZUNvZGUgclwiO1xuICAgICAgcHJlRWxlbS5hcHBlbmRDaGlsZChoaWdobGlnaHRSKGJsb2NrLmNvZGUpKTtcbiAgICAgIHNwaW5uZXIuY2xhc3NOYW1lID0gXCJzcGlubmVyLWdyb3cgc3Bpbm5lci1ncm93LXNtIG0tMiBwb3NpdGlvbi1hYnNvbHV0ZSB0b3AtMCBlbmQtMFwiO1xuICAgICAgcHJlRWxlbS5hcHBlbmRDaGlsZChzcGlubmVyKTtcbiAgICAgIGNvbnRhaW5lci5hcHBlbmRDaGlsZChwcmVFbGVtKTtcbiAgICB9IGVsc2Uge1xuICAgICAgc3Bpbm5lci5jbGFzc05hbWUgPSBcInNwaW5uZXItYm9yZGVyIHNwaW5uZXItYm9yZGVyLXNtXCI7XG4gICAgICBjb250YWluZXIuYXBwZW5kQ2hpbGQoc3Bpbm5lcik7XG4gICAgfVxuXG4gICAgeWllbGQgY29udGFpbmVyO1xuICB9XG5cbiAgd2ViUk9qcy5yZW5kZXJlZE9qc1tcIjNcIl0gPSB0cnVlO1xuICB5aWVsZCBhd2FpdCByZXN1bHQ7XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTIiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoiX3dlYnJfdmFsdWVfMiA9IHtcbiAgY29uc3QgeyBoaWdobGlnaHRSLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0yLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgLy8gRGVmYXVsdCBldmFsdWF0aW9uIGNvbmZpZ3VyYXRpb25cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oe1xuICAgIGlkOiBcIndlYnItMi1jb250ZW50c1wiLFxuICAgIGVjaG86IHRydWUsXG4gICAgb3V0cHV0OiB0cnVlXG4gIH0sIGJsb2NrLmF0dHIpO1xuXG4gIC8vIEV2YWx1YXRlIHRoZSBwcm92aWRlZCBSIGNvZGVcbiAgY29uc3QgcmVzdWx0ID0gd2ViUk9qcy5wcm9jZXNzKHtjb2RlOiBibG9jay5jb2RlLCBvcHRpb25zfSwge30pO1xuXG4gIC8vIEVhcmx5IHlpZWxkIHdoaWxlIHdlIHdhaXQgZm9yIHRoZSBmaXJzdCBldmFsdWF0aW9uIGFuZCByZW5kZXJcbiAgaWYgKG9wdGlvbnMub3V0cHV0ICYmICEoXCIyXCIgaW4gd2ViUk9qcy5yZW5kZXJlZE9qcykpIHtcbiAgICBjb25zdCBjb250YWluZXIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpO1xuICAgIGNvbnN0IHNwaW5uZXIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpO1xuXG4gICAgaWYgKG9wdGlvbnMuZWNobykge1xuICAgICAgLy8gU2hvdyBvdXRwdXQgYXMgaGlnaGxpZ2h0ZWQgc291cmNlXG4gICAgICBjb25zdCBwcmVFbGVtID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcInByZVwiKTtcbiAgICAgIGNvbnRhaW5lci5jbGFzc05hbWUgPSBcInNvdXJjZUNvZGVcIjtcbiAgICAgIHByZUVsZW0uY2xhc3NOYW1lID0gXCJzb3VyY2VDb2RlIHJcIjtcbiAgICAgIHByZUVsZW0uYXBwZW5kQ2hpbGQoaGlnaGxpZ2h0UihibG9jay5jb2RlKSk7XG4gICAgICBzcGlubmVyLmNsYXNzTmFtZSA9IFwic3Bpbm5lci1ncm93IHNwaW5uZXItZ3Jvdy1zbSBtLTIgcG9zaXRpb24tYWJzb2x1dGUgdG9wLTAgZW5kLTBcIjtcbiAgICAgIHByZUVsZW0uYXBwZW5kQ2hpbGQoc3Bpbm5lcik7XG4gICAgICBjb250YWluZXIuYXBwZW5kQ2hpbGQocHJlRWxlbSk7XG4gICAgfSBlbHNlIHtcbiAgICAgIHNwaW5uZXIuY2xhc3NOYW1lID0gXCJzcGlubmVyLWJvcmRlciBzcGlubmVyLWJvcmRlci1zbVwiO1xuICAgICAgY29udGFpbmVyLmFwcGVuZENoaWxkKHNwaW5uZXIpO1xuICAgIH1cblxuICAgIHlpZWxkIGNvbnRhaW5lcjtcbiAgfVxuXG4gIHdlYlJPanMucmVuZGVyZWRPanNbXCIyXCJdID0gdHJ1ZTtcbiAgeWllbGQgYXdhaXQgcmVzdWx0O1xufVxuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTEiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6Il93ZWJyX3ZhbHVlXzEgPSB7XG4gIGNvbnN0IHsgaGlnaGxpZ2h0UiwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIC8vIERlZmF1bHQgZXZhbHVhdGlvbiBjb25maWd1cmF0aW9uXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHtcbiAgICBpZDogXCJ3ZWJyLTEtY29udGVudHNcIixcbiAgICBlY2hvOiB0cnVlLFxuICAgIG91dHB1dDogdHJ1ZVxuICB9LCBibG9jay5hdHRyKTtcblxuICAvLyBFdmFsdWF0ZSB0aGUgcHJvdmlkZWQgUiBjb2RlXG4gIGNvbnN0IHJlc3VsdCA9IHdlYlJPanMucHJvY2Vzcyh7Y29kZTogYmxvY2suY29kZSwgb3B0aW9uc30sIHt9KTtcblxuICAvLyBFYXJseSB5aWVsZCB3aGlsZSB3ZSB3YWl0IGZvciB0aGUgZmlyc3QgZXZhbHVhdGlvbiBhbmQgcmVuZGVyXG4gIGlmIChvcHRpb25zLm91dHB1dCAmJiAhKFwiMVwiIGluIHdlYlJPanMucmVuZGVyZWRPanMpKSB7XG4gICAgY29uc3QgY29udGFpbmVyID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcImRpdlwiKTtcbiAgICBjb25zdCBzcGlubmVyID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudChcImRpdlwiKTtcblxuICAgIGlmIChvcHRpb25zLmVjaG8pIHtcbiAgICAgIC8vIFNob3cgb3V0cHV0IGFzIGhpZ2hsaWdodGVkIHNvdXJjZVxuICAgICAgY29uc3QgcHJlRWxlbSA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJwcmVcIik7XG4gICAgICBjb250YWluZXIuY2xhc3NOYW1lID0gXCJzb3VyY2VDb2RlXCI7XG4gICAgICBwcmVFbGVtLmNsYXNzTmFtZSA9IFwic291cmNlQ29kZSByXCI7XG4gICAgICBwcmVFbGVtLmFwcGVuZENoaWxkKGhpZ2hsaWdodFIoYmxvY2suY29kZSkpO1xuICAgICAgc3Bpbm5lci5jbGFzc05hbWUgPSBcInNwaW5uZXItZ3JvdyBzcGlubmVyLWdyb3ctc20gbS0yIHBvc2l0aW9uLWFic29sdXRlIHRvcC0wIGVuZC0wXCI7XG4gICAgICBwcmVFbGVtLmFwcGVuZENoaWxkKHNwaW5uZXIpO1xuICAgICAgY29udGFpbmVyLmFwcGVuZENoaWxkKHByZUVsZW0pO1xuICAgIH0gZWxzZSB7XG4gICAgICBzcGlubmVyLmNsYXNzTmFtZSA9IFwic3Bpbm5lci1ib3JkZXIgc3Bpbm5lci1ib3JkZXItc21cIjtcbiAgICAgIGNvbnRhaW5lci5hcHBlbmRDaGlsZChzcGlubmVyKTtcbiAgICB9XG5cbiAgICB5aWVsZCBjb250YWluZXI7XG4gIH1cblxuICB3ZWJST2pzLnJlbmRlcmVkT2pzW1wiMVwiXSA9IHRydWU7XG4gIHlpZWxkIGF3YWl0IHJlc3VsdDtcbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXByZWx1ZGUiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ3ZWJST2pzID0ge1xuICBjb25zdCB7IFdlYlIsIENoYW5uZWxUeXBlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lLldlYlI7XG4gIGNvbnN0IHtcbiAgICBXZWJSRXZhbHVhdG9yLFxuICAgIFdlYlJFbnZpcm9ubWVudE1hbmFnZXIsXG4gICAgc2V0dXBSLFxuICAgIGI2NERlY29kZSxcbiAgICBjb2xsYXBzZVBhdGhcbiAgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG5cbiAgY29uc3Qgc3RhdHVzQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLXN0YXR1c1wiKTtcbiAgY29uc3QgaW5kaWNhdG9yQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLWluZGljYXRvclwiKTtcbiAgaW5kaWNhdG9yQ29udGFpbmVyLmNsYXNzTGlzdC5yZW1vdmUoXCJkLW5vbmVcIik7XG5cbiAgbGV0IHN0YXR1c1RleHQgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpXG4gIHN0YXR1c1RleHQuY2xhc3NMaXN0ID0gXCJleGVyY2lzZS1sb2FkaW5nLWRldGFpbHNcIjtcbiAgc3RhdHVzVGV4dCA9IHN0YXR1c0NvbnRhaW5lci5hcHBlbmRDaGlsZChzdGF0dXNUZXh0KTtcbiAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBJbml0aWFsaXNlYDtcblxuICAvLyBIb2lzdCBpbmRpY2F0b3Igb3V0IGZyb20gZmluYWwgc2xpZGUgd2hlbiBydW5uaW5nIHVuZGVyIHJldmVhbFxuICBjb25zdCByZXZlYWxTdGF0dXMgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiLnJldmVhbCAuZXhlcmNpc2UtbG9hZGluZy1pbmRpY2F0b3JcIik7XG4gIGlmIChyZXZlYWxTdGF0dXMpIHtcbiAgICByZXZlYWxTdGF0dXMucmVtb3ZlKCk7XG4gICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvcihcIi5yZXZlYWwgPiAuc2xpZGVzXCIpLmFwcGVuZENoaWxkKHJldmVhbFN0YXR1cyk7XG4gIH1cblxuICAvLyBNYWtlIGFueSByZXZlYWwgc2xpZGVzIHdpdGggbGl2ZSBjZWxscyBzY3JvbGxhYmxlXG4gIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoXCIucmV2ZWFsIC5leGVyY2lzZS1jZWxsXCIpLmZvckVhY2goKGVsKSA9PiB7XG4gICAgZWwuY2xvc2VzdCgnc2VjdGlvbi5zbGlkZScpLmNsYXNzTGlzdC5hZGQoXCJzY3JvbGxhYmxlXCIpO1xuICB9KVxuXG4gIC8vIHdlYlIgc3VwcGxlbWVudGFsIGRhdGEgYW5kIG9wdGlvbnNcbiAgY29uc3QgZGF0YUNvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cIndlYnItZGF0YVwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBkYXRhID0gSlNPTi5wYXJzZShiNjREZWNvZGUoZGF0YUNvbnRlbnQpKTtcblxuICAvLyBHcmFiIGxpc3Qgb2YgcmVzb3VyY2VzIHRvIGJlIGRvd25sb2FkZWRcbiAgY29uc3QgZmlsZXNDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XCJ2ZnMtZmlsZVwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBmaWxlcyA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKGZpbGVzQ29udGVudCkpO1xuXG4gIGNvbnN0IGZpbmRTaGFyZWRJbWFnZSA9IGFzeW5jICgpID0+IHtcbiAgICAvLyBRdWFydG8gcGFja2FnZXMgdGhpcyBpbWFnZSBiZXNpZGUgdGhlIGxpdmUtcnVudGltZSBtb2R1bGUsIGluIGVpdGhlclxuICAgIC8vIHNpdGVfbGlicyBvciB0aGUgZGVjaydzIGNvbXBhbmlvbiBkaXJlY3RvcnkuIFVzZSB0aGUgZW1pdHRlZCBtb2R1bGUgVVJMXG4gICAgLy8gc28gcmV0YWluZWQvc2NvcGVkIGJ1aWxkcyBrZWVwIHRoZWlyIG93biBtYXRjaGluZyBpbWFnZS5cbiAgICBjb25zdCBydW50aW1lU2NyaXB0ID0gQXJyYXkuZnJvbShkb2N1bWVudC5zY3JpcHRzKS5maW5kKHNjcmlwdCA9PlxuICAgICAgc2NyaXB0LnNyYyAmJiBuZXcgVVJMKHNjcmlwdC5zcmMpLnBhdGhuYW1lLmVuZHNXaXRoKFwiL2xpdmUtcnVudGltZS5qc1wiKVxuICAgICk7XG4gICAgaWYgKCFydW50aW1lU2NyaXB0KSB0aHJvdyBuZXcgRXJyb3IoXCJDYW4ndCBsb2NhdGUgdGhlIGxvYWRlZCBsaXZlLXJ1bnRpbWUgbW9kdWxlIGZvciB0aGUgc2hhcmVkIFdlYlIgaW1hZ2UuXCIpO1xuICAgIGNvbnN0IGNhbmRpZGF0ZSA9IG5ldyBVUkwoXCJxdG0yODUtc2hhcmVkLmRhdGEuZ3pcIiwgcnVudGltZVNjcmlwdC5zcmMpO1xuICAgIGNvbnN0IG1ldGFkYXRhVXJsID0gbmV3IFVSTChcInF0bTI4NS1zaGFyZWQuanMubWV0YWRhdGFcIiwgcnVudGltZVNjcmlwdC5zcmMpO1xuICAgIGNvbnN0IFtyZXNwb25zZSwgbWV0YWRhdGFSZXNwb25zZV0gPSBhd2FpdCBQcm9taXNlLmFsbChbXG4gICAgICBmZXRjaChjYW5kaWRhdGUpLFxuICAgICAgZmV0Y2gobWV0YWRhdGFVcmwpLFxuICAgIF0pO1xuICAgIGlmICghcmVzcG9uc2Uub2spIHRocm93IG5ldyBFcnJvcihgQ2FuJ3QgbG9hZCB0aGUgc2hhcmVkIFdlYlIgaW1hZ2UgYXQgJHtjYW5kaWRhdGUuaHJlZn06IEhUVFAgJHtyZXNwb25zZS5zdGF0dXN9LmApO1xuICAgIGlmICghbWV0YWRhdGFSZXNwb25zZS5vaykgdGhyb3cgbmV3IEVycm9yKGBDYW4ndCBsb2FkIHRoZSBzaGFyZWQgV2ViUiBpbWFnZSBtZXRhZGF0YSBhdCAke21ldGFkYXRhVXJsLmhyZWZ9OiBIVFRQICR7bWV0YWRhdGFSZXNwb25zZS5zdGF0dXN9LmApO1xuICAgIGNvbnN0IFtjb21wcmVzc2VkLCBtZXRhZGF0YV0gPSBhd2FpdCBQcm9taXNlLmFsbChbXG4gICAgICByZXNwb25zZS5hcnJheUJ1ZmZlcigpLFxuICAgICAgbWV0YWRhdGFSZXNwb25zZS5qc29uKCksXG4gICAgXSk7XG4gICAgY29uc3QgYnl0ZXMgPSBtZXRhZGF0YS5nemlwXG4gICAgICA/IGF3YWl0IG5ldyBSZXNwb25zZShuZXcgQmxvYihbY29tcHJlc3NlZF0pLnN0cmVhbSgpLnBpcGVUaHJvdWdoKG5ldyBEZWNvbXByZXNzaW9uU3RyZWFtKFwiZ3ppcFwiKSkpLmFycmF5QnVmZmVyKClcbiAgICAgIDogY29tcHJlc3NlZDtcbiAgICBpZiAoYnl0ZXMuYnl0ZUxlbmd0aCAhPT0gbWV0YWRhdGEucmVtb3RlX3BhY2thZ2Vfc2l6ZSkge1xuICAgICAgdGhyb3cgbmV3IEVycm9yKGBJbmNvbXBsZXRlIHNoYXJlZCBXZWJSIGltYWdlOiByZWNlaXZlZCAke2J5dGVzLmJ5dGVMZW5ndGh9IGJ5dGVzOyBleHBlY3RlZCAke21ldGFkYXRhLnJlbW90ZV9wYWNrYWdlX3NpemV9LmApO1xuICAgIH1cbiAgICByZXR1cm4geyBtb3VudHBvaW50OiBcIi9xaW1nXCIsIGJ5dGVzLCBtZXRhZGF0YSB9O1xuICB9O1xuXG4gIGxldCB3ZWJSUHJvbWlzZSA9IG51bGw7XG4gIGxldCByZXNvbHZlQm9vdDtcbiAgbGV0IHJlamVjdEJvb3Q7XG4gIGNvbnN0IGJvb3RHYXRlID0gbmV3IFByb21pc2UoKHJlc29sdmUsIHJlamVjdCkgPT4ge1xuICAgIHJlc29sdmVCb290ID0gcmVzb2x2ZTtcbiAgICByZWplY3RCb290ID0gcmVqZWN0O1xuICB9KTtcblxuICBjb25zdCBlbnN1cmVXZWJSID0gKCkgPT4ge1xuICAgIGlmICghd2ViUlByb21pc2UpIHtcbiAgICAgIHdlYlJQcm9taXNlID0gaW5pdExhenlXZWJSKCkudGhlbihcbiAgICAgICAgKHdlYlIpID0+IHtcbiAgICAgICAgICByZXNvbHZlQm9vdCh3ZWJSKTtcbiAgICAgICAgICByZXR1cm4gd2ViUjtcbiAgICAgICAgfSxcbiAgICAgICAgKGVycm9yKSA9PiB7XG4gICAgICAgICAgd2ViUlByb21pc2UgPSBudWxsO1xuICAgICAgICAgIHJlamVjdEJvb3QoZXJyb3IpO1xuICAgICAgICAgIHRocm93IGVycm9yO1xuICAgICAgICB9LFxuICAgICAgKTtcbiAgICB9XG4gICAgcmV0dXJuIHdlYlJQcm9taXNlO1xuICB9O1xuXG4gIC8vIEluaXRpYWxpc2Ugd2ViUiBvbmx5IHdoZW4gYSBjZWxsIGZpcnN0IHJlcXVlc3RzIGV4ZWN1dGlvbi5cbiAgY29uc3QgaW5pdExhenlXZWJSID0gYXN5bmMgKCkgPT4ge1xuICAgIGNvbnN0IGltYWdlID0gYXdhaXQgZmluZFNoYXJlZEltYWdlKCk7XG4gICAgY29uc3Qgd2ViUiA9IG5ldyBXZWJSKGRhdGEub3B0aW9ucyk7XG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyB3ZWJSYDtcbiAgICBhd2FpdCB3ZWJSLmluaXQoKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgTW91bnRpbmcgc2hhcmVkIGltYWdlYDtcbiAgICBhd2FpdCB3ZWJSLkZTLm1rZGlyKGltYWdlLm1vdW50cG9pbnQpO1xuICAgIGF3YWl0IHdlYlIuRlMubW91bnQoXCJXT1JLRVJGU1wiLCB7XG4gICAgICBwYWNrYWdlczogW3sgYmxvYjogbmV3IFVpbnQ4QXJyYXkoaW1hZ2UuYnl0ZXMpLCBtZXRhZGF0YTogaW1hZ2UubWV0YWRhdGEgfV0sXG4gICAgfSwgaW1hZ2UubW91bnRwb2ludCk7XG4gICAgYXdhaXQgd2ViUi5ldmFsUlZvaWQoYC5saWJQYXRocyhjKG1vdW50cG9pbnQsIC5saWJQYXRocygpKSlgLCB7XG4gICAgICBlbnY6IHsgbW91bnRwb2ludDogaW1hZ2UubW91bnRwb2ludCB9LFxuICAgIH0pO1xuXG4gICAgLy8gVGhlIGltYWdlIHJlcGxhY2VzIHBhY2thZ2UgaW5zdGFsbGF0aW9uLCBub3QgcGFja2FnZSBhdHRhY2htZW50LlxuICAgIGF3YWl0IGRhdGEucGFja2FnZXMucGtncy5tYXAoKHBrZykgPT4gKCkgPT4ge1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBMb2FkaW5nIHBhY2thZ2U6ICR7cGtnfWA7XG4gICAgICByZXR1cm4gd2ViUi5ldmFsUlZvaWQoYGxpYnJhcnkocGtnLCBjaGFyYWN0ZXIub25seSA9IFRSVUUpYCwge1xuICAgICAgICBlbnY6IHsgcGtnIH0sXG4gICAgICB9KTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIC8vIERvd25sb2FkIGFuZCBpbnN0YWxsIHJlc291cmNlc1xuICAgIGF3YWl0IGZpbGVzLm1hcCgoZmlsZSkgPT4gYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbmFtZSA9IGZpbGUuc3Vic3RyaW5nKGZpbGUubGFzdEluZGV4T2YoJy8nKSArIDEpO1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyByZXNvdXJjZTogJHtuYW1lfWA7XG4gICAgICBjb25zdCByZXNwb25zZSA9IGF3YWl0IGZldGNoKGZpbGUpO1xuICAgICAgaWYgKCFyZXNwb25zZS5vaykge1xuICAgICAgICB0aHJvdyBuZXcgRXJyb3IoYENhbid0IGRvd25sb2FkIFxcYCR7ZmlsZX1cXGAuIEVycm9yICR7cmVzcG9uc2Uuc3RhdHVzfTogXCIke3Jlc3BvbnNlLnN0YXR1c1RleHR9XCIuYCk7XG4gICAgICB9XG4gICAgICBjb25zdCBkYXRhID0gYXdhaXQgcmVzcG9uc2UuYXJyYXlCdWZmZXIoKTtcblxuICAgICAgLy8gU3RvcmUgVVJMcyBpbiB0aGUgY3dkIHdpdGhvdXQgYW55IHN1YmRpcmVjdG9yeSBzdHJ1Y3R1cmVcbiAgICAgIGlmIChmaWxlLmluY2x1ZGVzKFwiOi8vXCIpKSB7XG4gICAgICAgIGZpbGUgPSBuYW1lO1xuICAgICAgfVxuXG4gICAgICAvLyBDb2xsYXBzZSBoaWdoZXIgZGlyZWN0b3J5IHN0cnVjdHVyZVxuICAgICAgZmlsZSA9IGNvbGxhcHNlUGF0aChmaWxlKTtcblxuICAgICAgLy8gQ3JlYXRlIGRpcmVjdG9yeSB0cmVlLCBpZ25vcmluZyBcImRpcmVjdG9yeSBleGlzdHNcIiBWRlMgZXJyb3JzXG4gICAgICBjb25zdCBwYXJ0cyA9IGZpbGUuc3BsaXQoJy8nKS5zbGljZSgwLCAtMSk7XG4gICAgICBsZXQgcGF0aCA9ICcnO1xuICAgICAgd2hpbGUgKHBhcnRzLmxlbmd0aCA+IDApIHtcbiAgICAgICAgcGF0aCArPSBwYXJ0cy5zaGlmdCgpICsgJy8nO1xuICAgICAgICBjb25zdCBhbmFseXNpcyA9IGF3YWl0IHdlYlIuRlMuYW5hbHl6ZVBhdGgocGF0aCk7XG4gICAgICAgIGlmICghYW5hbHlzaXMuZXhpc3RzKSB7XG4gICAgICAgICAgdHJ5IHtcbiAgICAgICAgICAgIGF3YWl0IHdlYlIuRlMubWtkaXIocGF0aCk7XG4gICAgICAgICAgfSBjYXRjaCAoZSkge1xuICAgICAgICAgICAgdGhyb3cgbmV3IEVycm9yKGBGaWxlc3lzdGVtIEVycm9yOiBcIiR7ZS5tZXNzYWdlfVwiLmApO1xuICAgICAgICAgIH1cbiAgICAgICAgfVxuICAgICAgfVxuXG4gICAgICAvLyBXcml0ZSB0aGlzIGZpbGUgdG8gdGhlIFZGU1xuICAgICAgcmV0dXJuIGF3YWl0IHdlYlIuRlMud3JpdGVGaWxlKGZpbGUsIG5ldyBVaW50OEFycmF5KGRhdGEpKTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgSW5zdGFsbGluZyB3ZWJSIHNoaW1zYDtcbiAgICBhd2FpdCB3ZWJSLmV2YWxSVm9pZChgd2Vicjo6c2hpbV9pbnN0YWxsKClgKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgV2ViUiBlbnZpcm9ubWVudCBzZXR1cGA7XG4gICAgYXdhaXQgc2V0dXBSKHdlYlIsIGRhdGEpO1xuXG4gICAgc3RhdHVzVGV4dC5yZW1vdmUoKTtcbiAgICBpZiAoc3RhdHVzQ29udGFpbmVyLmNoaWxkcmVuLmxlbmd0aCA9PSAwKSB7XG4gICAgICBzdGF0dXNDb250YWluZXIucGFyZW50Tm9kZS5yZW1vdmUoKTtcbiAgICB9XG4gICAgcmV0dXJuIHdlYlI7XG4gIH07XG5cbiAgLy8gS2VlcCB0cmFjayBvZiBpbml0aWFsIE9KUyBibG9jayByZW5kZXJcbiAgY29uc3QgcmVuZGVyZWRPanMgPSB7fTtcblxuICBjb25zdCBwcm9jZXNzID0gYXN5bmMgKGNvbnRleHQsIGlucHV0cykgPT4ge1xuICAgIGNvbnN0IHdlYlIgPSBhd2FpdCBlbnN1cmVXZWJSKCk7XG4gICAgY29uc3QgZXZhbHVhdG9yID0gbmV3IFdlYlJFdmFsdWF0b3Iod2ViUiwgY29udGV4dClcbiAgICBhd2FpdCBldmFsdWF0b3IucHJvY2VzcyhpbnB1dHMpO1xuICAgIHJldHVybiBldmFsdWF0b3IuY29udGFpbmVyO1xuICB9XG5cbiAgcmV0dXJuIHtcbiAgICBwcm9jZXNzLFxuICAgIGVuc3VyZVdlYlIsXG4gICAgd2ViUlByb21pc2U6IGJvb3RHYXRlLFxuICAgIHJlbmRlcmVkT2pzLFxuICB9O1xufVxuIn1dfQ==
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+</section>
+
+</main>
+
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../..";
+window._ojs.paths.runtimeToRoot = "../../../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        const annoteTargets = window.document.querySelectorAll('.code-annotation-anchor');
+        for (let i=0; i<annoteTargets.length; i++) {
+          const annoteTarget = annoteTargets[i];
+          const targetCell = annoteTarget.getAttribute("data-target-cell");
+          const targetAnnotation = annoteTarget.getAttribute("data-target-annotation");
+          const contentFn = () => {
+            const content = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+            if (content) {
+              const tipContent = content.cloneNode(true);
+              tipContent.classList.add("code-annotation-tip-content");
+              return tipContent.outerHTML;
+            }
+          }
+          const config = {
+            allowHTML: true,
+            content: contentFn,
+            onShow: (instance) => {
+              selectCodeLines(instance.reference);
+              instance.reference.classList.add('code-annotation-active');
+              window.tippy.hideAll();
+            },
+            onHide: (instance) => {
+              unselectCodeLines();
+              instance.reference.classList.remove('code-annotation-active');
+            },
+            maxWidth: 300,
+            delay: [50, 0],
+            duration: [200, 0],
+            offset: [5, 10],
+            arrow: true,
+            appendTo: function(el) {
+              return el.parentElement.parentElement.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'quarto',
+            placement: 'right',
+            popperOptions: {
+              modifiers: [
+              {
+                name: 'flip',
+                options: {
+                  flipVariations: false, // true by default
+                  allowedAutoPlacements: ['right'],
+                  fallbackPlacements: ['right', 'top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left'],
+                },
+              },
+              {
+                name: 'preventOverflow',
+                options: {
+                  mainAxis: false,
+                  altAxis: false
+                }
+              }
+              ]        
+            }      
+          };
+          window.tippy(annoteTarget, config); 
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> 
+
+
+
+
+</body></html>

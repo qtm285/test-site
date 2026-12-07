@@ -184,10 +184,10 @@
 <circle cx='349.54' cy='314.08' r='2.49' style='stroke-width: 0.71; stroke: #A020F0; stroke-opacity: 0.15; fill: #A020F0; fill-opacity: 0.15;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3OTIuMDB8MC4wMHwzNjAuMDA=)'>
-<text x='13.71' y='353.05' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='32.67px' lengthAdjust='spacingAndGlyphs'>-30%</text>
-<text x='221.66' y='353.05' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='32.67px' lengthAdjust='spacingAndGlyphs'>-20%</text>
-<text x='429.62' y='353.05' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='32.67px' lengthAdjust='spacingAndGlyphs'>-10%</text>
-<text x='637.57' y='353.05' text-anchor='middle' style='font-size: 14.00px;fill: #AAAAAA; font-family: "Arial";' textLength='20.23px' lengthAdjust='spacingAndGlyphs'>0%</text>
+<text x='13.71' y='353.05' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='32.67px' lengthAdjust='spacingAndGlyphs'>-30%</text>
+<text x='221.66' y='353.05' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='32.67px' lengthAdjust='spacingAndGlyphs'>-20%</text>
+<text x='429.62' y='353.05' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='32.67px' lengthAdjust='spacingAndGlyphs'>-10%</text>
+<text x='637.57' y='353.05' text-anchor='middle' style='font-size: 14.00px;fill: #606C70; font-family: "Arial";' textLength='20.23px' lengthAdjust='spacingAndGlyphs'>0%</text>
 </g>
 </g>
 </svg>

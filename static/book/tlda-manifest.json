@@ -12,8 +12,7 @@
       }
     },
     {
-      "file": "decks/chapter-social-pressure-experiment-slides.html",
-      "variant": "slides",
+      "file": "readers/decks/chapter-social-pressure-experiment-slides.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -49,8 +48,7 @@
       }
     },
     {
-      "file": "decks/chapter-sampling-slides.html",
-      "variant": "slides",
+      "file": "readers/decks/chapter-sampling-slides.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -59,8 +57,7 @@
       "title": "Sampling"
     },
     {
-      "file": "decks/chapter-point-and-interval-estimates-slides.html",
-      "variant": "slides",
+      "file": "readers/decks/chapter-point-and-interval-estimates-slides.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -78,8 +75,7 @@
       }
     },
     {
-      "file": "decks/chapter-calibration-binary-slides.html",
-      "variant": "slides",
+      "file": "readers/decks/chapter-calibration-binary-slides.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -124,8 +120,7 @@
       }
     },
     {
-      "file": "decks/chapter-bootstrap-slides.html",
-      "variant": "slides",
+      "file": "readers/decks/chapter-bootstrap-slides.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -180,8 +175,7 @@
       }
     },
     {
-      "file": "decks/chapter-normal-approximation-slides.html",
-      "variant": "slides",
+      "file": "readers/decks/chapter-normal-approximation-slides.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -208,8 +202,7 @@
       }
     },
     {
-      "file": "decks/chapter-quality-assurance-slides.html",
-      "variant": "slides",
+      "file": "readers/decks/chapter-quality-assurance-slides.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -218,8 +211,7 @@
       "title": "Quality Assurance and Poisson Approximation"
     },
     {
-      "file": "decks/chapter-normal-approximation-proof-slides.html",
-      "variant": "slides",
+      "file": "readers/decks/chapter-normal-approximation-proof-slides.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -228,8 +220,7 @@
       "title": "Normal Approximation: the Proof"
     },
     {
-      "file": "decks/candy-oct27.html",
-      "variant": "slides",
+      "file": "readers/decks/candy-oct27.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -238,8 +229,7 @@
       "title": "Differences in Means: Surveys and Experiments"
     },
     {
-      "file": "decks/georgia-oct29.html",
-      "variant": "slides",
+      "file": "readers/decks/georgia-oct29.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -248,8 +238,7 @@
       "title": "Comparing Two Groups: Precision, Power and Allocation"
     },
     {
-      "file": "decks/nsw-identification-nov03.html",
-      "variant": "slides",
+      "file": "readers/decks/nsw-identification-nov03.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -267,8 +256,7 @@
       "title": "HW6: Variance of Comparisons"
     },
     {
-      "file": "decks/conditioning-nov12.html",
-      "variant": "slides",
+      "file": "readers/decks/conditioning-nov12.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -286,8 +274,7 @@
       "title": "Homework: Power and the Cost of a Study"
     },
     {
-      "file": "decks/ordinary-sampling-ii-nov17.html",
-      "variant": "slides",
+      "file": "readers/decks/ordinary-sampling-ii-nov17.html",
       "source": {
         "type": "project-source",
         "format": "qmd",
