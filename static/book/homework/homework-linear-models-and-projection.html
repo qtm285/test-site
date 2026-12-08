@@ -2045,16 +2045,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../homework/homework-least-squares-in-r.html" class="pagination-link" aria-label="Companion: Least Squares in R">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Companion: Least Squares in R</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../decks/chapter-least-squares-behavior-slides.html" class="pagination-link" aria-label="The Behavior of Least Squares Predictors">
-        <span class="nav-page-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">The Behavior of Least Squares Predictors</span></span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="./homework-least-squares-in-r.html" class="pagination-link" aria-label="Companion: Least Squares in R"><span aria-hidden="true">←</span> <span class="nav-page-text">Companion: Least Squares in R</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../readers/decks/chapter-least-squares-behavior-slides.html" class="pagination-link" aria-label="The Behavior of Least Squares Predictors"><span class="nav-page-text">The Behavior of Least Squares Predictors</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> 
 
@@ -4833,7 +4825,281 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-linear-models-and-projection.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+title: "Homework: Linear Models, Projection, and Least Squares in R"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+format: html
+withhold-solutions: true
+ready: true
+tlda-role: main
+tlda-classroom-assignment: "homework-linear-models-and-projection"
+---
+
+{{< include shared/shared-code.qmd >}}
+
+{{< include /homework/_submit-reminder.qmd >}}
+
+```{r}
+#| label: hw4-setup
+#| include: false
+library(tidyverse)
+years = 8:20
+scale_y = function(limits = c(0, 2e5), breaks = seq(0, max(limits), by = 25e3), ...) {
+  list(
+    scale_y_continuous(breaks = breaks, labels = scales::label_dollar(scale = 1e-3, suffix = "k"), ...),
+    coord_cartesian(ylim = limits)
+  )
+}
+scale_x = function(limits = c(min(years) - 0.5, max(years) + 0.5)) {
+  scale_x_continuous(breaks = years, labels = sprintf("%dy", years), limits = limits)
+}
+```
+
+# Linear Models and Basis Functions
+
+Every linear model can be described in terms of a vector of basis functions.
+$$
+\mathcal{M} = \cbb{ m(x) = \phi(x)^T \beta : \beta \in \mathbb{R}^{k+1} } \qqtext{for} \phi(x) = \begin{pmatrix} \phi_0(x) \\ \phi_1(x) \\ \vdots \\ \phi_{k}(x) \end{pmatrix}.
+$$
+We call the number of linearly independent basis functions, $k+1$, the *dimension* of the model.
+
+::: {#exr-basis-dimension .callout-exercise}
+What is the dimension of the following models?
+
+1. Lines.
+2. Piecewise-constant functions with breaks at $k$ distinct points $x_1 \ldots x_k$.
+3. Piecewise-cubic functions with breaks at $k$ distinct points $x_1 \ldots x_k$.
+4. Piecewise-cubic splines (continuous with continuous first and second derivatives) with knots at $k$ distinct points $x_1 \ldots x_k$.
+:::
+
+::: {#ans-exr-basis-dimension .callout-answer .callout-note title="Answer"}
+
+1. *(dimension and a basis)*
+2. *(dimension and a basis)*
+3. *(dimension and a basis)*
+4. *(dimension and a basis)*
+
+:::
+
+# Residuals and Orthogonality
+
+Fitting a curve breaks down our observations $Y_i$ into two pieces: the part we've been able to predict, $\hat \mu(X_i)$, and what's left over, the *residuals* $\hat\varepsilon_i = Y_i - \hat\mu(X_i)$.
+
+The residuals from a linear model have an important geometric property: they are *orthogonal* to every function in the model,
+$$
+\frac{1}{n}\sum_{i=1}^n \hat \varepsilon_i m(X_i) = 0 \qqtext{for all} m \in \mathcal{M}.
+$$
+
+::: {#exr-residual-orthogonality .callout-exercise}
+Suppose we fit the linear model above by minimizing $\MSE(b) = \frac{1}{n}\sum_{i=1}^n \{\phi(X_i)^T b - Y_i\}^2$. Show that this orthogonality property holds. In particular, show that it is implied by the zero-derivative condition $0 = \frac{\partial}{\partial b_j}\big|_{b = \hat\beta} \MSE(b)$ for all $j = 0 \ldots k$.
+:::
+
+::: {#ans-exr-residual-orthogonality .callout-answer .callout-note title="Answer"}
+
+*(your derivation here)*
+
+:::
+
+::: {#exr-normal-equations .callout-exercise}
+Use the zero-derivative condition from @exr-residual-orthogonality to solve for $\hat\beta$ and describe $\hat\mu(x)$. Assume the columns of the design matrix are linearly independent.
+:::
+
+::: {#ans-exr-normal-equations .callout-answer .callout-note title="Answer"}
+
+*(your derivation here)*
+
+:::
+
+::: {#exr-zero-covariance .callout-exercise}
+When we fit a line $\mathcal{M} = \{b_0 + b_1 x\}$, the residuals have zero sample covariance with $X_i$:
+$$
+\frac{1}{n}\sum_{i=1}^n \hat\varepsilon_i (X_i - \bar X) = 0.
+$$
+Prove it in one or two lines from @exr-residual-orthogonality.
+:::
+
+::: {#ans-exr-zero-covariance .callout-answer .callout-note title="Answer"}
+
+*(your proof here)*
+
+:::
+
+::: {#exr-piece-means .callout-exercise}
+When we fit a piecewise-constant model, the residuals average to zero on each piece—between each pair of breaks, to the left of the leftmost break, and to the right of the rightmost.
+
+1. Prove it.
+2. Explain what this tells you about the fitted curve $\hat\mu$: "On each occupied piece, the predictions $\hat\mu(X_i)$ have the same ___ as the ___."
+3. Which, if any, other models from @exr-basis-dimension have this property on every occupied piece?
+:::
+
+::: {#ans-exr-piece-means .callout-answer .callout-note title="Answer"}
+
+1. *(your proof here)*
+2. *(complete the sentence)*
+3. *(your answer here)*
+
+:::
+
+# Least Squares as Projection
+
+Write $y=(Y_1,\ldots,Y_n)^T$ and $\hat y=(\hat\mu(X_1),\ldots,\hat\mu(X_n))^T$. The vectors of predictions our model can make at the observed points form a subspace $S \subset \mathbb{R}^n$. Use the empirical inner product $\langle u,v\rangle_n = \frac{1}{n}\sum_{i=1}^n u_i v_i$ and norm $\|u\|_n^2 = \langle u,u\rangle_n$.
+
+::: {#exr-project-fitted-values .callout-exercise}
+For any candidate prediction vector $z\in S$, split $y-z = (y-\hat y) + (\hat y-z)$.
+
+1. Show that $\|y-z\|_n^2 = \|y-\hat y\|_n^2 + \|\hat y-z\|_n^2$, and explain why this makes $\hat y$ the orthogonal projection of $y$ onto $S$. (Feel free to include a quick hand-drawn right-triangle sketch!)
+2. What does this projection do when $\mathcal{M}$ has one indicator for each group $(w,x)$?
+:::
+
+::: {#ans-exr-project-fitted-values .callout-answer .callout-note title="Answer"}
+
+1. *(your derivation here — optional: drag or paste a photo of a hand sketch)*
+2. *(your answer here)*
+
+:::
+
+# Fitting Linear Models in `R`: Simulated California Income
+
+Now let's put `lm` to work on our California income data. (For an interactive walkthrough of `lm` formula syntax—`w + x`, `w * x`, `I(x^2)`, `factor(x)`—keep the ungraded companion [Least Squares in R](homework-least-squares-in-r.html) open alongside this section.)
+
+In [Homework 3](homework-calibration-for-complex-summaries.html), we calibrated confidence intervals for $\Delta_0$ and $\Delta_{\text{all}}$ using the saturated cell-mean estimator $\hat\mu(w,x) = \frac{1}{N_{wx}}\sum_{i:W_i=w, X_i=x} Y_i$. Here we'll build a realistic fake California population whose true conditional means $\mu(w,x)$ match the sample's cell means, and see what happens to sampling distributions and interval coverage when we replace cell means by a smaller linear model.
+
+```{r}
+#| label: ca-fake-pop-setup
+#| echo: true
+ca = read.csv("data/ca-income.csv")
+sam = data.frame(
+  w = (ca$sex == "female") + 0,
+  x = ca$education,
+  y = ca$income
+)
+n = nrow(sam)
+
+summary.lookup = function(column.name, summaries, default = NA) {
+  function(w, x) {
+    out = left_join(data.frame(w = w, x = x),
+                    summaries[, c("w", "x", column.name)],
+                    by = c("w", "x")) |>
+      pull(column.name)
+    out[is.na(out)] = default
+    out
+  }
+}
+
+sam.summaries = sam |>
+  group_by(w, x) |>
+  summarize(muhat = mean(y), sigmahat = sd(y), Nwx = n(), .groups = "drop")
+muhat.sam    = summary.lookup("muhat",    sam.summaries)
+sigmahat.sam = summary.lookup("sigmahat", sam.summaries)
+
+# Build a 10x fake California population by resampling (w, x) pairs and adding normal noise
+set.seed(1)
+m = n * 10
+I = sample(1:n, m, replace = TRUE)
+pop = sam[I, ]
+pop$y = muhat.sam(pop$w, pop$x) + rnorm(m) * sigmahat.sam(pop$w, pop$x)
+
+pop.summaries = pop |>
+  group_by(w, x) |>
+  summarize(mu = mean(y), sigma = sd(y), Nwx = n(), .groups = "drop")
+mu.pop = summary.lookup("mu", pop.summaries)
+target = data.frame(
+  Delta.0   = mean(mu.pop(1, pop$x[pop$w == 0]) - mu.pop(0, pop$x[pop$w == 0])),
+  Delta.all = mean(mu.pop(1, pop$x) - mu.pop(0, pop$x))
+)
+
+width = function(draws, center = mean(draws), alpha = 0.05) {
+  covg.dif = function(w) mean(center - w / 2 <= draws & draws <= center + w / 2) - (1 - alpha)
+  uniroot(covg.dif, interval = c(0, 2 * max(abs(draws - center))))$root
+}
+width_annotations = function(draws, center = mean(draws), alpha = 0.05, color = "blue") {
+  w = width(draws, center, alpha)
+  list(
+    geom_vline(xintercept = center - w / 2, linetype = "dashed", color = color),
+    geom_vline(xintercept = center + w / 2, linetype = "dashed", color = color),
+    geom_vline(xintercept = center, linetype = "solid", color = color)
+  )
+}
+plot.sampling.distribution = function(estimates, target.val) {
+  ggplot() +
+    geom_vline(xintercept = target.val, color = "green", linewidth = 2, alpha = 0.5) +
+    geom_histogram(aes(x = estimates, y = after_stat(density)), bins = 40, alpha = 0.2) +
+    width_annotations(estimates) +
+    coord_cartesian(xlim = c(-40000, 10000))
+}
+```
+
+::: {#exr-fake-data-lsq .callout-exercise}
+Draw $100$ samples of size $n = `r n`$ with replacement from `pop`, and estimate the column means $\mu(w,x)$ via least squares in the **not-necessarily-parallel lines** (separate lines) model:
+$$
+\hat\mu(w,x) = \argmin_{m \in \model} \sum_{i=1}^n \cbb{ Y_i - m(W_i,X_i) }^2
+\qqtext{for} \model = \cbb{ a(w) + b(w) x \ \text{for functions } a(w) \text{ and } b(w) }.
+$$
+
+1. Plot the sampling distributions of $\hat\Delta_0$ and $\hat\Delta_{\text{all}}$ against `target$Delta.0` and `target$Delta.all`. Does fitting separate lines introduce noticeable bias on this population? (Compare briefly with what happens if you fit the horizontal-lines model `y ~ w`, or check that `y ~ w * factor(x)` reproduces cell means.)
+2. Using $100$ bootstrap replications per sample, compute the coverage of the bootstrap-calibrated 95% confidence intervals $\hat\Delta_0 \pm w_0^\star/2$ and $\hat\Delta_{\text{all}} \pm w_{\text{all}}^\star/2$ across your $100$ simulated samples, making sure to refit `lm(y ~ w * x, data = bootstrap.sam)` inside each bootstrap draw.
+:::
+
+::: {.callout-tip collapse="true"}
+### Checking Your Code with Saturated `lm`
+Because cell means are the least-squares fit in the saturated model (`@exr-project-fitted-values`), changing your formula from `y ~ w * x` to `y ~ w * factor(x)` should match cell-mean point estimates up to floating-point rounding!
+:::
+
+::: {#ans-exr-fake-data-lsq .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: fake-data-lsq-starter
+#| eval: false
+#| echo: true
+set.seed(0)
+samples = 1:100 |> map(function(.) pop[sample(1:m, n, replace = TRUE), ])
+
+estimate.deltas = function(dat, formula = y ~ w * x) {
+  fitted.model = lm(formula, data = dat)
+  muhat = function(w, x) predict(fitted.model, newdata = data.frame(w = w, x = x))
+  data.frame(
+    Deltahat.0   = mean(muhat(1, dat$x[dat$w == 0]) - muhat(0, dat$x[dat$w == 0])),
+    Deltahat.all = mean(muhat(1, dat$x) - muhat(0, dat$x))
+  )
+}
+
+# 1. Compute sampling.distribution across `samples` and plot against `target`
+
+# 2. Compute 100-draw bootstrap widths and 95% interval coverage across `samples`
+```
+
+1. *(your plots and commentary here)*
+2. *(your bootstrap coverage numbers and commentary here)*
+
+:::
+
+::: {#exr-practice-midterm-1 .callout-exercise}
+*Extra Credit*. Suppose you want to report an interval estimate centered on the same separate-lines point estimator from @exr-fake-data-lsq, but calibrated to achieve closer to 95% coverage even in the presence of modest model misspecification.
+
+Choose a width $w$ so that for 95% of bootstrap draws $\hat\theta^\star$, the interval $\hat\theta^\star \pm w/2$ contains a "sample version" $\theta^\star$ of the true target $\theta$ (computed from the saturated cell means of `fake.sam` rather than the line fit!). Report:
+
+1. A description of $\theta^\star$ in mathematical notation.
+2. The coverage probability of this interval estimator across your $100$ simulated samples, and how its average width compares to the standard bootstrap width in @exr-fake-data-lsq (`width(thetahat.star, center = theta.star)`).
+:::
+
+::: {#ans-exr-practice-midterm-1 .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: ec-misspec-bootstrap-starter
+#| eval: false
+#| echo: true
+# Hint: w = width(thetahat.star, center = theta.star)
+```
+
+1. *(mathematical formula for $\theta^\star$)*
+2. *(coverage probability and average width comparison)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-linear-models-and-projection.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

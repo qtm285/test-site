@@ -2332,16 +2332,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../decks/chapter-inverse-probability-weighting-slides.html" class="pagination-link" aria-label="Inverse Probability Weighting">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">45</span>&nbsp; <span class="chapter-title">Inverse Probability Weighting</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../decks/chapter-heart-attack-application-slides.html" class="pagination-link" aria-label="Application: Profit vs. Outcomes in Heart Attack Patients">
-        <span class="nav-page-text"><span class="chapter-number">47</span>&nbsp; <span class="chapter-title">Application: Profit vs.&nbsp;Outcomes in Heart Attack Patients</span></span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../readers/decks/chapter-inverse-probability-weighting-slides.html" class="pagination-link" aria-label="Inverse Probability Weighting"><span aria-hidden="true">←</span> <span class="nav-page-text">Inverse Probability Weighting</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../readers/decks/chapter-heart-attack-application-slides.html" class="pagination-link" aria-label="Application: Profit vs. Outcomes in Heart Attack Patients"><span class="nav-page-text">Application: Profit vs. Outcomes in Heart Attack Patients</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> 
 
@@ -5120,7 +5112,513 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-estimating-average-treatment-effects.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+title: "Homework: Estimating Average Treatment Effects with Least Squares and Weighting"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+format: html
+withhold-solutions: true
+ready: true
+tlda-role: main
+tlda-classroom-assignment: "homework-estimating-average-treatment-effects"
+---
+
+{{< include shared/shared-code.qmd >}}
+
+{{< include /homework/_submit-reminder.qmd >}}
+
+```{r}
+#| label: hw7-setup
+#| include: false
+library(tidyverse)
+options(scipen = 1, digits = 3)
+set.seed(1)
+```
+
+# Introduction
+
+In [Homework 3](homework-calibration-for-complex-summaries.html), we built a simulator for our campaign-donation conditionally randomized experiment and estimated the ATE and ATT using **saturated** cell means and known-propensity Horvitz–Thompson / Hájek weighting. When there are many covariates or continuous covariates, we can't rely on saturated cell means—cells go empty—so we fit **nonsaturated regression models** $\model$.
+
+In this assignment, we reuse the exact campaign-donation simulator you built in [Homework 3](homework-calibration-for-complex-summaries.html) to study what happens when $\hat\mu(w,x)$ comes from unweighted vs. **inverse-probability-weighted least squares** ([Inverse Probability Weighting](../decks/chapter-inverse-probability-weighting-slides.html)):
+$$
+\hat\mu(w,x) = \argmin_{m \in \model} \sum_{i=1}^n \gamma(W_i, X_i) \, \cb*{ Y_i - m(W_i,X_i) }^2.
+$$
+
+## Reusing Our Campaign-Donation Simulator from Homework 3
+
+Here is our population `po.pop`, treatment probability $\pi(x)$, and `sample.and.randomize` function from [Homework 3](homework-calibration-for-complex-summaries.html):
+
+```{r}
+#| label: reuse-hw3-simulator
+#| echo: true
+#| cache: true
+library(tidyverse)
+
+m = 1000
+set.seed(1)
+x = sample(c(20, 30, 40, 50), m, replace = TRUE)
+make.y = function(w) (2 + 10 * ((x - 20) / 30 + w * sqrt((x - 20) / 30))) * runif(m, min = 0, max = 2)
+po.pop = data.frame(x = x, y0 = make.y(0), y1 = make.y(1))
+
+n = 200
+pi.fun = function(x) 1 / (1 + exp(-(x - 30) / 8))
+
+set.seed(1)
+J.one = sample(1:m, n, replace = FALSE)
+po.sam = po.pop[J.one, ]
+W.one = rbinom(n, 1, pi.fun(po.sam$x))
+sam = data.frame(w = W.one, x = po.sam$x, y = ifelse(W.one == 1, po.sam$y1, po.sam$y0))
+
+sample.and.randomize = function(po.pop, n, pi.fun, replications = 1000) {
+  1:replications |> map(function(.) {
+    J = sample(1:nrow(po.pop), n, replace = FALSE)
+    po.s = po.pop[J, ]
+    W = rbinom(n, 1, pi.fun(po.s$x))
+    data.frame(w = W, x = po.s$x, y = ifelse(W == 1, po.s$y1, po.s$y0))
+  })
+}
+
+sampling.distribution = function(samples, estimators) {
+  samples |> map(function(s) {
+    estimators |> map(function(estimator) data.frame(value = estimator(s))) |>
+      bind_rows(.id = "estimator")
+  }) |> bind_rows(.id = "sample")
+}
+
+ate = mean(po.pop$y1 - po.pop$y0)
+att = mean((po.pop$y1 - po.pop$y0) * pi.fun(po.pop$x) / mean(pi.fun(po.pop$x)))
+
+set.seed(1)
+samples = po.pop |> sample.and.randomize(n, pi.fun, replications = 1000)
+```
+
+# Estimating the ATE with Nonsaturated Models {#sec-ate-estimator}
+
+We estimate $\text{ATE} = \Delta_{\text{all}}$ by fitting $\hat\mu$ via (potentially weighted) least squares in a model $\model$ and averaging the predicted differences over the sample:
+$$
+\hat\Delta_\all = \frac{1}{n} \sum_{i=1}^n \cb*{\ingroupb{\hat\mu(1,X_i)} - \ingroupa{\hat\mu(0,X_i)} }
+\qfor
+\hat\mu(w,x) = \argmin_{m \in \model} \sum_{i=1}^n \gamma(W_i, X_i) \, \cb*{ Y_i - m(W_i,X_i) }^2.
+$$
+
+```{r}
+#| label: define-estimate-ate
+#| echo: true
+constant.weights = function(sam) rep(1, nrow(sam))
+ate.weights      = function(sam) ifelse(sam$w == 1, 1 / pi.fun(sam$x), 1 / (1 - pi.fun(sam$x)))
+
+estimate.ate = function(sam, formula, gamma = constant.weights) {
+  s = sam
+  s$gamma = gamma(sam)
+  model = lm(formula, weights = gamma, data = s)
+  muhat.0X = predict(model, newdata = transform(sam, w = 0))
+  muhat.1X = predict(model, newdata = transform(sam, w = 1))
+  mean(muhat.1X - muhat.0X)
+}
+
+ate.hat.lsq = sam |> estimate.ate(y ~ w + x)
+ate.hat.ipw = sam |> estimate.ate(y ~ w + x, ate.weights)
+```
+
+target | unweighted `y ~ w + x` | IPW-weighted `y ~ w + x`
+--- | --- | ---
+`r format(ate, digits = 3)` | `r format(ate.hat.lsq, digits = 3)` | `r format(ate.hat.ipw, digits = 3)`
+
+Let's compare the sampling distributions of unweighted and IPW-weighted least squares in the **parallel lines** model (`y ~ w + x`) across our $1{,}000$ simulated experiments:
+
+::: {.callout-note collapse="true"}
+### Plotting Helpers (`lsq.plot` and `plot.sampling.distribution`)
+```{r}
+#| label: hw7-plot-helpers
+#| echo: true
+lsq.plot = function(sam, formula, gammas, dot.size = NULL, dot.size.scale = 2) {
+  diamond.shape = 23;  square.shape = 22;  triangle.shape = 24
+  jitter = position_jitter(width = 2, height = 0, seed = 0)
+  predictions = gammas |> map(function(gamma) {
+    s = sam;  s$gamma = gamma(sam)
+    model = lm(formula, weights = gamma, data = s)
+    sam |> mutate(muhat = predict(model, newdata = sam))
+  }) |> bind_rows(.id = "weights")
+  sam$dot.size = if (is.null(dot.size)) {
+    1
+  } else {
+    sum.normalize = function(v) v / mean(v)
+    ds = dot.size(sam)
+    ds[sam$w == 1] = sum.normalize(ds[sam$w == 1])
+    ds[sam$w == 0] = sum.normalize(ds[sam$w == 0])
+    ds
+  }
+  sam |>
+    ggplot() +
+    geom_point(aes(x = x, y = y, color = factor(w), size = dot.size.scale * I(dot.size)),
+               alpha = 0.5, position = jitter) +
+    geom_point(aes(x = x, y = muhat, fill = factor(w), shape = factor(weights)),
+               alpha = 0.5, color = "black", data = predictions) +
+    geom_line(aes(x = x, y = muhat, color = factor(w), linetype = factor(weights)),
+              linewidth = 0.5, data = predictions) +
+    scale_shape_manual(values = c(diamond.shape, square.shape, triangle.shape)) +
+    scale_linetype_manual(values = c("solid", "dashed", "dotted")) +
+    guides(color = "none", fill = "none", shape = "none", linetype = "none", size = "none")
+}
+
+plot.sampling.distribution = function(sampling.dist, target) {
+  sampling.dist |>
+    ggplot() +
+    geom_histogram(aes(x = value, y = after_stat(density), fill = factor(estimator)),
+                   bins = 50, alpha = 0.2, color = "gray", linewidth = 0.05, position = "identity") +
+    geom_vline(xintercept = target, color = "green", linewidth = 2, alpha = 0.5) +
+    stat_summary(aes(x = 0, y = value, color = factor(estimator)),
+                 geom = "vline", fun.data = \(y) data.frame(xintercept = mean(y)), alpha = 0.9) +
+    scale_fill_manual(values = c("purple", "orange")) +
+    scale_color_manual(values = c("purple", "orange")) +
+    guides(color = "none", fill = "none")
+}
+```
+:::
+
+```{r}
+#| label: ate-parallel-sampling-dist
+#| echo: true
+#| cache: true
+#| fig-width: 9
+estimators.ate = list(
+  lsq = \(s) estimate.ate(s, y ~ w + x),
+  ipw = \(s) estimate.ate(s, y ~ w + x, ate.weights)
+)
+sampling.dist.ate = samples |> sampling.distribution(estimators.ate)
+sampling.dist.ate |> plot.sampling.distribution(target = ate)
+
+estimates.lsq = sampling.dist.ate |> filter(estimator == "lsq") |> pull(value)
+bias = mean(estimates.lsq) - ate
+se   = sd(estimates.lsq)
+```
+
+Here [purple]{.bg style="color:purple"} is IPW-weighted least squares and [orange]{.bg style="color:orange"} is unweighted least squares; the unweighted parallel-lines estimator has `bias` $= `r format(bias, digits = 3)`$ and `se` $= `r format(se, digits = 3)`$.
+
+::: {#exr-napprox-coverage .callout-exercise}
+If the sampling distribution of the unweighted `y ~ w + x` estimator were normal with the `bias` and `se` above, what would be the coverage of the oracle 95% confidence interval $\hat\theta \pm 1.96 \, \sigma_{\hat\theta}$? (Recall the normal bias-vs.-coverage formula from [Comparing Estimators](homework-comparing-estimators.html) and [Misspecification and Averaging](../decks/chapter-misspecification-and-averaging-slides.html).)
+:::
+
+::: {#ans-exr-napprox-coverage .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: napprox-coverage-starter
+#| eval: false
+#| echo: true
+# `bias` and `se` are computed above; evaluate P(-1.96 - bias/se <= Z <= 1.96 - bias/se)
+```
+
+*(your coverage number)*
+
+:::
+
+In practice we estimate $\sigma_{\hat\theta}$ with the bootstrap:
+
+```{r}
+#| label: bootstrap-se-demo
+#| echo: true
+bootstrap.samples = function(sam, replications = 40) {
+  1:replications |> map(function(.) sam[sample(1:nrow(sam), replace = TRUE), ])
+}
+bootstrap.se = sam |>
+  bootstrap.samples() |>
+  map_dbl(\(b) estimate.ate(b, y ~ w + x)) |>
+  sd()
+```
+
+bias | true SD (`se`) | one-sample `bootstrap.se`
+--- | --- | ---
+`r format(bias, digits = 3)` | `r format(se, digits = 3)` | `r format(bootstrap.se, digits = 3)`
+
+::: {#exr-bootstrap-se .callout-exercise}
+Across all $1{,}000$ simulated samples in `samples`, calculate the actual coverage of the feasible interval $\hat\theta \pm 1.96 \times \hat\sigma_{\hat\theta}$, where $\hat\theta$ is unweighted `estimate.ate(sam, y ~ w + x)` and $\hat\sigma_{\hat\theta}$ is its 40-draw bootstrap standard error.
+:::
+
+::: {#ans-exr-bootstrap-se .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: bootstrap-se-starter
+#| eval: false
+#| echo: true
+set.seed(0)
+covers = samples |> map_vec(function(s) {
+  ate.hat = estimate.ate(s, y ~ w + x)
+  b.se    = s |> bootstrap.samples(40) |> map_dbl(\(b) estimate.ate(b, y ~ w + x)) |> sd()
+  # check whether `ate` lies inside `ate.hat +/- 1.96 * b.se`
+  ...
+})
+mean(covers)
+```
+
+*(your coverage probability)*
+
+:::
+
+# Weighted Least Squares and Why Weighting Removes Misspecification Bias {#sec-ate-ipw}
+
+Recall from [Homework 3](homework-calibration-for-complex-summaries.html) and [Inverse Probability Weighting](../decks/chapter-inverse-probability-weighting-slides.html) why the ATE weights take the form
+$$
+\gamma(w,x) = \begin{cases} \dfrac{1}{\pi(x)} & \qif w = 1 \\[6pt] \dfrac{1}{1 - \pi(x)} & \qif w = 0 \end{cases}.
+$$ {#eq-gamma-wx}
+
+```{r}
+#| label: plot-pi-and-gamma
+#| layout-ncol: 2
+#| fig-cap:
+#|  - "The randomization probability $\\pi(x)$."
+#|  - "The weights $\\gamma(w, x)$."
+X.ages = sort(unique(po.pop$x))
+x.grid = seq(min(X.ages) - 5, max(X.ages) + 5, length.out = 500)
+ggplot() +
+  geom_line(aes(x = x.grid, y = pi.fun(x.grid)), alpha = 0.3) +
+  geom_point(aes(x = X.ages, y = pi.fun(X.ages))) +
+  coord_cartesian(xlim = c(min(X.ages), max(X.ages)))
+
+ggplot() +
+  geom_line(aes(x = x.grid, y = 1 / pi.fun(x.grid)), alpha = 0.3, color = groupb) +
+  geom_point(aes(x = X.ages, y = 1 / pi.fun(X.ages)), color = groupb) +
+  geom_line(aes(x = x.grid, y = 1 / (1 - pi.fun(x.grid))), alpha = 0.3, color = groupa) +
+  geom_point(aes(x = X.ages, y = 1 / (1 - pi.fun(X.ages))), color = groupa) +
+  coord_cartesian(xlim = c(min(X.ages), max(X.ages)))
+```
+
+::: {#exr-ate-weighted-inner-product .callout-exercise}
+Given positive sample weights $\gamma_i = \gamma(W_i, X_i) > 0$, define the weighted empirical inner product on $\mathbb{R}^n$ by
+$$
+\langle u, v\rangle_\gamma = \frac{1}{n}\sum_{i=1}^n \gamma_i u_i v_i \qqtext{and} \|u\|_\gamma^2 = \langle u, u\rangle_\gamma.
+$$
+
+1. Show that minimizing $\frac{1}{n}\sum_{i=1}^n \gamma_i\{Y_i - m(W_i, X_i)\}^2$ over $m \in \model$ implies the sample weighted orthogonality condition $\langle Y - \hat\mu, m\rangle_\gamma = 0$ for every $m \in \model$.
+2. Show that weighted least squares with weights $\gamma_i$ gives the exact same fitted coefficients $\hat\beta$ as *unweighted* least squares after multiplying each observation's response $Y_i$ and feature vector $\phi(W_i, X_i)$ by $\sqrt{\gamma_i}$.
+:::
+
+::: {#ans-exr-ate-weighted-inner-product .callout-answer .callout-note title="Answer"}
+
+1. *(sample weighted orthogonality derivation)*
+2. *(rescaling by $\sqrt{\gamma_i}$)*
+
+:::
+
+At the population level, minimizing expected weighted squared error $\tilde\mu = \argmin_{m \in \model}\E[\gamma(W_i, X_i)\{Y_i - m(W_i, X_i)\}^2]$ satisfies the population weighted orthogonality condition
+$$
+\E\sb*{ \gamma(W_i,X_i) \cb*{\mu(W_i,X_i) - \tilde\mu(W_i,X_i)} m(W_i,X_i) } = 0 \qqtext{for all } m \in \model.
+$$
+
+::: {#exr-unbiasedness .callout-exercise}
+Using the population weighted orthogonality condition with the ATE weights @eq-gamma-wx, show that **whenever the model $\model$ contains the two group indicators** $\ingroupa{m(w,x) = 1_{=0}(w)}$ and $\ingroupb{m(w,x) = 1_{=1}(w)}$—even if $\model$ is badly misspecified in $x$!—we have
+$$
+\E[\mua{X_i}] = \E[\tmua{X_i}] \qqtext{and} \E[\mub{X_i}] = \E[\tmub{X_i}],
+$$
+and explain in a sentence why this implies $\E[\tmub{X_i} - \tmua{X_i}] = \text{ATE}$ under conditional randomization.
+:::
+
+::: {#ans-exr-unbiasedness .callout-answer .callout-note title="Answer"}
+
+*(your derivation using the indicator trick and iterated expectations conditioning on $X_i$)*
+
+:::
+
+::: {#exr-horizontal-weighted-ls .callout-exercise}
+Suppose we fit the **horizontal lines model** $\model = \{m(w,x) = a(w) \text{ for all functions } a\}$ by weighted least squares with weights $\gamma(W_i, X_i)$. Solve explicitly for $\hat\mu(1) - \hat\mu(0)$ using the sample weighted orthogonality condition from @exr-ate-weighted-inner-product, and identify which estimator from [Homework 3](homework-calibration-for-complex-summaries.html#exr-unbiased-ipw-estimator) it equals!
+:::
+
+::: {#ans-exr-horizontal-weighted-ls .callout-answer .callout-note title="Answer"}
+
+*(solve for $\hat\mu(w)$ and compare $\hat\mu(1) - \hat\mu(0)$ to Homework 3's $\hat\theta_0$ and $\hat\theta_1$)*
+
+:::
+
+# Estimating the ATT and the Impact of Model Choice
+
+Now let's do the same for the average treatment effect on the treated, $\text{ATT} = \Delta_1 = \E[\mu(1, X_i) - \mu(0, X_i) \mid W_i = 1]$, estimated via
+$$
+\widehat{\text{ATT}} = \frac{1}{N_1}\sum_{i:W_i=1}\cb*{\ingroupb{\hat\mu(1, X_i)} - \ingroupa{\hat\mu(0, X_i)}}.
+$$
+
+::: {#exr-att-sampling-dist .callout-exercise}
+Modify `estimate.ate` to write `estimate.att(sam, formula, gamma = constant.weights)` (averaging `muhat.1X - muhat.0X` over the treated observations `sam$w == 1`), and plot the sampling distribution of unweighted `y ~ w + x` across `samples` against `target = att`. Is it positively biased, negatively biased, or approximately unbiased?
+:::
+
+::: {#ans-exr-att-sampling-dist .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: att-unweighted-starter
+#| eval: false
+#| echo: true
+estimate.att = function(sam, formula, gamma = constant.weights) {
+  s = sam;  s$gamma = gamma(sam)
+  model = lm(formula, weights = gamma, data = s)
+  muhat.0X = predict(model, newdata = transform(sam, w = 0))
+  muhat.1X = predict(model, newdata = transform(sam, w = 1))
+  ... # average over treated units `sam$w == 1`
+}
+
+# Compute and plot sampling distribution against `target = att`
+```
+
+*(plot and state whether positively biased, negatively biased, or approximately unbiased)*
+
+:::
+
+::: {#exr-att-weights-formula .callout-exercise}
+For the ATT ($\Delta_1$), we want both groups' weighted covariate distributions to match the *treated* group's covariate distribution, replacing $m_{wx}$ and $m_{1x}$ in $m_{1x}/m_{wx}$ by their conditional-randomization expectations $\E[m_{wx}]$. Write a formula in terms of $\pi(x)$ for $\gamma_{\text{ATT}}(w,x) = \E[m_{1x}] / \E[m_{wx}]$.
+:::
+
+::: {#ans-exr-att-weights-formula .callout-answer .callout-note title="Answer"}
+
+*(formula for $\gamma_{\text{ATT}}(1, x)$ and $\gamma_{\text{ATT}}(0, x)$ in terms of $\pi(x)$)*
+
+:::
+
+::: {#exr-att-weights-implementation .callout-exercise}
+Implement `att.weights(sam)` using your formula from @exr-att-weights-formula, and plot the sampling distributions of unweighted and IPW-weighted `y ~ w + x` for the ATT together against `target = att`. Is the IPW-weighted estimator positively biased, negatively biased, or approximately unbiased?
+:::
+
+::: {#ans-exr-att-weights-implementation .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: att-weights-starter
+#| eval: false
+#| echo: true
+att.weights = function(sam) {
+  ifelse(sam$w == 1, ..., ...)
+}
+
+estimators.att = list(
+  lsq = \(s) estimate.att(s, y ~ w + x),
+  ipw = \(s) estimate.att(s, y ~ w + x, att.weights)
+)
+samples |> sampling.distribution(estimators.att) |> plot.sampling.distribution(target = att)
+```
+
+*(plot and state whether positively biased, negatively biased, or approximately unbiased)*
+
+:::
+
+## The Impact of Model Choice
+
+Below we compare four models for estimating the ATT, both unweighted (squares / orange) and IPW-weighted (diamonds / purple):
+
+1. **Horizontal Lines:** `y ~ w`
+2. **Parallel Lines:** `y ~ w + x`
+3. **Separate Lines:** `y ~ w * x`
+4. **Additive Age Indicators:** `y ~ w + factor(x)`
+
+```{r}
+#| label: model-choice-setup
+#| include: false
+estimate.att = function(sam, formula, gamma = constant.weights) {
+  s = sam;  s$gamma = gamma(sam)
+  model = lm(formula, weights = gamma, data = s)
+  muhat.0X = predict(model, newdata = transform(sam, w = 0))
+  muhat.1X = predict(model, newdata = transform(sam, w = 1))
+  mean((muhat.1X - muhat.0X)[sam$w == 1])
+}
+att.weights = function(sam) ifelse(sam$w == 1, 1, pi.fun(sam$x) / (1 - pi.fun(sam$x)))
+
+mc.scales = list(
+  scale_x_continuous(breaks = c(0, 5, 10, 15), labels = scales::label_dollar(prefix = "$")),
+  scale_y_continuous(breaks = seq(0, 1, by = 0.2)),
+  coord_cartesian(xlim = c(-2.5, 17.5), ylim = c(0, 0.5))
+)
+gammas.att = list(none = constant.weights, ipw = att.weights)
+estimators.for = \(f) list(
+  lsq = \(s) estimate.att(s, f, constant.weights),
+  ipw = \(s) estimate.att(s, f, att.weights)
+)
+```
+
+:::: {.panel-tabset}
+### Horizontal Lines (`y ~ w`)
+::: {.panel-tabset}
+### $\hat\mu$
+```{r}
+#| label: mc-horiz-fit
+#| fig-width: 9
+#| echo: true
+sam |> lsq.plot(y ~ w, gammas.att)
+```
+### $\widehat{\text{ATT}}$ Sampling Distribution
+```{r}
+#| label: mc-horiz-dist
+#| fig-width: 9
+#| cache: true
+samples |> sampling.distribution(estimators.for(y ~ w)) |> plot.sampling.distribution(att) + mc.scales
+```
+:::
+
+### Parallel Lines (`y ~ w + x`)
+::: {.panel-tabset}
+### $\hat\mu$
+```{r}
+#| label: mc-parallel-fit
+#| fig-width: 9
+#| echo: true
+sam |> lsq.plot(y ~ w + x, gammas.att)
+```
+### $\widehat{\text{ATT}}$ Sampling Distribution
+```{r}
+#| label: mc-parallel-dist
+#| fig-width: 9
+#| cache: true
+samples |> sampling.distribution(estimators.for(y ~ w + x)) |> plot.sampling.distribution(att) + mc.scales
+```
+:::
+
+### Separate Lines (`y ~ w * x`)
+::: {.panel-tabset}
+### $\hat\mu$
+```{r}
+#| label: mc-lines-fit
+#| fig-width: 9
+#| echo: true
+sam |> lsq.plot(y ~ w * x, gammas.att)
+```
+### $\widehat{\text{ATT}}$ Sampling Distribution
+```{r}
+#| label: mc-lines-dist
+#| fig-width: 9
+#| cache: true
+samples |> sampling.distribution(estimators.for(y ~ w * x)) |> plot.sampling.distribution(att) + mc.scales
+```
+:::
+
+### Additive (`y ~ w + factor(x)`)
+::: {.panel-tabset}
+### $\hat\mu$
+```{r}
+#| label: mc-additive-fit
+#| fig-width: 9
+#| echo: true
+sam |> lsq.plot(y ~ w + factor(x), gammas.att)
+```
+### $\widehat{\text{ATT}}$ Sampling Distribution
+```{r}
+#| label: mc-additive-dist
+#| fig-width: 9
+#| cache: true
+samples |> sampling.distribution(estimators.for(y ~ w + factor(x))) |> plot.sampling.distribution(att) + mc.scales
+```
+:::
+::::
+
+::: {#exr-model-choice .callout-exercise}
+Suppose you accept that our simulated Step 0 population is close to the real donor population you are studying, and you require at least **85% coverage** (so $|\text{bias}| / \text{SD}$ cannot be large).
+
+1. Which of these **8 ATT estimators** (4 models $\times$ unweighted vs. IPW) would you object to using?
+2. For each estimator you object to, explain with reference to its $\hat\mu$ plot whether it **overestimates** or **underestimates** the ATT and *why*—and explain visually why the IPW-weighted fit of the same model avoids that failure.
+:::
+
+::: {#ans-exr-model-choice .callout-answer .callout-note title="Answer"}
+
+1. *(list the estimators you object to)*
+2. *(visual explanation for each, comparing unweighted squares vs. IPW diamonds)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-estimating-average-treatment-effects.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

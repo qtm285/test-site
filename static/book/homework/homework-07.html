@@ -2254,16 +2254,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../exams/practice-midterm-1.html" class="pagination-link" aria-label="Practice Midterm 1">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Practice Midterm 1</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../chapters/chapter-programming-reference.html" class="pagination-link" aria-label="Programming Reference">
-        <span class="nav-page-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Programming Reference</span></span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../readers/decks/conditioning-nov12.html" class="pagination-link" aria-label="Randomization and Sampling"><span aria-hidden="true">←</span> <span class="nav-page-text">Randomization and Sampling</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../readers/decks/ordinary-sampling-ii-nov17.html" class="pagination-link" aria-label="The Math of Independent Pairs"><span class="nav-page-text">The Math of Independent Pairs</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> 
 
@@ -4984,7 +4976,852 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-07.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+title: "Homework: Power and the Cost of a Study"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+tlda-classroom-assignment: "week7-homework"
+format: html
+withhold-solutions: false
+ready: true
+---
+
+{{< include shared/shared-code.qmd >}}
+
+```{r}
+#| label: homework-nsw-data
+#| cache.extra: !expr tools::md5sum("data/nsw.csv")
+#| include: false
+# Same observed NSW data and calculations as the class deck.
+nsw.data = read.csv('data/nsw.csv')
+nsw = nsw.data |> filter(dataset == 'nsw')
+X = as.numeric(nsw$treated)
+Y = as.numeric(nsw$income78)
+y.treated = Y[X==1]
+y.control = Y[X==0]
+nsw.m1 = length(y.treated)
+nsw.m0 = length(y.control)
+nsw.mu1 = mean(y.treated)
+nsw.mu0 = mean(y.control)
+nsw.s1 = sd(y.treated)
+nsw.s0 = sd(y.control)
+nsw.tau.hat = nsw.mu1 - nsw.mu0
+nsw.se = sqrt(var(y.treated)/nsw.m1 + var(y.control)/nsw.m0)
+nsw.ci = nsw.tau.hat + c(-1, 1)*1.96*nsw.se
+dollars = function(x) format(round(x), big.mark=",", scientific=FALSE)
+mdollars = function(x) gsub(",", "{,}", dollars(x))
+
+nsw.m = nsw.m1 + nsw.m0
+
+```
+
+```{r}
+#| label: nsw-power-story
+#| dependson: homework-nsw-data
+#| include: false
+# Hypothetical funding standard and assumed true effect accepted by Skip
+# (chat#10298130, accepting the framing in chat#10298110).
+# Planning spreads come from Tuesday's CPS peer group, with the trained men's
+# spread scaled in proportion to expected earnings (chat#10467919-10468303).
+tau.plan = 2000
+tau.null = 1000
+peer = nsw.data |> filter(dataset == "cps", black, age >= 20, age <= 35,
+                          income74 < 12500, income75 < 12500)
+peer.mean = mean(peer$income78)
+plan.s0 = sd(peer$income78)
+plan.s1 = plan.s0 * (peer.mean + tau.plan) / peer.mean
+se.445 = sqrt(plan.s1^2/nsw.m1 + plan.s0^2/nsw.m0)
+se.445.max = sqrt(se.445^2 - (plan.s1 - plan.s0)^2/nsw.m)
+power.critical = qnorm(.95)
+power.distance = power.critical + qnorm(.8)
+z.plan = (tau.plan - tau.null)/se.445
+power.plan = pnorm(z.plan - power.critical)
+se.needed = (tau.plan - tau.null)/power.distance
+m.needed = nsw.m*(se.445/se.needed)^2
+m.plan = ceiling(m.needed)
+m1.plan = round(m.plan*nsw.m1/nsw.m)
+m0.plan = m.plan - m1.plan
+se.plan = sqrt(plan.s1^2/m1.plan + plan.s0^2/m0.plan)
+```
+
+```{r}
+#| label: homework-power-geometry
+#| include: false
+# Existing figure helpers moved unchanged from the NSW deck.
+ga.z.upper = qnorm(.95)
+ga.power.standard.draws = rnorm(2000) |> with_seed(285)
+geometry.plot = function(center, truth, wrong, se, n, xlim, ymax,
+                          draws=NULL, mound='purple', mound.alpha=.08,
+                          truth.alpha=.45, endpoint.lines=FALSE, upper=TRUE, lower=FALSE,
+                          reference.alpha=.45,highlighted.dot.alpha=1,
+                          unhighlighted.dot.alpha=.15) {
+  if(is.null(draws)) draws = center + se*ga.power.standard.draws
+  xx = seq(xlim[1],xlim[2],length.out=1200)
+  density = data.frame(x=xx,fx=dnorm(xx,center,se))
+  p = ggplot() +
+    geom_hline(yintercept=0,color='grey50',linewidth=.3) +
+    geom_area(aes(x=x,y=fx),data=density,color=mound,fill=mound,alpha=mound.alpha) +
+    geom_vline(xintercept=truth,color='green',linewidth=3,alpha=truth.alpha)
+  if(!is.null(wrong)) p = p +
+    geom_vline(xintercept=wrong,color='orange',linewidth=3,alpha=reference.alpha)
+  if(endpoint.lines) p = p +
+    geom_vline(xintercept=draws[1:3]+ga.z.upper*se,
+               color=default.highlight.colors[1:3],linewidth=3,alpha=.45)
+  p + with_annotations(draws,estimand=NA_real_,dots=100,
+                       interval.width=if(lower) matrix(c(ga.z.upper*se,Inf),nrow=1) else
+                         if(upper) matrix(c(Inf,ga.z.upper*se),nrow=1) else 3.92*se,
+                       height=dnorm(center,center,se),
+                       highlight.dots=3,dot.size=default.dot.size,
+                       highlighted.dot.alpha=highlighted.dot.alpha,
+                       unhighlighted.dot.alpha=unhighlighted.dot.alpha,vline.alpha=NA) +
+    scale_x_continuous(limits=xlim,labels=scales::label_percent(accuracy=1),
+                       expand=expansion(0)) +
+    scale_y_continuous(limits=c(0,ymax),breaks=NULL,expand=expansion(0)) +
+    coord_cartesian(xlim=xlim,ylim=c(0,ymax),expand=FALSE) +
+    ggplot2::labs(x=NULL,y=NULL) +
+    theme(axis.text.y=element_blank(),axis.title.y=element_blank(),
+          plot.margin=margin(0,0,0,0))
+}
+se.band = function(m, s, xlim, lo=-Inf, hi=Inf, fill="yellow", alpha=.4) {
+  x = seq(xlim[1], xlim[2], length.out=1201)
+  d = data.frame(x=x, fx=dnorm(x,m,s))
+  d = d[d$x >= lo & d$x <= hi,]
+  if (is.finite(lo)) d = rbind(d, data.frame(x=lo, fx=dnorm(lo,m,s)))
+  if (is.finite(hi)) d = rbind(d, data.frame(x=hi, fx=dnorm(hi,m,s)))
+  d = d[order(d$x),]
+  geom_area(aes(x=x, y=fx), data=d, color=NA, fill=fill, alpha=alpha)
+}
+se.gap = function(from, to, y, color, alpha=.95, linewidth=2.6) {
+  geom_segment(aes(x=from, xend=to, y=y, yend=y),
+               color=color, alpha=alpha, linewidth=linewidth)
+}
+
+```
+
+```{r}
+#| label: nsw-power-pictures
+#| dependson: nsw-power-story
+#| include: false
+nsw.power.xlim = c(-500, 4500)
+nsw.power.ymax = 1.12*dnorm(0, 0, se.needed)
+nsw.power.picture = function(se, size.label) {
+  cutoff = tau.null + power.critical*se
+  power = pnorm((tau.plan - cutoff)/se)
+  geometry.plot(tau.plan, tau.plan, tau.null, se, nsw.m, nsw.power.xlim, nsw.power.ymax,
+                lower=TRUE, highlighted.dot.alpha=.15, unhighlighted.dot.alpha=.03) +
+    se.band(tau.plan, se, nsw.power.xlim, lo=cutoff, fill='purple', alpha=.25) +
+    geom_vline(xintercept=cutoff, color='orange', linetype='dashed', linewidth=1, alpha=.8) +
+    scale_x_continuous(limits=nsw.power.xlim, expand=expansion(0), labels=scales::label_dollar())
+}
+```
+
+# Summary {#summary}
+
+How you design a study is as important or more important than how you analyze it. If you screw up the analysis, you can just analyze it again. But if you screw up the design, you've run a study that you can't use to make your point. This happens pretty often. The National Supported Work experiment is an example.
+
+How you design a study is not just relevant to the people who are running the study. It tells you something very important about how you analyze it, because an underpowered study, if it gives you a conclusive-seeming answer, is pretty likely to be giving you the wrong conclusions.
+
+We'll work through some questions on study design and its implications for data analysis, then turn our attention to your final project, where we'll have to watch out for this issue among others. There are a variety of ways to report essentially the same statistical result in use, so we'll prepare with some exercises on translating those back into the terms we use in this class.
+
+# Speed Round (Optional) {#speed-round}
+
+The exercises in this section are drills. They're not meant to teach you anything new. They're meant to help you get some practice with concepts you've already learned and applied successfully earlier in the semester. Having the easy stuff be second nature can make learning the hard stuff a lot easier. And it can help you refine the way you think about these already-familiar concepts. Musicians don't stop practicing scales. And it's not because they're going to forget how to play them.
+
+In any case, you're welcome to skip these exercises. Nothing in here is new, so you won't need to do them to understand future homework and classes, but I think they're worth your time. And it won't be much time if you do them as I recommend, timing yourself and considering yourself to have missed one if you can't get it in the time allotted. In a sense, you can think about this as a simulation of understanding something that's happening during class or while you're discussing something with someone. If you have to pause to make sense of too many things, you'll lose the thread.
+
+Do these with pen and paper. You can consider yourself to have answered a question when you've written down something you could plug into a calculator.
+
+## 1. Expectation and variance {#speed-expectation}
+
+Two independent estimators $\hat\mu(1)$ and $\hat\mu(0)$ have expectations $0.58$ and $0.68$, and standard errors $0.03$ and $0.04$, respectively. You've worked with estimators like these since [Homework 4](homework-random-variables-and-moments.html).
+
+::: {#exr-speed-expectation .callout-exercise}
+*One minute.*
+
+1. What is the expectation of $\hat\mu(1)-\hat\mu(0)$?
+2. What are its variance and standard error?
+:::
+
+::: {#ans-exr-speed-expectation .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## 2. Read an interval {#speed-interval}
+
+Suppose $Y_1\ldots Y_n$ are independent zero-or-one observations with mean $\mu$. For a large enough sample, we use this interval for $\mu$:
+
+$$
+\bar Y\ \pm\ 1.96\sqrt{\frac{\bar Y(1-\bar Y)}{n}}.
+$$
+
+::: {#exr-speed-interval .callout-exercise}
+*Two minutes.*
+
+1. What kind of interval is this, and what is the role of $1.96$?
+2. With $n=100$, we might instead use $\bar Y\pm1.96\sqrt{0.25/100}$. Why is this choice conservative?
+:::
+
+::: {#ans-exr-speed-interval .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## 3. Label the power picture {#speed-power}
+
+This picture assumes a true earnings effect of \$2,000 and a \$1,000 funding standard. We use a one-sided 95% interval^[Most of the time, people say *lower confidence bound* instead of one-sided interval, or *upper confidence bound* if the interval points the other way.] and have chosen the standard error for 80% power. The solid orange line is the funding standard, and the green line is the alternative—the assumed true effect.
+
+```{r}
+#| label: nsw-power-one-sided-filled
+#| dependson: nsw-power-story
+#| warning: false
+#| message: false
+#| fig-width: 11
+#| fig-height: 3
+#| out-width: 100%
+#| fig-alt: "The one-sided power picture for NSW. Purple shading marks estimates whose lower bound exceeds the $1,000 funding standard, under the assumed $2,000 effect."
+nsw.pc.xlim = c(-500, 4500)
+nsw.pc.ymax = 1.12 * dnorm(0, 0, se.needed)
+nsw.pc.cutoff = tau.null + power.critical * se.needed
+nsw.pc.height = .04 * nsw.pc.ymax
+geometry.plot(tau.plan, tau.plan, tau.null, se.needed, nsw.m,
+              nsw.pc.xlim, nsw.pc.ymax, lower=TRUE,
+              highlighted.dot.alpha=.15, unhighlighted.dot.alpha=.03) +
+  se.band(tau.plan, se.needed, nsw.pc.xlim, lo=nsw.pc.cutoff,
+          fill='purple', alpha=.25) +
+  geom_vline(xintercept=nsw.pc.cutoff, color='orange',
+             linetype='dashed', linewidth=1, alpha=.8) +
+  se.gap(tau.null, nsw.pc.cutoff, y=nsw.pc.height, color=pollc) +
+  se.gap(nsw.pc.cutoff, tau.plan, y=nsw.pc.height, color=pollb) +
+  scale_x_continuous(limits=nsw.pc.xlim,
+                     labels=scales::label_dollar(), expand=expansion(0))
+```
+
+::: {#exr-speed-power .callout-exercise}
+*Two minutes.*
+
+The assumed effect is $2.49=1.65+0.84$ standard errors above the funding standard. Find these two numbers on the plot. Explain very briefly, with a phrase each, how they relate to the 95% and 80% standards involved in its design.
+:::
+
+::: {#ans-exr-speed-power .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## 4. A sketch and a derivative {#speed-sketch}
+
+::: {#exr-speed-sketch .callout-exercise}
+*Two minutes.*
+
+1. Sketch $\mu(1-\mu)$ for $0\leq\mu\leq1$. Mark its maximum and the value of $\mu$ where it occurs.
+2. For positive constants $a$ and $b$, find the derivative of $g(f)=a/f+b/(1-f)$ for $0<f<1$.
+:::
+
+::: {#ans-exr-speed-sketch .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## What would help? {#speed-feedback}
+
+::: {#exr-speed-feedback .callout-exercise}
+*Optional.* Would self-timed exercises like these help you on the homework? What topics would you like them on? Which formats would help: calculations, recalling facts and definitions (like the number 1.96), explanations, or quick sketches? Would it also help to have a short speed round at the beginning of class sometimes?
+:::
+
+::: {#ans-exr-speed-feedback .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+# Was NSW Big Enough? {#warm-up-0}
+
+In [Tuesday's lecture](../decks/nsw-precision-nov05.html), we estimated the effect of National Supported Work (NSW) job training on 1978 earnings using `r nsw.m1` trained men and `r nsw.m0` controls. Our estimate was about \$`r dollars(nsw.tau.hat)`, with a conservative 95% confidence interval from \$`r dollars(nsw.ci[1])` to \$`r dollars(nsw.ci[2])` in 1978 dollars. A dollar in 1978 was worth about what \$4.80 is today.
+
+$$
+\begin{aligned}
+`r mdollars(nsw.tau.hat)` \pm `r mdollars(1.96*nsw.se)` &\approx [`r mdollars(nsw.ci[1])`,\ `r mdollars(nsw.ci[2])`]
+&&\qqtext{is a 95\% confidence interval in 1978 dollars} \\
+`r mdollars(nsw.tau.hat*4.8)` \pm `r mdollars(1.96*nsw.se*4.8)` &\approx [`r mdollars(nsw.ci[1]*4.8)`,\ `r mdollars(nsw.ci[2]*4.8)`]
+&&\qqtext{adjusted for inflation}
+\end{aligned}
+$$
+
+So it's between about \$500 and \$3,100 a year. That's a big range, from irrelevant to incredibly worth it. This was an expensive program to run. If the average effect were at the low end of the interval, it wouldn't be cost-effective. If it were at the high end of the interval, it would be. To figure out if it's worth running, we need a more conclusive result.
+
+That was probably a disappointment to the people running the program. They probably wanted to show that it was effective. Not knowing is, frankly, probably worse than knowing that it wasn't a successful program. Let's think about what went into planning.
+
+Imagine we're planning NSW. The study hasn't run, so we don't know what it will find. We've been offered funding for the program if we can demonstrate that its average gain exceeds [\$1,000]{style="background-color: #FFA50088;"}, and we think the gain is about [\$2,000]{style="background-color: #00FF0088;"}. To do our power analysis, we need to know how much earnings vary. For the controls we use the [CPS peer group from Tuesday's lecture](../decks/nsw-precision-nov05.html#their-peers): in 1978 they earned about \$`r dollars(peer.mean)` on average, with a spread of about \$`r dollars(plan.s0)`. We're optimistic about the program, and larger earnings can be more variable, so we take the trained men's spread to grow in proportion to their earnings, to about \$`r dollars(plan.s1)`. With `r nsw.m1` trained men and `r nsw.m0` controls, Tuesday's [conservative standard-error bound](../decks/nsw-precision-nov05.html#what-do-we-do-about-it) is about \$`r dollars(se.445)`.
+
+$$\mathrm{se} \le \sqrt{\frac{\ingroupb{\sigma^2(1)}}{m_1} + \frac{\ingroupa{\sigma^2(0)}}{m_0}} = \sqrt{\frac{\ingroupb{`r mdollars(plan.s1)`^2}}{`r nsw.m1`} + \frac{\ingroupa{`r mdollars(plan.s0)`^2}}{`r nsw.m0`}} \approx \$`r mdollars(se.445)`.$$
+
+People usually say that our *alternative* is \$2,000. Really, the alternative is a description of a sampling distribution. Here, that sampling distribution is located at our nominal alternative, \$2,000, with a standard error of \$`r dollars(se.445)`.^[That's a bit larger than the largest standard error we can get in our experimental design when $\sigma(1)$ and $\sigma(0)$ are equal to \$`r dollars(plan.s1)` and \$`r dollars(plan.s0)`, which is about \$`r dollars(se.445.max)`. In class, we said we'd get the bound if the treatment effect were constant. But a constant effect makes the two spreads equal, and ours aren't. Ours describe training that raises every man's earnings by the same proportion, about `r sprintf("%.0f", 100*tau.plan/peer.mean)`%. In that case the individual effects $\tau_1 \ldots \tau_m$ have spread $\sigma(\tau) = \sigma(1) - \sigma(0)$, about \$`r dollars(plan.s1 - plan.s0)`, and Tuesday's variance formula, which subtracts $\sigma^2(\tau)/m$ from the squared bound, gives $\sqrt{`r mdollars(se.445)`^2 - `r mdollars(plan.s1 - plan.s0)`^2/`r nsw.m`} \approx `r mdollars(se.445.max)`$. That's the largest we can get, because $\sigma(\tau)$ is never smaller than $\sigma(1) - \sigma(0)$. We work this out in [the appendix](#bound-note).]
+
+As in the [turnout-gap power review in Homework 6](homework-06.html#review-power-for-the-turnout-gap), 80% power with a one-sided 95% interval needs the assumed effect to sit $1.65 + 0.84 = 2.49$ standard errors above the standard. With NSW's 445 participants, the \$2,000 effect is only `r sprintf("%.2f", z.plan)` standard errors above the standard.
+
+$$\frac{\$`r mdollars(tau.plan)` - \$`r mdollars(tau.null)`}{\$`r mdollars(se.445)`} \approx `r sprintf("%.2f", z.plan)`.$$
+
+The top plot below shows the fraction of one-sided 95% intervals, drawn from the sampling distribution our alternative describes, that lie strictly above the standard. It's about `r sprintf("%.0f", 100*power.plan)`%. That's our power.
+
+```{r}
+#| label: nsw-interval-picture-helper
+#| dependson: nsw-power-pictures
+#| include: false
+nsw.interval.picture = function() {
+  cutoff = tau.null + power.critical*nsw.se
+  xx = seq(nsw.power.xlim[1], nsw.power.xlim[2], length.out=1200)
+  density = data.frame(x=xx, fx=dnorm(xx, nsw.tau.hat, nsw.se))
+  est.draws = c(nsw.tau.hat, nsw.tau.hat + nsw.se*qnorm(ppoints(10000)))
+  ggplot() +
+    geom_hline(yintercept=0, color='grey50', linewidth=.3) +
+    geom_area(aes(x=x, y=fx), data=density, color='purple', fill='purple', alpha=.08) +
+    geom_vline(xintercept=tau.null, color='orange', linewidth=3, alpha=.45) +
+    geom_vline(xintercept=cutoff, color='orange', linetype='dashed', linewidth=1, alpha=.8) +
+    with_annotations(est.draws, estimand=NA_real_, dots=1,
+                     interval.width=3.92*nsw.se,
+                     height=dnorm(nsw.tau.hat, nsw.tau.hat, nsw.se),
+                     highlight.dots=1, dot.size=default.dot.size) +
+    scale_x_continuous(limits=nsw.power.xlim, expand=expansion(0), labels=scales::label_dollar()) +
+    scale_y_continuous(limits=c(0, nsw.power.ymax), breaks=NULL, expand=expansion(0)) +
+    coord_cartesian(xlim=nsw.power.xlim, ylim=c(0, nsw.power.ymax), expand=FALSE) +
+    ggplot2::labs(x=NULL, y=NULL) +
+    theme(axis.text.y=element_blank(), axis.title.y=element_blank(),
+          plot.margin=margin(0,0,0,0))
+}
+```
+
+```{r}
+#| label: nsw-power-445
+#| dependson: nsw-interval-picture-helper
+#| warning: false
+#| layout-nrow: 2
+#| fig-width: 11
+#| fig-height: 2.1
+#| out-width: 100%
+#| message: false
+#| fig-alt:
+#|   - "Top: the planning curve of estimates an NSW-sized study gives under an assumed average treatment effect of 2,000 dollars (green line), with a solid orange line at the 1,000-dollar funding standard, a dashed orange cutoff 1.65 standard errors above it, and purple shading over the estimates that clear the cutoff."
+#|   - "Bottom: the interval-estimation picture for the actual NSW sample on the same dollar axis, keeping the solid orange 1,000-dollar standard and dashed orange cutoff, with no truth line, showing the purple estimated sampling distribution centered at 1,794 dollars with blue lines at its center and 66% and 95% widths, and marking the observed estimate and its conservative 95% interval from 479 to 3,109 dollars."
+nsw.power.picture(se.445, paste("m =", dollars(nsw.m)))
+nsw.interval.picture()
+```
+
+What happened is that the estimate $\hat\tau$ came out at \$`r dollars(nsw.tau.hat)`, about the same as our alternative---our guess at the actual average treatment effect $\tau$---and it settled nothing. Even though this interval is narrower than the plan said it would be, it still crosses the \$1,000 standard. We got roughly the effect we hoped for and couldn't show it. That shouldn't be a surprise. If we were to design for `r sprintf("%.0f", 100*power.plan)`% power perfectly, this would happen `r sprintf("%.0f", 100*(1 - power.plan))` percent of the time.
+
+## Sizing the Study {#sizing-the-study}
+
+How many men would give us 80% power? We'll increase the numbers of trained men and controls by the same factor $k$, keeping the within-group income variances we used in our plan. Multiplying both group sizes by $k$ divides the standard-error bound by $\sqrt{k}$. For 80% power, our alternative must be at least 2.49 standard errors above the funding standard.
+
+$$
+\mathrm{se} \le \frac{\text{assumed effect} - \text{standard}}{2.49} = \frac{\$`r mdollars(tau.plan)` - \$`r mdollars(tau.null)`}{2.49} \approx \$`r mdollars(se.needed)`.
+$$
+
+The standard-error bound must fall from about \$`r dollars(se.445)` to \$`r dollars(se.needed)`. This determines the factor $k$.
+
+$$
+k \ge \left(\frac{\text{original standard-error bound}}{\text{required standard-error bound}}\right)^2 = \left(\frac{`r mdollars(se.445)`}{`r mdollars(se.needed)`}\right)^2 \approx `r sprintf("%.2f", m.needed/nsw.m)`.
+$$
+
+Multiplying the original `r nsw.m` men by this factor and rounding up gives **`r dollars(m.plan)` men**: `r dollars(m1.plan)` trained and `r dollars(m0.plan)` controls. And our power diagram looks like this.
+
+```{r}
+#| label: nsw-power-80
+#| dependson: nsw-power-pictures
+#| warning: false
+#| fig-width: 11
+#| fig-height: 2.2
+#| out-width: 100%
+#| message: false
+#| fig-alt: "The same assumed 2,000-dollar effect and 1,000-dollar funding standard in the larger study sized for 80% power under NSW's allocation. The curve is narrower, the dashed cutoff sits closer to the standard, and the purple shading covers about 80% of the curve."
+nsw.power.picture(se.plan, paste("m =", dollars(m.plan)))
+```
+
+## What if controls were free? {#free-controls}
+
+Could we get 80% power without training more men? Controls are way cheaper, because you don't have to train them. Suppose, as an extreme case, that controls are free. We keep the `r nsw.m1` trained men and vary the number of controls, $m_0$. Using the same within-group income variances as before gives us a bound on the standard error.
+
+$$
+\mathrm{se}(m_0)\le\sqrt{\frac{\sigma^2(1)}{`r nsw.m1`}+\frac{\sigma^2(0)}{m_0}}\approx\sqrt{\frac{`r mdollars(plan.s1)`^2}{`r nsw.m1`}+\frac{`r mdollars(plan.s0)`^2}{m_0}}\text{ dollars}.
+$$
+
+::: {#exr-free-controls .callout-exercise}
+How small can we make this standard-error bound by adding controls without treating more men? Can we reach 80% power that way?
+:::
+
+::: {#ans-exr-free-controls .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Allocating a Fixed Budget {#fixed-budget}
+
+```{r}
+#| label: fixed-budget-setup
+#| dependson: homework-nsw-data
+#| include: false
+bud.c1 = 4000
+bud.c0 = 1000
+bud.B = nsw.m1*bud.c1 + nsw.m0*bud.c0
+bud.f.nsw = nsw.m1*bud.c1/bud.B
+```
+
+In practice, controls cost less than treated participants, but both cost something. Suppose training and following one participant costs $c_1 = \$4{,}000$ and following one control costs $c_0 = \$1{,}000$. At those prices, NSW's `r nsw.m1` trained men and `r nsw.m0` controls cost $B = \$`r mdollars(bud.B)`$. That's our budget. With a fixed budget, we have to choose how many people to put in each group, so we ask whether the same money could have been split better. In terms of $m_0$ and $m_1$, we get this bound on the standard error.
+
+$$
+\mathrm{se}(m_0,m_1)\le\sqrt{\frac{\sigma^2(1)}{m_1}+\frac{\sigma^2(0)}{m_0}}\approx\sqrt{\frac{`r mdollars(plan.s1)`^2}{m_1}+\frac{`r mdollars(plan.s0)`^2}{m_0}}\text{ dollars}.
+$$
+
+We're going to do something a lot like what we did in our [Georgia turnout example](../decks/georgia-oct29.html#allocation-optimum). In that case, we had two group sizes as well, but we knew the total number of calls we were willing to make. Once we chose how many people to call in one group, that fixed the number in the other.
+
+$$
+n_0+n_1=n \qquad\text{so}\qquad n_0=n-n_1.
+$$
+
+Here, we know how much we're willing to spend. Because every participant costs a multiple of \$1,000, spending less than $B$ leaves enough for at least one more control, so the best split spends the full budget. That gives us an equation relating the two group sizes, so choosing how many men to train fixes how many controls we can afford.
+
+$$
+c_0m_0+c_1m_1=B \qquad\text{so}\qquad m_0=\frac{B-c_1m_1}{c_0}.
+$$
+
+As in Georgia, we can describe the split with a fraction $f$. Here, $f$ is the fraction of the budget spent on trained men.
+
+$$
+f=\frac{c_1m_1}{B} \qquad\text{so}\qquad m_1=\frac{fB}{c_1} \qquad\text{and}\qquad m_0=\frac{(1-f)B}{c_0}.
+$$
+
+The group sizes must be integers. With our costs and budget, we can spend the full budget by training any whole number of men from 0 to `r dollars(bud.B/bud.c1)` and spending the rest on controls. These choices give the possible budget shares.
+
+$$
+f=\frac{c_1m_1}{B}=\frac{`r mdollars(bud.c1)`m_1}{`r mdollars(bud.B)`}=\frac{m_1}{`r mdollars(bud.B/bud.c1)`}\in\left\{\frac{0}{`r mdollars(bud.B/bud.c1)`},\frac{1}{`r mdollars(bud.B/bud.c1)`},\ldots,\frac{`r mdollars(bud.B/bud.c1)`}{`r mdollars(bud.B/bud.c1)`}\right\}.
+$$
+
+The same integer constraint arose in Georgia, though we didn't mention it there. What we did then, and will do now, is a common optimization technique called *relaxation*. We drop that constraint and minimize over the whole interval $[0,1]$ using calculus.
+
+::: {#exr-fixed-budget .callout-exercise}
+### Allocating a fixed budget
+
+**Relaxation.** Write the conservative standard-error bound as a function of $f$. Explain why its minimum over $\{0/250,1/250,\ldots,250/250\}$ occurs at one of the two grid points on either side of the continuous minimizer, or at the continuous minimizer itself if it is on the grid. You don't have to be rigorous about this. A sketch is fine.
+
+**Optimal allocation.** Find the budget share $f^\star$ that minimizes the bound, along with the resulting group sizes $m_1^\star, m_0^\star$ and treatment-to-control ratio $m_1^\star / m_0^\star$. Evaluate them for our budget and compare the standard-error bound with the one for NSW's own split, `r nsw.m1` trained men and `r nsw.m0` controls. At the best split, how large a budget would give us 80% power against our \$2,000 alternative? Compare it with $B$.
+
+**The impact of cost.** How does making controls cheaper change the optimal treatment-to-control ratio?
+:::
+
+::: {#ans-exr-fixed-budget .callout-answer .callout-note title="Answer"}
+
+Optional: code adapted from the lecture's allocation plot, if you want to inspect the standard-error bound across budget shares $f$.
+
+```r
+library(ggplot2)
+se.bound = function(f) NA  # your standard-error bound from Relaxation, as a function of f
+curve = data.frame(f = seq(.15, .85, by = .001))
+curve$g = se.bound(curve$f)
+ggplot(curve, aes(x = f, y = g)) +
+  geom_line() +
+  scale_x_continuous(labels = scales::label_percent(accuracy = 1)) +
+  labs(x = NULL, y = NULL)
+```
+
+**Relaxation.** *(your answer here)*
+
+**Optimal allocation.** *(your answer here)*
+
+**The impact of cost.** *(your answer here)*
+
+:::
+
+# When an Underpowered Study Looks Successful {#underpowered-studies}
+
+You want job training to help people who have had difficult lives, and you can't afford a much bigger study. At NSW's size, our plan gives only `r sprintf("%.0f", 100*power.plan)`% power under our alternative. Wanting the program to work makes it tempting to talk yourself into thinking the study you can afford is big enough anyway. That's a trap, and it catches people who sincerely want to help. Here is one way it happens.
+
+::: {#exr-nsw-goalposts .callout-exercise}
+### Moving the goalposts
+
+1. Keeping the \$1,000 funding standard and our \$`r dollars(se.445)` standard-error bound, what nominal alternative would we need in order to claim 80% power?
+2. If the actual average effect is still \$2,000, does assuming that larger effect change the study's chance of clearing the funding standard?
+:::
+
+::: {#ans-exr-nsw-goalposts .callout-answer .callout-note title="Answer"}
+
+1. *(your answer here)*
+2. *(your answer here)*
+
+:::
+
+## What happens among the significant results? {#nsw-type-m-s}
+
+```{r}
+#| label: nsw-tms-setup
+#| dependson: nsw-power-story
+#| include: false
+tms.se.nsw = round(se.445)
+tms.se.quarter = 2 * tms.se.nsw
+tms.se.plan = round(se.needed)
+tms.truth = 2000
+tms.powers = c(.1, .5, .8)
+tms.ses = sapply(tms.powers, function(power) {
+  separation = uniroot(function(d) pnorm(-1.96 - d) + pnorm(d - 1.96) - power,
+                       c(0, 10))$root
+  tms.truth / separation
+})
+tms.wrong.batch = 1 - (1 - pnorm(-1.96 - tms.truth / tms.ses[1]))^100
+```
+
+Often papers ask whether an estimate differs significantly from zero in either direction. A result is called significant when its two-sided 95% confidence interval excludes zero. What happens to the size and sign of the estimates when we select only significant results?
+
+We'll set aside the details of the study design and work with normal sampling distributions centered at a true effect of `r dollars(tms.truth)`. We vary the standard error to compare studies with 10%, 50%, and 80% power. For the two-sided interval, the [power calculation](../decks/chapter-bias-and-coverage-slides.html#power-calculation) uses 2.80 in place of 2.49, and our standard is zero. For 80% power, we need the following standard error.
+
+$$
+\mathrm{se}\le\frac{\text{assumed effect}-\text{standard}}{2.80}=\frac{`r mdollars(tms.truth)`-0}{2.80}\approx `r mdollars(tms.ses[3])`.
+$$
+
+The standard errors for 10%, 50%, and 80% power are approximately `r dollars(tms.ses[1])`, `r dollars(tms.ses[2])`, and `r dollars(tms.ses[3])`.
+
+::: {#fig-nsw-type-ms}
+
+```{r}
+#| label: nsw-type-m-s-ghosts
+#| dependson: nsw-tms-setup
+#| warning: false
+#| message: false
+#| fig-width: 11
+#| fig-height: 2.4
+#| out-width: 100%
+#| layout-nrow: 3
+#| fig-alt: "Three sampling distributions centered on the true effect of 2,000, with 10%, 50%, and 80% power from top to bottom. Significant estimates and their intervals are solid purple; other estimates are faint. Pink reflected points show the magnitudes of significant negative estimates. The pink average-magnitude line approaches the green true-effect line as power increases."
+tms.avg.size = function(truth, se) {
+  c = 1.96 * se; a = (c - truth) / se; b = (-c - truth) / se
+  upper = truth * (1 - pnorm(a)) + se * dnorm(a)
+  lower = -truth * pnorm(b) + se * dnorm(b)
+  (upper + lower) / (1 - pnorm(a) + pnorm(b))
+}
+tms.ghosts = function(se, truth = tms.truth, n = 100, xlim = c(-14000, 17000)) {
+  est = (truth + se * rnorm(n)) |> with_seed(285)
+  sig = abs(est) > 1.96 * se
+  height = dnorm(truth, truth, se)
+  dots = data.frame(x = est, y = annotation_dot_heights(n, 1, height),
+                    lo = est - 1.96 * se, hi = est + 1.96 * se,
+                    alpha = ifelse(sig, 1, .1))
+  reflected = dots[sig & est < 0, , drop = FALSE]
+  reflected$x = -reflected$x
+  xx = seq(xlim[1], xlim[2], length.out = 1200)
+  curve = data.frame(x = xx, fx = dnorm(xx, truth, se))
+  ggplot() +
+    geom_hline(yintercept = 0, color = 'grey50', linewidth = .3) +
+    geom_area(aes(x = x, y = fx), data = curve, color = 'purple', fill = 'purple', alpha = .08) +
+    geom_vline(xintercept = 0, color = 'orange', linewidth = 3, alpha = .45) +
+    geom_vline(xintercept = truth, color = 'green', linewidth = 3, alpha = .45) +
+    geom_pointrange(aes(x = x, y = y, xmin = lo, xmax = hi, alpha = I(alpha)),
+                    color = 'purple', size = default.dot.size / 4,
+                    linewidth = default.dot.size / 4, data = dots) +
+    geom_point(aes(x = x, y = y), color = pollb, alpha = .5,
+               size = default.dot.size, data = reflected) +
+    geom_vline(xintercept = tms.avg.size(truth, se), color = pollb, linewidth = 1.5, alpha = .8) +
+    scale_x_continuous(labels = scales::label_number(big.mark = ",")) +
+    scale_y_continuous(breaks = NULL) +
+    coord_cartesian(xlim = xlim, ylim = c(0, 1.12 * height), expand = FALSE) +
+    ggplot2::labs(x = NULL, y = NULL) +
+    theme(axis.text.y = element_blank())
+}
+tms.ghosts(tms.ses[1])
+tms.ghosts(tms.ses[2])
+tms.ghosts(tms.ses[3])
+```
+
+The pictures show sampling distributions with power increasing from top to bottom. Solid purple estimates have intervals that exclude zero. Faint pink points reflect the significant negative estimates onto the positive side so their magnitudes are easier to read. The pink line marks the average magnitude among significant results.
+
+:::
+
+In the top picture, an estimate close to the true effect of `r dollars(tms.truth)` cannot be called significant. To exclude zero, its magnitude has to exceed `r dollars(1.96*tms.ses[1])`—more than three times the true effect. If we look only at significant results, we discard estimates close to the truth and keep estimates that make the effect look much larger than it is.
+
+[Gelman and Carlin (2014)](https://www.stat.columbia.edu/~gelman/research/published/retropower_final.pdf) call this *Type M (magnitude) error*. We measure the exaggeration by dividing the average magnitude among significant estimates by the magnitude of the true effect.^[See [Gelman and Carlin (2014), *Beyond Power Calculations: Assessing Type S (Sign) and Type M (Magnitude) Errors*](https://www.stat.columbia.edu/~gelman/research/published/retropower_final.pdf).] As we move down the pictures, the intervals get narrower, and estimates closer to the true effect can be significant. We keep more of those estimates, so the average magnitude among significant results moves closer to the truth.
+
+Occasionally, an estimate goes so far in the other direction that its entire interval lies below zero. That study would report evidence of a negative effect, even though the true effect is positive. They call a significant estimate with the wrong sign a *Type S (sign) error*. The Type S error rate is the fraction of significant estimates with the wrong sign.^[With normal sampling distributions, Type S errors are rare unless power is very low. Here we went down to 10% power.]
+
+Now imagine that journals publish only the significant results. Readers would see the exaggerated effects and occasionally a result pointing in the wrong direction, while the estimates closer to the truth in the low-power study would go unseen. This is an example of *publication bias*: whether a study gets published depends on its result. The estimates can come from correctly conducted studies; the selection changes the picture readers get.
+
+Selection can also happen within a study. An analyst might try several outcomes or subgroups and report only the most favorable significant result. This is *p-hacking*. It gives the analyst several chances to get a significant result, but the reported interval does not account for that search. Neither publication bias nor p-hacking requires anyone to fabricate data, and good intentions do not prevent either problem.
+
+This can be helpful in understanding the papers you'll read for your final project, in particular their context and motivation. Maybe a paper investigates a compelling-sounding effect that failed to replicate. Maybe it's a small study reporting a surprisingly big effect.
+
+::: {#exr-nsw-type-m-s .callout-exercise}
+### Significant estimates as power increases
+
+A journal publishes only significant results, and every study it has published had 10% power, as in the top picture.
+
+1. A researcher planning a new study takes the average magnitude of the published estimates as the true effect and chooses the sample size that gives 80% power to detect it. What power does the new study really have? If its estimate is significant, what will it look like next to the ones already published?
+2. Suppose the new study's estimate is significant and gets published. By how many standard errors does the magnitude of an estimate like that exceed the true magnitude on average? What is the chance that its 95% interval covers the true effect? Compare that with the [coverage curve from lecture](../decks/chapter-bias-and-coverage-slides.html#the-coverage-curve) for a normally distributed estimator with that much bias, and explain the difference.
+:::
+
+::: {#ans-exr-nsw-type-m-s .callout-answer .callout-note title="Answer"}
+
+```r
+set.seed(285)
+true.effect = 2000
+check.power = function(se, B = 100000) {
+  est = rnorm(B, mean = true.effect, sd = se)
+  sig = abs(est) > 1.96 * se
+  c(power   = mean(sig),
+    avg.mag = mean(abs(est[sig])),
+    type.M  = mean(abs(est[sig])) / abs(true.effect),
+    type.S  = mean(est[sig] < 0))
+}
+round(rbind(
+  power.10 = check.power(se = 3065.6043),
+  power.50 = check.power(se = 1020.4683),
+  power.80 = check.power(se = 713.8757)
+), 4)
+```
+
+1. *(your answer here)*
+2. *(your answer here)*
+
+:::
+
+Similar exaggeration can occur with one-sided intervals. In our earlier funding example, though, a positive true effect could not produce a wrong-sign estimate that cleared the funding standard.
+
+# Final Project: The Skeleton of a Paper {#final-project}
+
+For your final project, you'll dissect **at least two papers**. You choose them, and you'll **agree on them with me before submitting this homework**. This week, you'll give a full citation and a working link for each one and write the skeleton of one of them. The second paper comes next week, when we'll also go a couple of levels deeper and put things in the language of the class.
+
+A paper doesn't just report an analysis. It's written to convince you that its authors' conclusions are true. A skeleton takes that away, so you can see what the paper claims and what holds those claims up. The rest of the writing isn't necessarily unimportant, but with the skeleton in hand, you can look at it for what it is. The skeleton is the outer level of an outline of the paper, an outline of its concepts rather than its writing. It's the who, what, when and where of the statistics. What are the authors estimating? What's their estimator? What's their statistical claim? What do they conclude about the world? How much of that follows directly from their analysis, and what sits in between?
+
+Read Andrew Gelman's post ["How to read (in quantitative social science). And by implication, how to write."](https://statmodeling.stat.columbia.edu/2014/12/02/read-quantitative-social-science-implication-write/) The post isn't a detailed how-to, and we'll give you more structure than it does. But it's a good supplement. Gelman is asking whether a paper's evidence meets his standards, both as statistical evidence and in how it fits the story the paper tells. Part of that is whether the paper gives you, the reader, enough to form your own opinion, or whether you'd have to take the authors' word for it or redo the analysis yourself. To really understand a paper, you want some level of access to the data. Maybe the right graph or two is enough. But if the ones you want aren't in the paper, you're out of luck. That's why, partway through the tables, he says he's "desperate for a graph." He's writing for readers a little further along than you are. The comments sometimes have useful lessons too, but they're blog comments, so read them thoughtfully.
+
+The skeleton asks for each result as an interval estimate, and papers often report tests or p-values instead. So before we get to it, we'll take a detour on how to read those as intervals.
+
+## Reading Tests and p-Values {#tests-and-confidence-regions}
+
+A test and a p-value are both statements about intervals. A test tells us whether an interval contains a particular value, like zero. A p-value tells us at which levels it does. We'll take tests first, then p-values.
+
+### Tests {#tests}
+
+A *test* answers the question of whether the estimand could be some specific value. When its answer is no, we say it *rejects* that value, or the *null hypothesis* that the estimand is that value.^[People use "null hypothesis" because it allows us to describe tests of whether the estimand could be one of multiple values.]
+
+Let's start with the simplest case. Suppose we have an estimate $\hat\theta$, we know its standard error $\mathrm{se}$, and we ask whether the estimand could be some particular value $\theta_0$. With the normal approximation we've been using, the test rejects $\theta_0$ if the estimate is more than $1.96$ standard errors away from it. This is transparently equivalent to saying that $\theta_0$ is not in the usual $\pm 1.96\,\mathrm{se}$ confidence interval. We reject if
+
+$$
+\frac{|\hat\theta - \theta_0|}{\mathrm{se}} > 1.96 \quad \text{i.e. if} \quad \theta_0 \notin [\hat\theta - 1.96\,\mathrm{se},\ \hat\theta + 1.96\,\mathrm{se}].
+$$
+
+This is called a two-sided *z test* at the 5% level. The ratio on the left is its *z-statistic*. Its *level* is the frequency it's allowed to reject the value that's actually true. And we say it's *valid* if it rejects the true value no more frequently, and *calibrated* if it rejects it with exactly that frequency. For whatever reason, we talk about coverage probability when we talk about interval estimates and non-coverage probability when we talk about tests. For the sake of simplicity, we have assumed that we know the standard error. When it's estimated, i.e. always, this is inexact. What a paper reports is an estimated standard error, and the ratio you get by dividing by that is called a *t-statistic*. And it's common practice to use a sample-size-dependent cutoff that is slightly larger than $1.96$, which is called a *t test*. That does give you exact coverage in a stylized example and tends to be a bit closer generally---especially in small samples.
+
+This works for any test. We call the set of values a test doesn't reject its *confidence region*. It contains the true value exactly when the test doesn't reject the true value, so a test with level 5% gives a confidence region with 95% coverage. It works in the other direction too. If we have a 95% confidence region, rejecting the values outside it is a test with level 5%. For the two-sided z test, it's an interval, as we've just seen. For a one-sided z test, which rejects $\theta_0$ if the estimate is more than $1.65$ standard errors above it, we get our usual one-sided confidence interval. For some other tests, it can come in separate pieces. People usually don't like that, because it's hard to think of as a range of plausible values. So when a paper reports a test, it's worth thinking about which test it is and what kind of confidence region it gives. If you're not sure, it's worth looking up, and you can always talk to me.
+
+**Terminology.** A few more words you'll see in papers.
+
+- *Type I error*: rejecting the value that's actually true. A test's *level* is the frequency it's allowed to do this.
+- *Type II error*: not rejecting a value that's false. A test's *power* is one minus the frequency that it does this.
+
+We've been talking about the power of confidence intervals. But typically, people talk about power in the context of tests. What we've been doing, in more conventional language, is talking about the power of the tests equivalent to our confidence intervals.
+
+Tests throw away a lot of information. You take a nice interval estimate that you can draw and visualize, and then you boil it down by drawing a vertical line at an arbitrarily chosen position and saying, "Is it here?" You've thrown away an entire dimension of information. It's wasteful. If you want to get a confidence region back from a test, you have to draw the line absolutely everywhere. In short, a confidence interval isn't really equivalent to a test. It's equivalent to a family of tests, one for each value of $\theta_0$.
+
+### p-Values {#p-values}
+
+Nobody reports a test, ever. What they do report is a *p-value*. A p-value describes a family of tests that is, in my opinion and that of many others, less useful. It's the family of tests you get for a single value of $\theta_0$, at varying levels. Usually that value is zero. The p-value is the smallest level at which the test rejects it. In terms of intervals, $1-p$ is the level of the interval that just touches zero. Intervals at lower levels exclude zero, and intervals at higher levels contain it.
+
+```{r}
+#| label: p-value-example
+#| include: false
+pv.est = .12
+pv.se = .05
+pv.p = 2 * (1 - pnorm(abs(pv.est) / pv.se))
+```
+
+```{r}
+#| label: p-value-picture-helper
+#| include: false
+pv.n = 12
+pv.p.t = 2 * (1 - pt(abs(pv.est) / pv.se, pv.n - 1))
+pv.xlim = c(-.10, .34)
+pv.ymax = 1.05 * dnorm(0) / pv.se
+# One picture for either reference distribution: quantile function q and density d of the standardized estimate.
+pv.picture = function(q, d, p) {
+  levels = c(.80, .90, .95, 1 - p, .995)
+  curve = data.frame(x = seq(pv.xlim[1], pv.xlim[2], length.out = 1200))
+  curve$fx = d((curve$x - pv.est) / pv.se) / pv.se
+  draws = pv.est + pv.se * q(ppoints(10000))
+  intervals = data.frame(level = levels, z = q(1 - (1 - levels) / 2),
+                         edge = abs(levels - (1 - p)) < 1e-9)
+  intervals$lo = pv.est - intervals$z * pv.se
+  intervals$hi = pv.est + intervals$z * pv.se
+  intervals$y = d(intervals$z) / pv.se
+  ggplot() +
+    geom_hline(yintercept = 0, color = 'grey50', linewidth = .3) +
+    geom_area(aes(x = x, y = fx), data = curve, color = 'purple', fill = 'purple', alpha = .08) +
+    geom_area(aes(x = x, y = fx), data = curve[curve$x <= 0, ], color = NA, fill = 'yellow', alpha = .9) +
+    geom_area(aes(x = x, y = fx), data = curve[curve$x >= 2 * pv.est, ], color = NA, fill = 'yellow', alpha = .9) +
+    geom_vline(xintercept = 0, color = 'orange', linewidth = 3, alpha = .45) +
+    with_annotations(draws, estimand = NA_real_, dots = 0) +
+    geom_pointrange(aes(x = pv.est, y = y, xmin = lo, xmax = hi,
+                        color = I(ifelse(edge, pollb, 'purple'))),
+                    size = default.dot.size / 4, linewidth = default.dot.size / 2, data = intervals) +
+    scale_x_continuous(limits = pv.xlim, expand = expansion(0)) +
+    scale_y_continuous(limits = c(0, pv.ymax), breaks = NULL, expand = expansion(0)) +
+    ggplot2::labs(x = NULL, y = NULL) +
+    theme(axis.text.y = element_blank(), axis.title.y = element_blank())
+}
+```
+
+```{r}
+#| label: p-value-intervals
+#| warning: false
+#| message: false
+#| fig-width: 11
+#| fig-height: 3.6
+#| out-width: 100%
+#| fig-alt: "The estimated sampling distribution of an estimate of 0.12 with standard error 0.05, drawn as a purple normal curve with its center and middle 66 and 95 percent marked by blue lines. Inside it are nested intervals at 80, 90, 95, about 98.4 and 99.5 percent, each with its ends on the curve, so the wider ones sit lower. Zero is marked in orange. The pink interval at about 98.4 percent ends exactly at zero, and the two small tails of the curve beyond it are filled in yellow."
+pv.picture(qnorm, dnorm, pv.p)
+```
+
+Suppose again that we know the standard error. A paper reports $\hat\theta = 0.12$, and the standard error is $0.05$. Then the [purple curve]{.purple} is the estimated sampling distribution, and the intervals get wider as we go down. The [pink one]{.pink}, at a level of about $`r sprintf("%.1f", 100*(1-pv.p))`\%$, just touches [zero]{style="background-color: #FFA50088;"}. The 95% interval excludes zero, so the test at the 5% level rejects zero. The 99.5% interval at the bottom includes zero, so the test at the 0.5% level doesn't. The yellow tails are the mass the pink interval leaves out, about $`r sprintf("%.3f", pv.p)`$. That's the two-sided p-value. The tails are hard to see because there isn't much there.
+
+Again, you don't know this, which is why you never hear the term z-statistic or z test. What the paper reports is an estimated standard error, and the ratio $0.12/0.05 = 2.4$ is its *t-statistic* for the test of $\theta_0 = 0$. Here is the same picture drawn with a t distribution, for a sample of size $`r pv.n`$. The tails are heavier, so the interval that just touches zero has a lower level, about $`r sprintf("%.1f", 100*(1-pv.p.t))`\%$, and the p-value is bigger, about $`r sprintf("%.3f", pv.p.t)`$.
+
+```{r}
+#| label: p-value-intervals-t
+#| warning: false
+#| message: false
+#| fig-width: 11
+#| fig-height: 3.6
+#| out-width: 100%
+#| fig-alt: "The same picture drawn with a t distribution for a sample of size 12. The curve has heavier tails than the normal one, every interval is wider, the pink interval that ends exactly at zero has a level of about 96.5 percent, and the yellow tails beyond it are visibly larger."
+pv.picture(function(u) qt(u, pv.n - 1), function(z) dt(z, pv.n - 1), pv.p.t)
+```
+
+The stars you'll often see beside estimates in a paper's tables say how small the p-value is. R's model summaries, for example, use one star for $p < 0.05$, two for $p < 0.01$, and three for $p < 0.001$. With the normal approximation, each one is a statement about an interval we know.
+
+| Reported result | Interval that excludes zero | Distance of the estimate from zero |
+|:--|:--|:--|
+| $p < 0.05$ (`*`) | Two-sided 95% interval | More than $1.96$ standard errors |
+| $p < 0.01$ (`**`) | Two-sided 99% interval | More than $2.58$ standard errors |
+| $p < 0.001$ (`***`) | Two-sided 99.9% interval | More than $3.29$ standard errors |
+
+So the stars run from about two standard errors to a little over three. Conventions vary, though, so it's worth looking in the small print for what thresholds a paper's stars stand for.
+
+::: {#exr-test-inversion .callout-exercise}
+1. A paper tells you only that a two-sided t test at the 5% level, in a large sample, rejects $\theta_0 = 0$. Draw two confidence intervals that are consistent with that, one where the estimand could be very close to zero and one where it's far from zero. What has the test told you about where the estimand is? Another paper tells you only that its test doesn't reject $\theta_0 = 0$. Do the same for that one.
+2. A paper reports a two-sided p-value of $0.01$ from a t test of $\theta_0 = 0$ in a large sample, and you haven't found the estimate yet. What do you know about its 95% confidence interval? Draw two intervals that are consistent with that p-value. Then you find the estimate: \$1,800. What are the estimated standard error and the 95% interval?
+:::
+
+::: {#ans-exr-test-inversion .callout-answer .callout-note title="Answer"}
+
+1. *(your answer here)*
+2. *(your answer here)*
+
+:::
+
+## The Skeleton {#final-project-skeleton}
+
+For your first paper, you'll write a skeleton with five parts. For each statistical and substantive claim, you'll find the place where the authors make it, quote it, and then translate it into the language of the class.
+
+1. **What kind of paper is it?** Does the paper build its argument around one main finding, or does it assemble many findings to describe a subject? Gelman distinguishes these two kinds of paper. Where does yours fall, and is there another description that fits it better?
+2. **Motivation.** What is happening in the world, and what is already understood in the literature? Why are the authors asking this question now?
+3. **Statistical claims.** For each one:
+   - What is the exact quote?
+   - What is the estimand? What population is studied, what outcome is measured, in what units, and when?
+   - What is the estimator? Sometimes the paper phrases it as a test.
+   - What is the statistical claim? Is it an interval estimate, a p-value, something else? Do they provide a point estimate as well?
+   - Can you express their statistical result as an interval estimate?
+   - Does this statistical claim correspond to a causal claim? If it does, which treatment is compared with what, and for whom? Is that correspondence justified? Justifying it is called identification, and we'll talk about it on Tuesday.
+4. **Substantive claims.** For each one:
+   - What is the exact quote?
+   - Is it a conclusion about the world, a claim about impact, or a stated or tacit recommendation about policy or behavior?
+   - What sits between this conclusion and the statistical claims?
+   - How directly does it follow from the analysis, and what else would it need?
+5. **Anything else.** A paper may be organized around a concern that this outline doesn't capture. Is there anything central to its story that needs to be in the skeleton and doesn't fit above?
+
+::: {#exr-final-project .callout-exercise}
+List your papers with citations and links. Then fill in the skeleton for one of them. Explain your answer to part 1 in a sentence or two.
+:::
+
+::: {#ans-exr-final-project .callout-answer .callout-note title="Answer"}
+
+**My papers:** *(citation and link for each, as agreed in advance)*
+
+**Skeleton of:** *(which paper)*
+
+1. **What kind of paper is it?** *(one key finding, many little findings, or other, with a sentence or two)*
+2. **Motivation.** *(your answer here)*
+3. **Statistical claims.** *(quote, estimand, estimator, statistical claim, interval estimate, causal claim)*
+4. **Substantive claims.** *(quote, kind of claim, what sits between it and the statistics)*
+5. **Anything else.** *(your answer here)*
+
+:::
+
+::: {#exr-timing .callout-exercise}
+*Optional*. Knowing a bit about your experience
+doing this homework will help me write better-calibrated
+assignments in the future. If you'd like, please tell me this.
+
+1. Roughly how long did it take you? How much of that was work on your project?
+2. Whether that was the time you want to spend on homework for this class, too much, or too little.
+3. Did you find the review of testing terminology useful in understanding your paper? What about the discussion of M and S bias?
+4. This homework drew on Andrew Gelman's writing, a paper on Type M and Type S errors and a blog post on how to read. Would you like more reading of that kind in this class?
+
+:::
+
+::: {#ans-exr-timing .callout-answer .callout-note title="Answer"}
+
+1. *(roughly how long)*
+2. *(the time I want to spend / too much / too little)*
+3. *(your answer here)*
+4. *(your answer here)*
+
+:::
+
+# Appendix: How conservative is the bound? (Optional) {#bound-note}
+
+This appendix is very optional. It's here for anyone curious about a quirk we mentioned in a footnote, and nothing else in the homework depends on it. It's also rougher than the rest of the homework. If you got here by reading straight through, you're done.
+
+In [Was NSW Big Enough?](#warm-up-0) we said that \$`r dollars(se.445)` is a bit larger than the largest standard error we can get when $\sigma(1)$ and $\sigma(0)$ equal \$`r dollars(plan.s1)` and \$`r dollars(plan.s0)`, which is about \$`r dollars(se.445.max)`. Here is where \$`r dollars(se.445.max)` comes from. Everything we need is in Tuesday's lecture.
+
+**The formula.** Each man's individual effect is $\tau_j = y_j(1) - y_j(0)$, and $\sigma^2(\tau)$ is the variance of those effects across the $m$ participants. [Tuesday's variance formula](../decks/nsw-precision-nov05.html#neymans-formula) expresses $\operatorname{Var}(\hat\tau)$ in terms of $\sigma^2(1)$, $\sigma^2(0)$, and $\sigma^2(\tau)$.
+
+$$
+\operatorname{Var}(\hat\tau) = \frac{m}{m-1}\left\{\frac{\sigma^2(1)}{m_1} + \frac{\sigma^2(0)}{m_0} - \frac{\sigma^2(\tau)}{m}\right\}.
+$$
+
+Here the factor $m/(m-1)$ is `r nsw.m`/`r nsw.m - 1`, which changes the standard errors below by less than a dollar, so we leave it out, as we did in the main text. The conservative bound drops the last term, $\sigma^2(\tau)/m$. So $\operatorname{Var}(\hat\tau)$ is largest when the individual effects vary as little as they can.
+
+**The effects have to vary.** If the effect were constant, every man's trained earnings would be his untrained earnings plus the same amount. Adding a constant doesn't change the standard deviation of earnings, so $\sigma(1)$ and $\sigma(0)$ would be equal. In our plan they are about \$`r dollars(plan.s1)` and \$`r dollars(plan.s0)`. So $\sigma(\tau)$ isn't zero, and we can't reach the \$`r dollars(se.445)` bound.
+
+**How little can they vary?** We can find the smallest possible $\sigma(\tau)$ by picturing the centered outcomes as two arrows. The centered outcomes $z_j(1) = y_j(1) - \mu(1)$ and $z_j(0) = y_j(0) - \mu(0)$ are the coordinates of two arrows, $z(1)$ and $z(0)$. Their squared lengths are $\|z(1)\|^2 = m\,\sigma^2(1)$ and $\|z(0)\|^2 = m\,\sigma^2(0)$. Their difference has coordinates $\tau_j - \bar\tau$, so its squared length is $\|z(1) - z(0)\|^2 = m\,\sigma^2(\tau)$. With $\theta$ for the angle between the arrows, the cross-term sum is $\sum_{j=1}^m z_j(1)z_j(0) = \|z(1)\|\,\|z(0)\|\cos\theta$, which expands the squared length of the difference arrow.
+
+$$
+\|z(1) - z(0)\|^2 = \|z(1)\|^2 + \|z(0)\|^2 - 2\,\|z(1)\|\,\|z(0)\|\cos\theta.
+$$
+
+For fixed arrow lengths, the difference is longest when the arrows point in opposite directions ($\cos\theta = -1$). At the other end, $\cos\theta \le 1$ makes the difference shortest when they point in the same direction ($\cos\theta = 1$).
+
+$$
+\|z(1) - z(0)\|^2 \ge \|z(1)\|^2 + \|z(0)\|^2 - 2\,\|z(1)\|\,\|z(0)\| = \bigl(\|z(1)\| - \|z(0)\|\bigr)^2.
+$$
+
+Dividing both sides by $m$ and taking square roots bounds $\sigma(\tau)$ from below.
+
+$$
+\sigma(\tau) \ge \sigma(1) - \sigma(0) \approx \$`r mdollars(plan.s1)` - \$`r mdollars(plan.s0)` = \$`r mdollars(round(plan.s1) - round(plan.s0))`.
+$$
+
+**The largest standard error.** Substituting the smallest possible $\sigma(\tau)$ into the variance formula gives the sharpest upper bound on the standard error.
+
+$$
+\mathrm{se} \le \sqrt{\frac{\sigma^2(1)}{m_1} + \frac{\sigma^2(0)}{m_0} - \frac{\{\sigma(1) - \sigma(0)\}^2}{m}}
+\approx \sqrt{\frac{`r mdollars(plan.s1)`^2}{`r nsw.m1`} + \frac{`r mdollars(plan.s0)`^2}{`r nsw.m0`} - \frac{`r mdollars(round(plan.s1) - round(plan.s0))`^2}{`r nsw.m`}} \approx \$`r mdollars(se.445.max)`.
+$$
+
+**When do we get it?** The bound of \$`r dollars(se.445.max)` holds with equality when the two arrows point in the same direction, meaning $z_j(1) = `r sprintf("%.2f", plan.s1/plan.s0)`\, z_j(0)$ for every man. Each man's trained earnings then sit `r sprintf("%.0f", 100*(plan.s1/plan.s0 - 1))`% farther from the group average than his untrained earnings do. That happens if training raises every man's earnings by that same proportion, consistent with how we scaled $\sigma(1)$ in our plan. In that case the standard error is about \$`r dollars(se.445.max)`, and \$`r dollars(se.445)` is the conservative bound on it.
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-07.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

@@ -2107,16 +2107,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../decks/chapter-multivariate-adjustment-slides.html" class="pagination-link" aria-label="Multivariate Analysis and Adjustment">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Multivariate Analysis and Adjustment</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../decks/chapter-telephone-activity-slides.html" class="pagination-link" aria-label="A Game of Telephone">
-        <span class="nav-page-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">A Game of Telephone</span></span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../readers/decks/chapter-multivariate-adjustment-slides.html" class="pagination-link" aria-label="Multivariate Analysis and Adjustment"><span aria-hidden="true">←</span> <span class="nav-page-text">Multivariate Analysis and Adjustment</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../readers/decks/chapter-telephone-activity-slides.html" class="pagination-link" aria-label="A Game of Telephone"><span class="nav-page-text">A Game of Telephone</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> 
 
@@ -4895,7 +4887,259 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-conditioning.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+title: "Homework: Conditioning"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+format: html
+withhold-solutions: true
+ready: true
+tlda-role: main
+tlda-classroom-assignment: "homework-conditioning"
+---
+
+{{< include shared/shared-code.qmd >}}
+
+{{< include /homework/_submit-reminder.qmd >}}
+
+```{r}
+#| label: hw8-helpers
+#| include: false
+dollars = function(x) format(round(x), big.mark=",", scientific=FALSE)
+mdollars = function(x) gsub(",", "{,}", dollars(x))
+num = function(x, d=2) formatC(x, format="f", digits=d, big.mark=",")
+mnum = function(x, d=2) gsub(",", "{,}", num(x, d))
+```
+
+We start this semester by comparing averages across many groups and combinations of covariates. Before we get there, let's practice the two-stage calculations and empty-group arguments from the end of last semester—and prove the **union bound**, which bounds the chance that *any* of several groups is empty.
+
+# Two-Stage Calculations {#two-stage-calculations}
+
+## Five People
+
+On [Iterated Expectations with Unequal Group Sizes](../decks/ordinary-sampling-ii-nov17.html#unequal-group-sizes), we dropped one person from our six-person population. That left three people in group 0, with responses $3/4$, $1$, and $5/4$, and two people in group 1, with responses $1$ and $3/2$. We choose one of these five people uniformly at random and observe their group $W$ and response $Y$. On that slide, we found $\E[Y] = 11/10$.
+
+::: {#exr-five-people .callout-exercise}
+Calculate $\Var[Y]$ in two ways: directly from the five responses, and using [the law of total variance](../decks/ordinary-sampling-ii-nov17.html#sec-total-variance).
+:::
+
+::: {#ans-exr-five-people .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## The Bootstrap
+
+Bootstrapping the sample mean is a two-stage procedure: first we draw a sample $Y_1 \ldots Y_n$ from a population, then we draw a bootstrap sample $Y_1^\star \ldots Y_n^\star$ with replacement from the sample we observed. Write
+$$
+\bar Y^\star = \frac1n\sum_{i=1}^n Y_i^\star
+\qqtext{and}
+\bar Y = \frac1n\sum_{i=1}^n Y_i
+\qqtext{and}
+\hat\sigma^2 = \frac1n\sum_{i=1}^n (Y_i - \bar Y)^2.
+$$
+
+::: {#exr-bootstrap-stages .callout-exercise}
+Find $\E(\bar Y^\star \mid Y_1 \ldots Y_n)$ and $\Var(\bar Y^\star \mid Y_1 \ldots Y_n)$ in terms of $\bar Y$, $\hat\sigma^2$, and $n$. Give an argument in intuitive terms, like the intuitive proof on [Conditional Bias and Variance](../decks/ordinary-sampling-ii-nov17.html#conditional-from-stratified), rather than a formal proof: once $Y_1 \ldots Y_n$ are observed, explain how the second stage is an ordinary sampling problem we've already solved, and apply our earlier formulas for the mean and variance of a sample mean.
+:::
+
+::: {#ans-exr-bootstrap-stages .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+# Group Counts and Empty Groups {#empty-groups}
+
+We draw $(W_1, Y_1) \ldots (W_n, Y_n)$ with replacement from a population with two groups, with $n \ge 2$ and $p = \P(W_i = 1)$ strictly between $0$ and $1$. As in class, $\mu(w) = \E[Y_i \mid W_i = w]$ and $N_w = \sum_{i=1}^n 1_{=w}(W_i)$. On [Is It Unbiased Unconditionally?](../decks/ordinary-sampling-ii-nov17.html#is-it-unbiased-unconditionally), we pretended that $\hat\mu(w) = \mu(w)$ when group $w$ is empty. For real, we can only calculate $\hat\mu(1) - \hat\mu(0)$ when both groups appear. That's what the [coin-flip histogram](../decks/conditioning-nov12.html#coin-flip-randomization) did.
+
+## How Rare Is an Empty Group?
+
+With two groups, this is easy. Group 1 is empty when every draw misses it, which happens with probability $(1 - p)^n$. Group 0 is empty with probability $p^n$. They can't both be empty, so the chance that one of them is empty is the sum, $(1 - p)^n + p^n$. At $p = 0.1$ and $n = 50$, that's about $`r num(0.9^50 + 0.1^50, 4)`$, or one sample in two hundred.
+
+With more groups, several can be empty at once, and adding their probabilities double-counts. What we get is the **union bound**. For any events $B_1 \ldots B_k$,
+$$
+\P(B_1 \text{ or } \cdots \text{ or } B_k) \le \P(B_1) + \cdots + \P(B_k).
+$$
+The events don't need to be independent.
+
+::: {#exr-union-bound .callout-exercise}
+Prove the union bound. Compare the indicator that at least one of $B_1 \ldots B_k$ happens with $1_{B_1} + \cdots + 1_{B_k}$, as we did in [Homework 4](homework-random-variables-and-moments.html#exr-rules-indicators), and take expectations.
+:::
+
+::: {#ans-exr-union-bound .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-empty-chance .callout-exercise}
+Suppose a population has three groups with shares $0.1$, $0.15$, and $0.75$, and we draw $n = 50$ people with replacement. Use the union bound to bound the probability that at least one group is empty.
+:::
+
+::: {#ans-exr-empty-chance .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Conditioning on the Count
+
+On [Conditional Bias and Variance](../decks/ordinary-sampling-ii-nov17.html#conditional-from-stratified), we conditioned on the whole list of labels $W_1 \ldots W_n$: when both groups appear, $\hat\mu(1)$ and $\hat\mu(0)$ have the same joint distribution as two independent sample means drawn with replacement from the two groups, with means $\mu(w)$ and variances $\sigma^2(w)/N_w$, where $\sigma^2(w) = \Var(Y_i \mid W_i = w)$. Now suppose we condition only on the count $N_1 = n_1$, with $n_1 > 0$ and $n_0 = n - n_1 > 0$.
+
+::: {#exr-conditioning-on-count .callout-exercise}
+Does conditioning only on $N_1 = n_1$ still give $\hat\mu(1)$ and $\hat\mu(0)$ that same joint distribution? Give an intuitive argument by first fixing the whole label sequence $W_1 \ldots W_n$ and then averaging over the label sequences with $N_1 = n_1$, and state the resulting conditional means, variances, and covariance.
+:::
+
+::: {#ans-exr-conditioning-on-count .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Keeping the Samples Where Both Groups Appear
+
+Now we're conditioning on even less: just that both groups appear. We'll write $A = 1_{>0}(N_1)\,1_{>0}(N_0)$ for the indicator that both groups appear. It's a function of the labels $W_1 \ldots W_n$, so conditioning on the labels and $A$ is the same as conditioning on the labels.
+
+::: {#exr-nonempty-unbiased .callout-exercise}
+Use [iterated iterated expectations](../decks/ordinary-sampling-ii-nov17.html#sec-iterated-iterated) to show that $\E[\hat\mu(1) - \hat\mu(0) \mid A = 1] = \mu(1) - \mu(0)$.
+:::
+
+::: {#ans-exr-nonempty-unbiased .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+By the same argument, $\hat\mu(1)$ and $\hat\mu(0)$ have conditional means $\mu(1)$ and $\mu(0)$ given $A = 1$. And given the labels, they're independent, so the expected product of their errors is $0 \times 0$. Averaging over the labels,
+$$
+\E[\{\hat\mu(1) - \mu(1)\}\{\hat\mu(0) - \mu(0)\} \mid A = 1] = 0.
+$$
+So the two subsample means have zero covariance among the samples where both groups appear. That still doesn't make them independent. To see that, we'll draw $n = 3$ pairs with replacement from the four equally likely pairs $(0, -1)$, $(0, 1)$, $(1, -1)$, and $(1, 1)$, and keep only the samples in which both groups appear.
+
+::: {#exr-nonempty-dependent .callout-exercise}
+Among the samples in which both groups appear, find the probability that $\hat\mu(1) = 0$, the probability that $\hat\mu(0) = 0$, and the probability that both are $0$. Why aren't $\hat\mu(1)$ and $\hat\mu(0)$ independent here?
+:::
+
+::: {#ans-exr-nonempty-dependent .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+# One Shuffle {#one-shuffle}
+
+Now let's go back to potential outcomes. We have a population of $m$ people with potential outcomes $y_j(0)$ and $y_j(1)$. We sample $n = n_1 + n_0$ of them without replacement, with $n_1 > 0$, $n_0 > 0$, and $n \le m$. Then we completely randomize those $n$ people, $n_1$ to treatment and $n_0$ to control. In [Homework 4](homework-random-variables-and-moments.html#sampling-without-replacement), we thought of sampling without replacement as shuffling a deck of cards labeled $1 \ldots m$ and dealing off the top.
+
+::: {#exr-one-shuffle-deal .callout-exercise}
+Show that this two-stage design gives every pair of disjoint treated and control sets, of sizes $n_1$ and $n_0$, the same probability as one shuffle of all $m$ cards that deals the top $n_1$ to treatment and the next $n_0$ to control.
+:::
+
+::: {#ans-exr-one-shuffle-deal .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+Here $\mu_C(w)$ and $\sigma^2(w)$ are the mean and variance of the potential outcomes $y_1(w) \ldots y_m(w)$, and $\sigma^2(\tau)$ is the variance of the individual effects $\tau_j = y_j(1) - y_j(0)$, all averaging over the $m$ people. In one shuffle, the treated group is a sample of size $n_1$ drawn without replacement from all $m$ people, and the control group is one of size $n_0$. So $\hat\mu(1)$ and $\hat\mu(0)$ are unbiased for $\mu_C(1)$ and $\mu_C(0)$, and $\hat\mu(1) - \hat\mu(0)$ is unbiased for $\mu_C(1) - \mu_C(0)$. When we shuffled all $m$ people in the NSW experiment, we worked out its variance on [The Cross Term](../decks/nsw-precision-nov05.html#the-cross-term) and [Assembly](../decks/nsw-precision-nov05.html#neymans-formula). When we deal only $n$ of the $m$ cards, it's this.
+$$
+\Var[\hat\mu(1) - \hat\mu(0)] = \frac{m}{m - 1}\left\{\frac{\sigma^2(1)}{n_1} + \frac{\sigma^2(0)}{n_0} - \frac{\sigma^2(\tau)}{m}\right\}.
+$$
+
+::: {#exr-one-shuffle-variance .callout-exercise}
+Verify this formula. Use [Homework 4's without-replacement variance](homework-random-variables-and-moments.html#exr-without-replacement-variance) for the two squared terms, and redo the steps on [The Cross Term](../decks/nsw-precision-nov05.html#the-cross-term) and [Assembly](../decks/nsw-precision-nov05.html#neymans-formula) with $n_1$ and $n_0$ in place of $m_1$ and $m_0$, checking that nothing there needed $n_1 + n_0 = m$.
+:::
+
+::: {#ans-exr-one-shuffle-variance .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-one-shuffle-limit .callout-exercise}
+Imagine making the population larger by making copies of everyone, while keeping $n_1$ and $n_0$ fixed. What does the variance approach? Compare it with the variance for fixed group sizes on [Conditional Bias and Variance](../decks/ordinary-sampling-ii-nov17.html#conditional-from-stratified).
+:::
+
+::: {#ans-exr-one-shuffle-limit .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+# Calling California {#calling-california}
+
+Here's the California sample we used in [class](../decks/ordinary-sampling-ii-nov17.html#imagining-randomization-more-easily-california): incomes of $2{,}271$ residents between 25 and 35. $W_i$ is $1$ if resident $i$ has a four-year degree.
+
+```{r}
+#| label: ca-data
+#| echo: true
+ca = read.csv("data/ca-income.csv")
+W = as.numeric(ca$degree == "4-year degree")
+Y = ca$income
+```
+
+Our estimate of the variance of $\hat\mu(1) - \hat\mu(0)$ plugs the subsample standard deviations and the group sizes into our variance formula, as on [Estimating the Variance: Plugging In](../decks/ordinary-sampling-ii-nov17.html#estimating-the-variance-plugging-in).
+$$
+\widehat{\Var}[\hat\mu(1) - \hat\mu(0)] = \frac{\hat\sigma^2(1)}{N_1} + \frac{\hat\sigma^2(0)}{N_0}
+\qqtext{for}
+\hat\sigma^2(w) = \frac{1}{N_w}\sum_{i=1}^n 1_{=w}(W_i)\{Y_i - \hat\mu(w)\}^2.
+$$
+
+::: {#exr-ca-interval .callout-exercise}
+Calculate the estimated income gap $\hat\mu(1) - \hat\mu(0)$ and a normal-approximation 95% confidence interval for $\mu(1) - \mu(0)$ using $\pm 1.96$ estimated standard errors.
+:::
+
+::: {#ans-exr-ca-interval .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: ca-interval-starter
+#| echo: true
+# `W` (0 or 1) and `Y` (income) are loaded above
+```
+
+*(your answer here)*
+
+:::
+
+Now let's plan a new California survey. We want a 95% confidence interval with total width \$5,000, so a half-width of \$2,500. For planning, we'll use this sample's degree share $\hat p = N_1/n$ and its subsample standard deviations $\hat\sigma(1)$ and $\hat\sigma(0)$. If we knew degree status before calling, we could choose the group sizes. As in [Georgia](../decks/georgia-oct29.html#allocation-optimum), when calls cost the same, the best split puts calls in proportion to $\hat\sigma(1)$ and $\hat\sigma(0)$.
+
+::: {#exr-ca-sizing .callout-exercise}
+How many calls should we plan for when we learn degree status only on the call? Approximate the group sizes by $n\hat p$ and $n(1 - \hat p)$. How many fewer calls would we need with the best split?
+:::
+
+::: {#ans-exr-ca-sizing .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: ca-sizing-starter
+#| echo: true
+# Use your `N1`, `N0`, `sigma1`, and `sigma0` from the previous exercise
+```
+
+*(your answer here)*
+
+:::
+
+::: {#exr-timing .callout-exercise}
+*Optional*. Knowing a bit about your experience
+doing this homework will help me write better-calibrated
+assignments in the future. If you'd like, please tell me this.
+
+1. Roughly how long did it take you?
+2. Whether that was the time you want to spend on homework for this class, too much, or too little.
+
+:::
+
+::: {#ans-exr-timing .callout-answer .callout-note title="Answer"}
+
+1. *(your answer here)*
+2. *(your answer here)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-conditioning.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

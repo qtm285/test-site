@@ -2357,16 +2357,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../decks/chapter-conditional-randomization-slides.html" class="pagination-link" aria-label="Conditionally Randomized Experiments">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Conditionally Randomized Experiments</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../part4.html" class="pagination-link" aria-label="Linear Models">
-        <span class="nav-page-text">Linear Models</span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../readers/decks/chapter-conditional-randomization-slides.html" class="pagination-link" aria-label="Conditionally Randomized Experiments"><span aria-hidden="true">←</span> <span class="nav-page-text">Conditionally Randomized Experiments</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../readers/decks/chapter-least-squares-regression-slides.html" class="pagination-link" aria-label="Least Squares Regression in Linear Models"><span class="nav-page-text">Least Squares Regression in Linear Models</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> 
 
@@ -5145,7 +5137,591 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-calibration-for-complex-summaries.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+title: "Homework: Calibration and Causal Simulation in Saturated Models"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+format: html
+withhold-solutions: true
+ready: true
+tlda-role: main
+tlda-classroom-assignment: "homework-calibration-for-complex-summaries"
+---
+
+{{< include shared/shared-code.qmd >}}
+
+{{< include /homework/_submit-reminder.qmd >}}
+
+```{r}
+#| label: hw3-setup
+#| include: false
+library(tidyverse)
+set.seed(1)
+years = 8:20
+scale_y = function(limits = c(0, 2e5), breaks = seq(0, max(limits), by = 25e3), ...) {
+  list(
+    scale_y_continuous(breaks = breaks, labels = scales::label_dollar(scale = 1e-3, suffix = "k"), ...),
+    coord_cartesian(ylim = limits)
+  )
+}
+scale_x = function(limits = c(min(years) - 0.5, max(years) + 0.5)) {
+  scale_x_continuous(breaks = years, labels = sprintf("%dy", years), limits = limits)
+}
+earnings = read.csv("data/ca-income.csv")
+pop.earnings = read.csv("data/pop-earnings.csv")
+```
+
+# Summary
+
+This assignment has two connected parts—both working in **saturated models**, before we fit lines or curves next week:
+
+1. **Calibrating interval estimates for complex summaries.** Using the California income data from [Multivariate Analysis](../decks/chapter-multivariate-adjustment-slides.html) and [Homework 2](homework-covariate-shift.html), we implement the general form $\sum_{w,x}\hat\alpha(w,x)\hat\mu(w,x)$ from [Inference for Complicated Summaries](../decks/chapter-inference-for-complicated-summaries-slides.html) and compare bootstrap, normal-approximation, and union-bound (Bonferroni) intervals.
+2. **Simulating a conditionally randomized experiment.** Following [Conditionally Randomized Experiments](../decks/chapter-conditional-randomization-slides.html), you will build a potential-outcomes simulator for a campaign-donation experiment, verify identification and interval coverage for saturated estimators of the ATE and ATT, and see how inverse-probability weighting with a *known* randomization probability $\pi(x)$ works directly on sample averages—without needing least squares.
+
+Organizing your code so that it looks as much like the mathematical notation as possible really pays off here. We'll use `tidyverse` throughout.
+
+```{r}
+#| label: load-tidyverse
+#| echo: true
+#| output: false
+library(tidyverse)
+```
+
+# Part 1: Saturated Summaries and Calibration on California Income
+
+Let's briefly review the summaries we'll be working with on the California income data.
+
+::: {#fig-ca-income-plots}
+```{r}
+#| label: ca-review-plots
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| fig-cap:
+#|  - "A sample"
+#|  - "An illustration of the population it's drawn from."
+sam = data.frame(w = earnings$sex == "female", x = earnings$education, y = earnings$income)
+pop = data.frame(w = pop.earnings$sex == "female", x = pop.earnings$education, y = pop.earnings$income)
+
+plotX = function(w, x, shift = 0.15) x + shift * (2 * w - 1)
+plot.summaries = stat_summary(aes(x = plotX(w, x), y = y), fun.data = mean_sd, geom = "pointrange", alpha = 0.5)
+proportion.scale = 400000
+scaled.interleaved.bars = list(
+  geom_bar(aes(x = plotX(w, x), y = proportion.scale * after_stat(prop), fill = w, color = w),
+           position = "identity", alpha = 0.1, linewidth = 0.1),
+  scale_y(c(0, 150000), sec.axis = sec_axis(~ . / proportion.scale, name = "Proportion")),
+  guides(color = "none", fill = "none")
+)
+purple.bars = geom_bar(aes(x = x, y = proportion.scale * after_stat(prop)),
+                       alpha = 0.05, linewidth = 0.025, fill = "purple", color = "purple", width = 0.2)
+
+ggplot(sam) +
+  geom_point(aes(x = plotX(w, x), y = y, color = factor(w)),
+             position = position_jitter(width = 0.15, seed = 1), alpha = 0.2) +
+  scale_x() + scale_y() + plot.summaries + scaled.interleaved.bars + purple.bars
+
+ggplot(pop) +
+  geom_point(aes(x = plotX(w, x), y = y, color = factor(w)),
+             position = position_jitter(width = 0.15, seed = 1), alpha = 0.05, size = 0.5) +
+  scale_x() + scale_y() + plot.summaries + scaled.interleaved.bars + purple.bars
+```
+:::
+
+In a population $(w_1,x_1,y_1), \ldots, (w_m,x_m,y_m)$, write $\mu(w,x) = \frac{1}{m_{wx}}\sum_{j:w_j=w,x_j=x} y_j$ for the column means, $m_{wx}$ for the count in column $(w,x)$, and $m_w$ for the total count in group $w$. We summarize the income disparity via the raw difference and three education-adjusted differences:
+$$
+\begin{aligned}
+\Delta_{\text{raw}} &= \frac{1}{m_1}\sum_{j:w_j=1} y_j - \frac{1}{m_0}\sum_{j:w_j=0} y_j, &
+\Delta_0 &= \frac{1}{m_0}\sum_{j:w_j=0} \qty{\mu(1,x_j) - \mu(0, x_j)}, \\
+\Delta_1 &= \frac{1}{m_1}\sum_{j:w_j=1} \qty{\mu(1,x_j) - \mu(0, x_j)}, &
+\Delta_{\text{all}} &= \frac{1}{m}\sum_{j=1}^m \qty{\mu(1,x_j) - \mu(0, x_j)}.
+\end{aligned}
+$$
+Replacing $\mu$, $m_{wx}$, and $m_w$ by the sample cell means $\hat\mu(w,x) = \frac{1}{N_{wx}}\sum_{i:W_i=w, X_i=x} Y_i$ and sample counts $N_{wx}, N_w$ gives our saturated sample estimators $\hat\Delta_{\text{raw}}, \hat\Delta_0, \hat\Delta_1, \hat\Delta_{\text{all}}$.
+
+## Calculating Point Estimates Three Ways
+
+Let's load `data/ca-income.csv` and implement [Homework 2's table calculation](homework-covariate-shift.html#exr-calc-ca-estimator) directly on the raw observations—three ways:
+
+1. Summing over people,
+2. Using "histogram form" weights $P_{x\mid 1}, P_{x\mid 0}, P_x$, and
+3. Using the "general form" $\sum_{w,x} \hat\alpha(w,x)\hat\mu(w,x)$ from [Inference for Complicated Summaries](../decks/chapter-inference-for-complicated-summaries-slides.html).
+
+```{r}
+#| label: ca-load-and-lookup
+#| echo: true
+ca = read.csv("data/ca-income.csv")
+sam = data.frame(
+  w = ca$sex == "female",
+  x = ca$education,
+  y = ca$income
+)
+
+summaries = sam |>
+  group_by(w, x) |>
+  summarize(muhat = mean(y), sigmahat = sd(y), Nwx = n(), .groups = "drop")
+
+summary.lookup = function(column.name, summaries, default = NA) {
+  function(w, x) {
+    out = left_join(data.frame(w = w, x = x),
+                    summaries[, c("w", "x", column.name)],
+                    by = c("w", "x")) |>
+      pull(column.name)
+    out[is.na(out)] = default
+    out
+  }
+}
+
+muhat    = summary.lookup("muhat",    summaries)
+sigmahat = summary.lookup("sigmahat", summaries)
+Nwx      = summary.lookup("Nwx",      summaries)
+
+W = sam$w;  X = sam$x;  Y = sam$y
+x = unique(X);  n = length(Y)
+
+# 1. Sum-over-people form (for raw and Delta_1)
+Deltahat.raw = mean(Y[W == 1]) - mean(Y[W == 0])
+Deltahat.1   = mean(muhat(1, X[W == 1]) - muhat(0, X[W == 1]))
+
+# 2. Histogram form
+Nw   = function(w) sum(Nwx(w, x))
+Px.1 = function(x) Nwx(1, x) / Nw(1)
+Px.0 = function(x) Nwx(0, x) / Nw(0)
+Px   = function(x) (Nwx(0, x) + Nwx(1, x)) / n
+
+Deltahat.raw.histform = sum(Px.1(x) * muhat(1, x)) - sum(Px.0(x) * muhat(0, x))
+Deltahat.1.histform   = sum(Px.1(x) * (muhat(1, x) - muhat(0, x)))
+```
+
+For the general form $\sum_{w,x}\hat\alpha(w,x)\hat\mu(w,x)$, reading off the coefficients on $\hat\mu(w,x)$ gives
+$$
+\begin{aligned}
+\hat\Delta_\text{raw}
+&= \sum_{w,x} \hat\alpha_\text{raw}(w,x) \, \hat\mu(w,x) \qfor \begin{cases}
+\hat\alpha_\text{raw}(w,x) = P_{x \mid 1}(x) & \text{if } w=1 \\
+\hat\alpha_\text{raw}(w,x) = -P_{x \mid 0}(x) & \text{if } w=0
+\end{cases} \\
+\hat\Delta_1
+&= \sum_{w,x} \hat\alpha_1(w,x) \, \hat\mu(w,x) \qfor \begin{cases}
+\hat\alpha_1(w,x) = P_{x \mid 1}(x) & \text{if } w=1 \\
+\hat\alpha_1(w,x) = -P_{x \mid 1}(x) & \text{if } w=0
+\end{cases}
+\end{aligned}
+$$
+
+```{r}
+#| label: general-form-raw-and-1
+#| echo: true
+alphahat.raw = function(w, x) ifelse(w == 1, Px.1(x), -Px.0(x))
+alphahat.1   = function(w, x) ifelse(w == 1, Px.1(x), -Px.1(x))
+
+general.form.estimate = function(alphahat, muhat, w, x) {
+  grid = expand_grid(w = w, x = x)
+  sum(alphahat(grid$w, grid$x) * muhat(grid$w, grid$x))
+}
+
+Deltahat.raw.generalform = general.form.estimate(alphahat.raw, muhat, w = c(0, 1), x = x)
+Deltahat.1.generalform   = general.form.estimate(alphahat.1,   muhat, w = c(0, 1), x = x)
+
+c(Deltahat.raw, Deltahat.raw.histform, Deltahat.raw.generalform)
+c(Deltahat.1,   Deltahat.1.histform,   Deltahat.1.generalform)
+```
+
+::: {#exr-calc .callout-exercise}
+Write `alphahat.0` and `alphahat.all` to calculate $\hat\Delta_0$ and $\hat\Delta_\text{all}$ in general form, and check that your answers agree with the sum-over-people and histogram-form versions.
+:::
+
+::: {#ans-exr-calc .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: calc-starter
+#| eval: false
+#| echo: true
+alphahat.0   = function(w, x) { ... }
+alphahat.all = function(w, x) { ... }
+
+Deltahat.0   = general.form.estimate(alphahat.0,   muhat, w = c(0, 1), x = x)
+Deltahat.all = general.form.estimate(alphahat.all, muhat, w = c(0, 1), x = x)
+```
+
+*(report your `alphahat.0` and `alphahat.all` definitions and verify agreement)*
+
+:::
+
+## Calibrating Interval Estimates
+
+Now let's calibrate 95% confidence intervals around these point estimates using the bootstrap and normal approximation. Below I've done the bootstrap for $\hat\Delta_{\text{raw}}$ and $\hat\Delta_1$ using $1{,}000$ bootstrap draws (using `default = mean(Ystar)` if a bootstrap cell ever goes empty; see [Homework 1](homework-conditioning.html#empty-groups)).
+
+```{r}
+#| label: boot-raw-and-1
+#| echo: true
+#| cache: true
+width = function(draws, center = mean(draws), alpha = 0.05) {
+  covg.dif = function(w) mean(center - w / 2 <= draws & draws <= center + w / 2) - (1 - alpha)
+  uniroot(covg.dif, interval = c(0, 2 * max(abs(draws - center))))$root
+}
+width_annotations = function(draws, center = mean(draws), alpha = 0.05, color = "blue") {
+  w = width(draws, center, alpha)
+  list(
+    geom_vline(xintercept = center - w / 2, linetype = "dashed", color = color),
+    geom_vline(xintercept = center + w / 2, linetype = "dashed", color = color),
+    geom_vline(xintercept = center, linetype = "solid", color = color)
+  )
+}
+
+set.seed(1)
+bootstrap.estimates = 1:1000 |> map(function(.) {
+  I.star = sample(1:n, n, replace = TRUE)
+  Wstar = W[I.star];  Xstar = X[I.star];  Ystar = Y[I.star]
+  summaries.star = sam[I.star, ] |>
+    group_by(w, x) |>
+    summarize(muhat = mean(y), .groups = "drop")
+  muhat.star = summary.lookup("muhat", summaries.star, default = mean(Ystar))
+  data.frame(
+    Deltahat.raw = mean(Ystar[Wstar == 1]) - mean(Ystar[Wstar == 0]),
+    Deltahat.1   = mean(muhat.star(1, Xstar[Wstar == 1]) - muhat.star(0, Xstar[Wstar == 1]))
+  )
+}) |> bind_rows()
+
+boot.scales = list(
+  scale_y_continuous(breaks = seq(0, 0.0002, by = 0.00004)),
+  scale_x_continuous(breaks = seq(-40000, 10000, by = 10000)),
+  coord_cartesian(xlim = c(-40000, 10000), ylim = c(0, 0.0002))
+)
+```
+
+```{r}
+#| label: plot-boot-raw-and-1
+#| layout-ncol: 2
+#| echo: true
+bootstrap.plot.raw = ggplot() +
+  geom_histogram(aes(x = Deltahat.raw, y = after_stat(density)),
+                 bins = 40, alpha = 0.2, data = bootstrap.estimates) +
+  geom_point(aes(x = Deltahat.raw, y = 0.00005), color = "blue") +
+  width_annotations(bootstrap.estimates$Deltahat.raw)
+
+bootstrap.plot.1 = ggplot() +
+  geom_histogram(aes(x = Deltahat.1, y = after_stat(density)),
+                 bins = 40, alpha = 0.2, data = bootstrap.estimates) +
+  geom_point(aes(x = Deltahat.1, y = 0.00005), color = "blue") +
+  width_annotations(bootstrap.estimates$Deltahat.1)
+
+bootstrap.plot.raw + boot.scales
+bootstrap.plot.1   + boot.scales
+
+bootstrap.interval.raw = Deltahat.raw + c(-1, 1) * width(bootstrap.estimates$Deltahat.raw) / 2
+bootstrap.interval.1   = Deltahat.1   + c(-1, 1) * width(bootstrap.estimates$Deltahat.1) / 2
+bootstrap.interval.raw
+bootstrap.interval.1
+```
+
+::: {#exr-calibration-review .callout-exercise}
+Draw these intervals (by hand, pasting a photo, or describe in a sentence how you would draw them) on top of the plots above.
+:::
+
+::: {#ans-exr-calibration-review .callout-answer .callout-note title="Answer"}
+
+*(drag or paste a photo of your sketch, or describe in a sentence)*
+
+:::
+
+::: {#exr-calibrate-intervals .callout-exercise}
+Extend the bootstrap loop to include $\hat\Delta_0$ and $\hat\Delta_\text{all}$, draw their annotated bootstrap histograms, and report bootstrap-calibrated 95% confidence intervals around your point estimates from @exr-calc.
+:::
+
+::: {#ans-exr-calibrate-intervals .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: calibrate-intervals-starter
+#| eval: false
+#| echo: true
+set.seed(1)
+bootstrap.estimates = 1:1000 |> map(function(.) {
+  I.star = sample(1:n, n, replace = TRUE)
+  Wstar = W[I.star];  Xstar = X[I.star];  Ystar = Y[I.star]
+  summaries.star = sam[I.star, ] |>
+    group_by(w, x) |>
+    summarize(muhat = mean(y), .groups = "drop")
+  muhat.star = summary.lookup("muhat", summaries.star, default = mean(Ystar))
+  data.frame(
+    Deltahat.0   = ...,
+    Deltahat.all = ...
+  )
+}) |> bind_rows()
+
+# Plot histograms and compute bootstrap.interval.0 and bootstrap.interval.all
+```
+
+*(your plots and 95% intervals)*
+
+:::
+
+Now let's compare with the plug-in normal-approximation variance formula from [Inference for Complicated Summaries](../decks/chapter-inference-for-complicated-summaries-slides.html),
+$$
+\widehat{\Var}\cb*{\sum_{w,x}\hat\alpha(w,x)\hat\mu(w,x)} \approx \sum_{w,x} \hat\alpha(w,x)^2 \frac{\hat\sigma^2(w,x)}{N_{wx}},
+$$
+which drops the non-negative between-stratum term coming from the randomness of the weights $\hat\alpha(w,x)$.
+
+```{r}
+#| label: normal-overlay-raw-and-1
+#| layout-ncol: 2
+#| echo: true
+grid = expand_grid(w = c(0, 1), x = x)
+ww = grid$w;  xx = grid$x
+
+Vhat.raw = sum(alphahat.raw(ww, xx)^2 * sigmahat(ww, xx)^2 / Nwx(ww, xx))
+Vhat.1   = sum(alphahat.1(ww, xx)^2   * sigmahat(ww, xx)^2 / Nwx(ww, xx))
+
+plotx = seq(-40000, 10000, by = 25)
+normal.approx = data.frame(
+  x   = plotx,
+  raw = dnorm(plotx, mean = Deltahat.raw, sd = sqrt(Vhat.raw)),
+  one = dnorm(plotx, mean = Deltahat.1,   sd = sqrt(Vhat.1))
+)
+
+bootstrap.plot.raw + geom_line(aes(x = x, y = raw), data = normal.approx, color = "red") + boot.scales
+bootstrap.plot.1   + geom_line(aes(x = x, y = one), data = normal.approx, color = "red") + boot.scales
+```
+
+::: {#exr-normal-intervals .callout-exercise}
+1. Based on the red normal curves overlaid on the bootstrap histograms above, does ignoring the random-weights variance term noticeably underestimate the spread of $\hat\Delta_{\text{raw}}$ or $\hat\Delta_1$ here? (Yes or No, plus a sentence explaining how you tell.)
+2. Using your `alphahat.0` and `alphahat.all` from @exr-calc, compute normal-approximation 95% confidence intervals ($\pm 1.96\sqrt{\hat V}$) for $\Delta_0$ and $\Delta_{\text{all}}$ and compare their endpoints to `bootstrap.interval.0` and `bootstrap.interval.all`.
+:::
+
+::: {#ans-exr-normal-intervals .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: normal-intervals-starter
+#| eval: false
+#| echo: true
+Vhat.0   = sum(alphahat.0(ww, xx)^2   * sigmahat(ww, xx)^2 / Nwx(ww, xx))
+Vhat.all = sum(alphahat.all(ww, xx)^2 * sigmahat(ww, xx)^2 / Nwx(ww, xx))
+```
+
+1. *(Yes/No and one-sentence explanation)*
+2. *(normal-approximation 95% intervals and comparison)*
+
+:::
+
+::: {#exr-bonferroni-looks .callout-exercise}
+Suppose a report presents confidence intervals for **all four** summaries ($\Delta_{\text{raw}}, \Delta_0, \Delta_1, \Delta_{\text{all}}$) at once, and we want at least a $95\%$ chance that *every* reported interval covers its target simultaneously.
+
+1. Using [Homework 1's union bound](homework-conditioning.html#exr-union-bound), what individual confidence level $1 - \alpha_{\text{each}}$ (and normal multiplier `qnorm(1 - alpha.each / 2)` in place of $1.96$) guarantees simultaneous miscoverage at most $5\%$ across all four intervals, without assuming the four estimators are independent?
+2. Now suppose an investigator plans to check one summary's interval twice—once mid-survey at $n = 1{,}000$ and again at the end of data collection at $n = 2{,}271$—and wants at least a $95\%$ chance that *both* looks cover the true parameter simultaneously. What individual confidence level and normal multiplier at each look guarantee that?
+:::
+
+::: {#ans-exr-bonferroni-looks .callout-answer .callout-note title="Answer"}
+
+1. *(individual confidence level and normal multiplier for 4 simultaneous intervals)*
+2. *(individual confidence level and normal multiplier for 2 sequential looks)*
+
+:::
+
+---
+
+# Part 2: Simulating a Conditionally Randomized Experiment
+
+Now let's bring fake-data simulation into causal inference, working with the campaign-donation pilot study from [Conditionally Randomized Experiments](../decks/chapter-conditional-randomization-slides.html). We have a list of $m = 1{,}000$ potential donors and want to estimate the effect of contacting them by [phone ($w = 1$)]{.groupb} rather than [email ($w = 0$)]{.groupa}:
+$$
+\text{ATE} = \frac{1}{m}\sum_{j=1}^m \cb*{\ingroupb{y_j(1)} - \ingroupa{y_j(0)}}.
+$$
+To simulate a conditionally randomized experiment, we go in three explicit stages—and we will reuse this exact simulator later in [Homework 7](homework-estimating-average-treatment-effects.html) when we move to nonsaturated regression models!
+
+### Step 0: Make Up the Population of Potential Outcomes *(Once)*
+
+Each person $j$ in the population has an age $x_j \in \{20, 30, 40, 50\}$ and two potential outcomes $y_j(0), y_j(1)$. We generate this population *once* and hold it fixed across all simulated experiments:
+
+```{r}
+#| label: finance-potential-outcome-population
+#| echo: true
+m.po = 1000
+set.seed(1)
+x.po = sample(c(20, 30, 40, 50), m.po, replace = TRUE)
+make.y = function(w) (2 + 10 * ((x.po - 20) / 30 + w * sqrt((x.po - 20) / 30))) * runif(m.po, min = 0, max = 2)
+
+po.pop = data.frame(x = x.po, y0 = make.y(0), y1 = make.y(1))
+ate = mean(po.pop$y1 - po.pop$y0)
+```
+
+### Step 1 & Step 2: Sample Without Replacement, Then Conditionally Randomize
+
+In **Step 1**, we sample $n = 200$ people without replacement from `po.pop`. In **Step 2**, for each sampled person $i$, we flip an independent coin with age-dependent treatment probability
+$$
+\pi(x) = \frac{1}{1 + \exp\{-(x - 30)/8\}}
+$$
+and observe the realized outcome $Y_i = Y_i(W_i)$:
+
+```{r}
+#| label: finance-one-study
+#| echo: true
+n.po = 200
+pi.fun = function(x) 1 / (1 + exp(-(x - 30) / 8))
+
+set.seed(1)
+J.one = sample(1:m.po, n.po, replace = FALSE)
+po.sam = po.pop[J.one, ]
+W.one = rbinom(n.po, 1, pi.fun(po.sam$x))
+sam.one = data.frame(w = W.one, x = po.sam$x, y = ifelse(W.one == 1, po.sam$y1, po.sam$y0))
+```
+
+::: {.panel-tabset}
+### Step 0: Population Potential Outcomes
+```{r}
+#| label: po-tab-step0
+#| fig-width: 9
+plotX.po = function(X, W, sep = 1.5) X + sep * (2 * W - 1)
+po.scatter = function(data, W = rep(-1, nrow(data)), size = 2, alpha = 0.2, shape = 21) {
+  data$fill0 = ifelse(W == 0, groupa, NA)
+  data$fill1 = ifelse(W == 1, groupb, NA)
+  data$jx = runif(nrow(data), min = -1, max = 1) |> with_seed(1)
+  ggplot(data) +
+    geom_point(aes(x = plotX.po(x, 0) + jx, y = y0, fill = I(fill0)),
+               color = groupa, alpha = alpha, size = size, shape = shape) +
+    geom_point(aes(x = plotX.po(x, 1) + jx, y = y1, fill = I(fill1)),
+               color = groupb, alpha = alpha, size = size, shape = shape) +
+    geom_segment(aes(x = plotX.po(x, 0) + jx, xend = plotX.po(x, 1) + jx, y = y0, yend = y1),
+                 alpha = 0.05, linewidth = 0.02)
+}
+po.scales = list(
+  scale_x_continuous(breaks = c(20, 30, 40, 50), labels = c("20s", "30s", "40s", "50s"), expand = c(0, 0)),
+  scale_y_continuous(breaks = c(0, 5, 10, 15), labels = scales::label_dollar(prefix = "$")),
+  coord_cartesian(xlim = c(15, 55), ylim = c(0, 15)),
+  guides(fill = "none", color = "none")
+)
+po.pop |> po.scatter() + po.scales
+```
+
+### Step 1: Sampled Potential Outcomes
+```{r}
+#| label: po-tab-step1
+#| fig-width: 9
+po.sam |> po.scatter() + po.scales
+```
+
+### Step 2: Realized Outcomes After Randomization
+```{r}
+#| label: po-tab-step2
+#| fig-width: 9
+po.sam |> po.scatter(W.one) + po.scales
+```
+:::
+
+## Identification of the ATE and ATT
+
+In [Conditionally Randomized Experiments](../decks/chapter-conditional-randomization-slides.html), we showed that under uniform sampling + conditional randomization $W_i \mid X_i, Y_i(\cdot) \sim \text{Bernoulli}\{\pi(X_i)\}$, the conditional mean of the realized outcome identifies the within-age mean potential outcome:
+$$
+\mu(w,x) = \E[Y_i(W_i) \mid W_i = w, X_i = x] = \E[Y_i(w) \mid X_i = x] = \frac{1}{m_x}\sum_{j:x_j=x} y_j(w),
+$$
+and averaging $\mu(1, X_i) - \mu(0, X_i)$ over $X_i$ gives $\Delta_{\text{all}} = \E[\mu(1, X_i) - \mu(0, X_i)] = \text{ATE}$. On that slide, we left the **average treatment effect on the treated** ($\text{ATT} = \E[Y_i(1) - Y_i(0) \mid W_i = 1]$) for homework!
+
+::: {.callout-tip collapse="true"}
+### Helpful Identity for Conditioning on $W_i = 1$
+For any random variable $Z$ and binary $W_i \in \{0, 1\}$ with $\P(W_i = 1) > 0$, iterated expectations gives
+$$
+\E[Z \mid W_i = 1] = \frac{\E[Z \, 1_{=1}(W_i)]}{\P(W_i = 1)}.
+$$
+:::
+
+::: {#exr-att-conditional-randomization .callout-exercise}
+Assume $0 < \pi(x) < 1$ at every age $x$ in the population, and write $\tau_j = y_j(1) - y_j(0)$.
+
+1. Use the identity in the tip above and iterated expectations conditioning on $(W_i, X_i)$ and $X_i$ to prove that $\text{ATT} = \Delta_1 = \E[\mu(1, X_i) - \mu(0, X_i) \mid W_i = 1]$.
+2. Show further that in a conditionally randomized experiment, $\text{ATT}$ equals the $\pi(x_j)$-weighted population average of individual effects,
+$$
+\text{ATT} = \frac{1}{m}\sum_{j=1}^m \frac{\pi(x_j)}{\bar\pi}\tau_j \qfor \bar\pi = \frac{1}{m}\sum_{j=1}^m \pi(x_j).
+$$
+:::
+
+::: {#ans-exr-att-conditional-randomization .callout-answer .callout-note title="Answer"}
+
+1. *(proof that $\text{ATT} = \E[\mu(1, X_i) - \mu(0, X_i) \mid W_i = 1]$)*
+2. *(proof that $\text{ATT} = \frac{1}{m}\sum_{j=1}^m \frac{\pi(x_j)}{\bar\pi}\tau_j$)*
+
+:::
+
+## Writing the Experiment Simulator and Checking Saturated Estimators
+
+::: {#exr-simulate-conditional-experiment .callout-exercise}
+1. Write a function `sample.and.randomize(po.pop, n, pi.fun, replications = 1000)` that repeats Steps 1 and 2 `replications` times and returns a list of `replications` observed data frames `data.frame(w, x, y)`.
+2. Across $1{,}000$ simulated experiments of size $n = 200$, compute the **saturated** cell-mean estimators $\hat\Delta_{\text{all}}$ and $\hat\Delta_1$ (alongside the unadjusted raw difference $\hat\Delta_{\text{raw}}$), plot the sampling distributions of $\hat\Delta_{\text{all}}$ and $\hat\Delta_1$ against `ate` and `att`, and report the coverage of the normal-approximation 95% confidence interval $\hat\Delta_{\text{all}} \pm 1.96\sqrt{\widehat{\Var}(\hat\Delta_{\text{all}})}$ from Part 1.
+:::
+
+::: {#ans-exr-simulate-conditional-experiment .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: simulate-conditional-starter
+#| eval: false
+#| echo: true
+att = mean((po.pop$y1 - po.pop$y0) * pi.fun(po.pop$x) / mean(pi.fun(po.pop$x)))
+
+sample.and.randomize = function(po.pop, n, pi.fun, replications = 1000) {
+  1:replications |> map(function(.) {
+    # Step 1: sample `n` rows without replacement from `po.pop`
+    # Step 2: draw `W` with probability `pi.fun(x)` and form observed `y`
+    ...
+  })
+}
+
+set.seed(1)
+po.samples = sample.and.randomize(po.pop, n.po, pi.fun, replications = 1000)
+
+# Compute saturated Deltahat.all, Deltahat.1, and 95% normal-interval coverage for ate
+```
+
+1. *(briefly verify that $\hat\Delta_{\text{raw}}$ is biased while saturated $\hat\Delta_{\text{all}}$ and $\hat\Delta_1$ center on `ate` and `att`)*
+2. *(plots and 95% interval coverage for `ate`)*
+
+:::
+
+## Inverse-Probability Weighting Without Least Squares
+
+In a conditionally randomized experiment, we *know* the randomization probability $\pi(x)$ that generated $W_i$. You don't need least squares to adjust for covariate shift when $\pi(x)$ is known: weighting each treated observation by $\gamma(1, X_i) = 1/\pi(X_i)$ and each control observation by $\gamma(0, X_i) = 1/\{1 - \pi(X_i)\}$ rebalances the age distribution directly.
+
+Compare two pure weighting estimators of the ATE:
+$$
+\begin{aligned}
+\hat\theta_0 &= \frac{1}{n}\sum_{i=1}^n 1_{=1}(W_i)\frac{Y_i}{\pi(X_i)} - \frac{1}{n}\sum_{i=1}^n 1_{=0}(W_i)\frac{Y_i}{1 - \pi(X_i)}, \\
+\hat\theta_1 &= \frac{\sum_{i=1}^n 1_{=1}(W_i) Y_i / \pi(X_i)}{\sum_{i=1}^n 1_{=1}(W_i) / \pi(X_i)} - \frac{\sum_{i=1}^n 1_{=0}(W_i) Y_i / \{1 - \pi(X_i)\}}{\sum_{i=1}^n 1_{=0}(W_i) / \{1 - \pi(X_i)\}}.
+\end{aligned}
+$$
+Notice the difference: $\hat\theta_0$ (Horvitz–Thompson) divides by $n$, where the weights have *expected* sum $n$ in each group, while $\hat\theta_1$ (normalized / Hájek IPW) normalizes by the realized sum of weights in each group.
+
+::: {#exr-unbiased-ipw-estimator .callout-exercise}
+1. Exactly one of $\hat\theta_0$ and $\hat\theta_1$ is *unbiased* for the ATE at finite $n$. Which one? Prove that it is unbiased using iterated expectations and the indicator trick.
+2. On your $1{,}000$ simulated experiments `po.samples` from @exr-simulate-conditional-experiment, compute $\hat\theta_0$ and $\hat\theta_1$ and compare their means and standard deviations against the saturated cell-mean estimator $\hat\Delta_{\text{all}}$. Which estimator is noisier here, and why?
+:::
+
+::: {#ans-exr-unbiased-ipw-estimator .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: known-ipw-starter
+#| eval: false
+#| echo: true
+ipw.draws = po.samples |> map(function(s) {
+  g = ifelse(s$w == 1, 1 / pi.fun(s$x), 1 / (1 - pi.fun(s$x)))
+  data.frame(
+    theta0 = ...,
+    theta1 = ...
+  )
+}) |> bind_rows()
+```
+
+1. *(which estimator is unbiased, and proof)*
+2. *(means and standard deviations of $\hat\theta_0$, $\hat\theta_1$, and $\hat\Delta_{\text{all}}$, plus explanation)*
+
+:::
+
+::: {#exr-ate-approximate .callout-exercise}
+*Extra Credit*. Using the linear ratio approximation from [Homework 6](homework-06.html), explain in three or four sentences why $\hat\theta_1$ is nearly unbiased for large $n$ even though it is a ratio of random sums.
+:::
+
+::: {#ans-exr-ate-approximate .callout-answer .callout-note title="Answer"}
+
+*(your explanation here)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-calibration-for-complex-summaries.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

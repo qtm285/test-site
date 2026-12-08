@@ -2042,16 +2042,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../chapters/chapter-bootstrap.html" class="pagination-link" aria-label="Calibrating Interval Estimates using the Bootstrap">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Calibrating Interval Estimates using the Bootstrap</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../part1-moments.html" class="pagination-link" aria-label="1.2 Moments and approximate calibration">
-        <span class="nav-page-text">1.2 Moments and approximate calibration</span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../readers/decks/chapter-bootstrap-slides.html" class="pagination-link" aria-label="Calibrating Interval Estimates using the Bootstrap"><span aria-hidden="true">←</span> <span class="nav-page-text">Calibrating Interval Estimates using the Bootstrap</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../chapters/chapter-getting-away-from-bespoke-sampling-distributions.html" class="pagination-link" aria-label="Getting Away from Bespoke Sampling Distributions**"><span class="nav-page-text">Getting Away from Bespoke Sampling Distributions**</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> <!-- /content -->
 
@@ -3548,7 +3540,465 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-bootstrap.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+ready: true
+title: "Homework: Bootstrap"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+tlda-classroom-assignment: "week3-homework"
+format: html
+withhold-solutions: true
+code-annotations: below
+resources:
+  - shared/ga-turnout.qmd
+---
+
+```{r}
+#| label: class-library
+#| cache: false
+#| include: false
+library.files = sort(list.files("shared/qtm285base/R", pattern = "[.][Rr]$", full.names = TRUE))
+if (!length(library.files)) stop("class library missing at shared/qtm285base/R")
+for (f in library.files) source(f)
+
+# Run the shared Georgia simulation with its homework settings.
+qtm285_homework = TRUE
+ga.code = knitr::purl(text = readLines("shared/ga-turnout.qmd"), documentation = 0,
+                      quiet = TRUE, envir = environment())
+eval(parse(text = ga.code), envir = environment())
+```
+{{< include shared/shared-style.qmd >}}
+
+::: {.callout-note}
+## A note on the assignment
+
+I wrote this homework while I was pretty burned out. I asked an AI agent to assemble some exercises I'd written in previous years and add a couple new ones. I revised the new ones and assumed the old ones had been reproduced faithfully; they weren't 100%, and that is on me. I'm sorry for the confusion.
+
+Two clarifications:
+
+- `x` is just a different survey response, in this case whether the voter is Black or non-Black. There were multiple responses to the survey. We will come back to this later in the semester where we consider how turnout varies between different groups of voters.
+- The assignment asks for a Clopper–Pearson interval. I intended the centered Binomial interval we used in class. What is this Clopper-Pearson thing? Recall from the previous homework that coverage with an estimated proportion is imperfect. But you can calculate exactly how imperfect it will be. Clopper–Pearson uses a technique called *test inversion* to adjust for this; as a result, you get perfectly calibrated interval estimates.^[Here “perfect” means coverage of at least 95%. Each tail is kept as close to 2.5% as the discrete distribution permits without exceeding it; the available tail probabilities move in jumps.] If you are interested in this topic, there is an extra credit opportunity to do a little writing on it. Let me know.
+
+The questions below are the assignment you received. The coverage solution compares all three methods: the centered Binomial interval, the bootstrap interval, and Clopper–Pearson. The Tip callouts and code annotations are help for working through the solutions.
+:::
+
+The support code loads a simulated Georgia voter population into `pop`. Its binary turnout response is `y`. The population size is `m`. The indices `J` draw our sample of size `n = 625`; `X = x[J]` and `Y = y[J]` are the sample responses.
+
+```{r}
+#| label: ga-turnout-summary
+#| echo: true
+cat("Population frequency θ =", round(mean(y), 3), "\n")
+cat("Sample frequency   θ̂ =", round(mean(Y), 3), "\n")
+cat("Sample size n =", n, "\n")
+cat("Population size m =", m, "\n")
+```
+
+::: {#exr-hw3-sample .callout-exercise}
+Draw a fresh sample of size $n$ from `pop`, save it as `sam`, and plot the sampled values of `x` and `y`. Because both variables are binary, jitter the points so that repeated observations do not sit exactly on top of one another.
+:::
+
+::: {#ans-exr-hw3-sample .callout-answer .callout-note title="Answer"}
+
+```r
+J.sample = integer(0) # draw n row indices from the population       #<1>
+sam = pop[0, ] # select those rows from pop                          #<2>
+
+ggplot(sam)
+  # plot y against x, jittering overlapping points                   #<3>
+```
+
+:::
+
+## Bootstrap vs. Binomial
+
+In class, we argued that for a binary response, the bootstrap sampling distribution of the sample frequency $\hat\theta$ *is* our plug-in Binomial estimate of the sampling distribution: the distribution of the frequency of ones in $n$ draws, with replacement, from a 'population' where that frequency is $\hat\theta$---our sample. Let's confirm that empirically in our Georgia turnout poll, where `Y` is our sample of $n=625$ responses.
+
+::: {#exr-hw3-1 .callout-exercise}
+Draw 10,000 samples from the bootstrap sampling distribution of $\hat\theta$. Plot them as a bar plot, and overlay the plug-in Binomial estimate---the probabilities $\hat P(\hat\theta = s/n) = \binom{n}{s}\hat\theta^s(1-\hat\theta)^{n-s}$, which you can get from `dbinom(0:n, n, mean(Y))`. Do they agree?
+:::
+
+::: {.callout-tip}
+### Functional programming: put the repeated thing on the left
+
+This starter counts to 10,000 and then throws the count away --- nothing inside the braces
+uses `.`. The book writes the same repetition by repeating the sample instead of a counter,
+and by giving each of the two operations a name.
+
+```r
+resample  = function(Y) Y[sample(seq_along(Y), length(Y), replace = TRUE)]
+estimator = function(Y) mean(Y)
+
+bootstrap.samples = rep(list(Y), 10000) |> map(resample) |> map_vec(estimator)
+```
+
+`rep(list(Y), 10000)` is ten thousand copies of the sample, `resample` draws once from a
+sample, `estimator` turns a sample into a number. Either form answers the exercise. The
+second one lets you call `resample(Y)` by itself to see what one bootstrap sample looks
+like, and its `estimator` is the same function you would apply to the real sample ---
+which is the point being made about $\hat\theta$. See
+[Repeating is looping](chapter-programming-reference.qmd#repeating-is-looping).
+:::
+
+::: {#ans-exr-hw3-1 .callout-answer .callout-note title="Answer"}
+
+```r
+bootstrap.samples = 1:10000 |> map_vec(function(.) {
+  NA_real_ # draw one sample from the bootstrap sampling distribution   #<1>
+})
+
+ggplot() +
+  geom_bar(aes(x=na.omit(bootstrap.samples), y=after_stat(prop)), alpha=.3) +
+  geom_line(aes(x=(0:n)/n, y=dbinom(0:n, n, mean(Y)))) +
+  xlim(.6, .8)
+```
+
+:::
+
+## Coverage: How Many Bootstrap Reps Do You Need?
+
+The bootstrap gives us a confidence interval by simulating the sampling distribution of our estimate. But the simulation is itself a random draw—we only take a finite number of bootstrap samples. If we take too few, the interval we calibrate will be noisy, and its coverage might fall short of the 95% we promise. How many bootstrap reps are enough?
+
+We can check this in a setting where we know the right answer. For a binary response, the exact sampling distribution of the sample frequency $\hat\theta$ is Binomial, so we can compute an exact 95% confidence interval (the Clopper–Pearson interval) and compare it to the bootstrap interval.
+
+### Binary case
+
+Our Georgia turnout population `y` has true frequency $\theta = `r round(mean(y), 3)`$. Draw 500 fresh samples of size $n=625$ from this population. For each sample, compute two intervals:
+
+1. The exact Binomial 95% interval (Clopper–Pearson). In R, `binom.test(s, n)$conf.int` returns it.
+2. A bootstrap 95% interval using your `bootstrap.interval` function with $B$ bootstrap reps.
+
+First use $B=1000$. Compute the coverage of both the exact interval and the bootstrap interval across the same 500 samples, and report the two numbers. They should agree up to simulation noise.
+
+Then do this for several values of $B$: 10, 30, 100, 300, 1000, 3000. For each $B$, compute the fraction of the 500 samples whose bootstrap interval contains $\theta$. Plot that coverage fraction against $B$ on a log scale. Add a horizontal line at 0.95.
+
+What do you see? How many bootstrap reps are needed before the bootstrap's coverage matches the exact interval's?
+
+::: {#exr-hw3-coverage-binary .callout-exercise}
+#### Part A – Binary coverage vs bootstrap reps
+
+Before writing the function, use $B=1000$ to calculate the exact-interval coverage and bootstrap-interval coverage across the same 500 polls. Report both, and confirm that they agree up to simulation noise.
+
+Then write a function `coverage.vs.reps` that takes a population vector `y`, a sample size `n`, a vector of bootstrap‑rep counts `reps`, and the number of simulated polls `N`. It should return a data frame with columns `reps` and `coverage` giving the fraction of intervals that contain the true population mean for each rep count.
+
+Use it to produce the plot described above.
+
+```r
+coverage.vs.reps = function(y, n, reps = c(10, 30, 100, 300, 1000, 3000), N = 500) {
+  # your code here
+}
+```
+
+::: {.callout-tip collapse="true"}
+### Hint
+Loop over `reps`. For each rep count $B$, loop over `N` polls. Inside that loop:
+- Draw a fresh sample from `y`.
+- Compute the exact Binomial interval with `binom.test`.
+- Compute the bootstrap interval using `bootstrap.interval` but with only $B$ bootstrap draws (you'll need to modify `bootstrap.interval` to accept a `reps` argument).
+- Record whether each interval contains `mean(y)`.
+- Average over the `N` polls to get coverage for this $B$.
+:::
+
+#### Part B – Convergence rate
+
+Look at the plot. Does coverage approach 0.95 from below, from above, or does it oscillate? About how many bootstrap reps are needed to get within 0.005 of the target coverage (i.e., coverage between 0.945 and 0.955)?
+
+Now repeat the same experiment with a different population frequency, say $\theta = 0.2$. Does the answer change?
+:::
+
+::: {#ans-exr-hw3-coverage-binary .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Checking Coverage in the Vote-History Example
+
+Where the bootstrap earned its keep in class was the *categorical* response: vote history, the number of the last 5 elections each person voted in. There's no nice parametric form for the sampling distribution of its mean, so we bootstrapped instead. Here's the population and sample from class: `h` is vote history for everyone in Georgia, and `H` is what we observe for the $n=625$ people in our turnout sample.
+
+```{r}
+#| label: hw3-vote-history-setup
+#| echo: true
+set.seed(42)
+h = rep(NA, m)
+h[y == 1] = rbinom(sum(y == 1), size = 5, prob = 0.7)  # voters average ~3.5
+h[y == 0] = rbinom(sum(y == 0), size = 5, prob = 0.3)  # non-voters average ~1.5
+mu = mean(h)
+
+H = h[J]
+```
+
+Our point estimate of the population's average vote history $\mu = `r round(mean(h), 3)`$ is the sample mean $\bar H = `r round(mean(h[J]), 3)`$, and we calibrate an interval around it using the bootstrap: give it arms spanning the middle 95% of its bootstrap sampling distribution. The 95% is a claim about repeated polling: if we ran our poll over and over, drawing a fresh sample each time and calibrating a fresh interval from it, about 95% of those intervals would contain $\mu$. In real life we can't check that claim---we get one sample, and we don't know $\mu$. In our simulation we can.
+
+::: {#exr-hw3-2a .callout-exercise}
+### Part A
+Write a function `bootstrap.interval` that takes a sample---any numeric vector, e.g. `H`---and returns a 95% confidence interval for the corresponding population mean, calibrated using the bootstrap. It should return a vector of length 2: the lower and upper bounds. Use the function `width` from our shared code to choose the interval's width. Report the interval you get for the sample `H`.
+:::
+
+::: {.callout-tip}
+### Functional programming: the same shape inside a function
+
+The counter is unused here too, and the pipeline fits inside the function without changing
+its signature.
+
+```r
+bootstrap.interval = function(H, reps = 1000) {
+  H.bar = mean(H)
+  resample = function(H) H[sample(seq_along(H), length(H), replace = TRUE)]
+  boot.means = rep(list(H), reps) |> map(resample) |> map_vec(mean)
+  w = width(boot.means, center = H.bar)
+  c(H.bar - w/2, H.bar + w/2)
+}
+```
+
+What this buys is the next exercise. `bootstrap.interval` is one named operation on a
+sample, so Part B can repeat it over a thousand polls without the bootstrap appearing
+there at all. See
+[Interval estimators and coverage](chapter-programming-reference.qmd#interval-estimators-and-coverage).
+:::
+
+::: {#ans-exr-hw3-2a .callout-answer .callout-note title="Answer"}
+
+```r
+bootstrap.interval = function(H, reps = 1000) {
+  n = length(H)
+  H.bar = mean(H)
+  boot.means = 1:reps |> map_vec(function(.) {
+    NA_real_ # draw one sample from the bootstrap sampling distribution of the mean  #<1>
+  })
+  w = NA_real_ # calibrate a width using boot.means                                  #<2>
+  c(H.bar - w/2, H.bar + w/2)
+}
+bootstrap.interval(H)
+```
+
+:::
+
+::: {#exr-hw3-2b .callout-exercise}
+### Part B
+Now run the poll over and over. Draw 1000 samples of size $n=625$ with replacement from the population `h`. For each one, calibrate an interval using your function from Part A. What fraction of your 1000 intervals contain $\mu$? Is it close to 95%?
+
+This computation takes a minute---you're drawing a thousand bootstrap samples for each of a thousand polls. That's not a mistake. Each poll gets its own sample, so it has to get its own bootstrap: the width is calibrated fresh, from that poll's sample, every time. That's what checking a coverage claim costs.
+:::
+
+::: {.callout-tip}
+### Functional programming: two repetitions, one of them visible
+
+The population is what the outer repetition repeats, so `h` goes on the left.
+
+```r
+draw.sample = function(h) h[sample(seq_along(h), size = n, replace = TRUE)]
+
+covers = rep(list(h), 1000) |>
+  map(draw.sample) |>
+  map_vec(function(H) {
+    interval = bootstrap.interval(H)
+    interval[1] <= mu & mu <= interval[2]
+  })
+
+mean(covers)
+```
+
+Read it as three steps: run the poll a thousand times, calibrate an interval from each
+poll, check whether each one caught `mu`. The bootstrap is real and runs a thousand times
+per poll, and it does not appear in this pipeline, because it lives inside
+`bootstrap.interval`. That is what Part A's function bought.
+
+One thing to expect if you convert a seeded calculation: the two forms draw the same random
+numbers in a different order, because `map(draw.sample)` finishes all thousand polls before
+any interval is calibrated. The coverage you get will be the same to within simulation
+error, and the individual numbers will not be identical.
+:::
+
+::: {#ans-exr-hw3-2b .callout-answer .callout-note title="Answer"}
+
+```r
+covers = 1:1000 |> map_vec(function(.) {
+  NA # draw a sample of size n from the population h    #<1>
+  # calibrate an interval from it                    #<2>
+  # does the interval contain mu?                    #<3>
+})
+mean(covers)
+```
+
+:::
+
+::: {#exr-hw3-coverage-nonbinary .callout-exercise}
+### Part C – Nonbinary convergence
+
+Repeat the convergence experiment for the vote-history variable `h`. For each value $B = 10, 30, 100, 300, 1000, 3000$, draw 500 fresh samples of size $n=625$ from `h`, calibrate a bootstrap interval using $B$ bootstrap draws, and record the fraction of intervals that contain the population mean `mean(h)`. Plot coverage against $B$ on a log scale and add a horizontal line at 0.95.
+
+Does the nonbinary case need more bootstrap reps than the binary case to achieve stable coverage? Explain what you see.
+
+```r
+nonbinary.coverage = coverage.vs.reps(
+  y = h,
+  n = n,
+  reps = c(10, 30, 100, 300, 1000, 3000),
+  N = 500
+)
+
+# plot nonbinary.coverage                                            #<1>
+```
+:::
+
+::: {#ans-exr-hw3-coverage-nonbinary .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Think, Don't Calculate
+
+You can answer everything in this section without computing anything. Find the right way to look at it, and the answer reads off.
+
+Here are the sampling distributions of the sample frequency $\hat\theta$ for two polls, each based on a sample of size $n=25$ drawn with replacement. On the left, the population frequency is $\theta = 0.1$. On the right, it's $\theta = 0.9$.
+
+```{r}
+#| label: fig-hw3-mirror
+#| layout-ncol: 2
+#| fig-width: 5
+#| fig-cap:
+#|   - "θ = 0.1"
+#|   - "θ = 0.9"
+#| fig-alt:
+#|   - "Binomial sample-frequency probabilities for population frequency 0.1, concentrated near zero."
+#|   - "Binomial sample-frequency probabilities for population frequency 0.9, concentrated near one---the left plot flipped around one half."
+n.mirror = 25
+scale.mirror = list(scale_x_continuous(limits=c(-.05, 1.05), breaks=seq(0, 1, by=.2)),
+                    scale_y_continuous(limits=c(0, .28)),
+                    labs(x='', y=''))
+ggplot() +
+  geom_col(aes(x=(0:n.mirror)/n.mirror, y=dbinom(0:n.mirror, n.mirror, .1)),
+           fill='blue', color='blue', linewidth=.1, alpha=.2, width=1/n.mirror) +
+  scale.mirror
+ggplot() +
+  geom_col(aes(x=(0:n.mirror)/n.mirror, y=dbinom(0:n.mirror, n.mirror, .9)),
+           fill='blue', color='blue', linewidth=.1, alpha=.2, width=1/n.mirror) +
+  scale.mirror
+```
+
+These are perfect mirrors of each other.
+
+::: {#exr-hw3-3 .callout-exercise}
+#### Mirror Images
+Describe the precise sense in which that's true. Ideally, draw it. Then argue, as best you can, why this is the case.
+:::
+
+::: {.callout-tip collapse="true"}
+### Hint
+If $Z = 1_{=y}(Y)$, what is $1-Z$?
+:::
+
+::: {#ans-exr-hw3-3 .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-hw3-3b .callout-exercise}
+#### The Rolls You Keep
+Read the appendix on throwing rolls away at the end of this homework first. Roll a d12 and keep the roll only when it is one of $1,\ldots,10$.
+
+What is the distribution of a retained roll? Use symmetry to argue why each of the ten retained values has the same probability.
+:::
+
+::: {.callout-tip collapse="true"}
+### Hint
+Before the rejection rule, the d12 treats all twelve faces symmetrically. Does the rule that decides whether to retain a roll distinguish among any of the faces $1,\ldots,10$?
+:::
+
+::: {#ans-exr-hw3-3b .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-hw3-3c .callout-exercise}
+#### Shrinking Bars
+In class, when we compared sampling distributions at different sample sizes, the bars got shorter as the sample size grew---even though the distribution was getting *narrower*, which sounds like the bars should be getting taller. Somebody asked why, and it's an important point, so let's nail it down.
+
+Why do the bars get shorter? And what should we put on the y-axis instead, so that sampling distributions at different sample sizes come out at comparable heights---so we can lay them on the same axes and see what's actually changing?
+:::
+
+::: {#ans-exr-hw3-3c .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Calculating Sampling Distributions
+
+You're canvassing a street of $m=10$ houses, numbered 1 through 10, asking a Yes/No question. Unbeknownst to you, the people at houses 1, 2, 3, and 10 would say Yes and everyone else would say No. That's a frequency of $\theta = 2/5$, and the Yeses are neighbors: on a walk that loops from house 10 back to house 1, they're four in a row.
+
+Our usual scheme would be to roll the d10 $n$ times and knock on the doors it names. The schemes below are different, and so are their sampling distributions. Both are small enough to calculate by hand: list every sample the scheme can produce, work out each one's probability, and tally up the values of your summary.
+
+::: {#exr-hw3-4 .callout-exercise}
+#### One Roll and a Walk
+Rolling the d10 over and over is tiring, so you roll it once. You knock at the house it names and at the next three houses up the street, wrapping around to house 1 if you run past house 10. That's a sample of size $n=4$.
+
+Calculate the sampling distribution of the number of Yeses you hear, and draw it as a bar plot. Then compare it to the sampling distribution for our usual scheme, four rolls of the d10---that's $\text{Binomial}(4, 2/5)$. Do the two schemes agree on the average number of Yeses? On how spread out it is? What is it about this street that makes them come out so different?
+:::
+
+::: {#ans-exr-hw3-4 .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-hw3-5 .callout-exercise}
+#### Splitting the Street
+You and a friend decide to split the work: you take houses 1 through 5, your friend takes houses 6 through 10. You each pick one house uniformly at random from your own half and knock. That's a sample of size $n=2$: your response $Y_1$ and your friend's $Y_2$.
+
+Calculate the sampling distribution of the number of Yeses $S = Y_1 + Y_2$. Then compare it to the one for two rolls of the d10 over the whole street---that's $\text{Binomial}(2, 2/5)$. Same mean? Same distribution? The two-stage derivation from class breaks somewhere when the halves are different like this. Where?
+:::
+
+::: {#ans-exr-hw3-5 .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## What Changes If You Change This
+
+The derivation had two stages, and each one needed something to be true. Stage 1 needed every roll sequence to be equally likely, so that adding them up was counting them. Stage 2 needed every response sequence with the same sum to carry the same probability, so that adding those was counting too. Change the setup and you can ask which of those two survives.
+
+::: {#exr-hw3-d12 .callout-exercise}
+#### The Only Die You Have Is A d12
+Ten voters, and no ten-sided die in the drawer. So you roll a twelve-sided one and agree that an $11$ or a $12$ counts as a $10$. Every call is still made the same way, independently of the ones before it.
+
+Which of the two stages still works, and what happens to the answer?
+:::
+
+::: {#ans-exr-hw3-d12 .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-hw3-third-answer .callout-exercise}
+#### A Third Answer
+Now suppose people can say Yes, No, or Undecided, and you're still after the number of Yeses.
+
+Which of the two stages still works?
+:::
+
+::: {#ans-exr-hw3-third-answer .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Appendix: Throwing Rolls Away
+
+The d12 has a fix, and it's the obvious one. Instead of counting an $11$ or a $12$ as a ten, roll again. Keep rolling until you get a number you can use.
+
+Every roll you keep is equally likely to be any of the ten, because the rule for throwing one away treats all ten usable faces alike---an $11$ and a $12$ go in the bin no matter who you were about to call. Conditional on being kept, symmetry therefore assigns probability $1/10$ to each retained face. So stage 1 is counting again, $\theta_1$ is the population frequency again, and the answer is the one we derived.
+
+This procedure is called *rejection sampling*: use a tool that gives one distribution, discard outcomes outside the target, and keep a draw whose retained distribution is the one you want.
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-bootstrap.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

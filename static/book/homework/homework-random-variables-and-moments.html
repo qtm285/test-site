@@ -2615,16 +2615,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../chapters/chapter-standard-deviation.html" class="pagination-link" aria-label="Chebyshev's Inequality and Variance">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Chebyshev’s Inequality and Variance</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../chapters/chapter-normal-approximation.html" class="pagination-link" aria-label="Normal Approximation">
-        <span class="nav-page-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Normal Approximation</span></span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../chapters/chapter-understanding-sampling-designs-beyond-independence.html" class="pagination-link" aria-label="Understanding Sampling Designs Beyond Independence**"><span aria-hidden="true">←</span> <span class="nav-page-text">Understanding Sampling Designs Beyond Independence**</span></a></div>
+  <div class="nav-page nav-page-next"><a href="./homework-random-variables-and-moments-solutions.html" class="pagination-link" aria-label="Homework — Random Variables, Moments, and the Standard Deviation"><span class="nav-page-text">Homework — Random Variables, Moments, and the Standard Deviation</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> <!-- /content -->
 
@@ -4120,7 +4112,907 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-random-variables-and-moments.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+ready: true
+title: "Homework — Random Variables, Moments, and the Standard Deviation"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+tlda-classroom-assignment: "week4-homework"
+format: html
+execute:
+  eval: true
+---
+```{r}
+#| label: class-library
+#| cache: false
+#| include: false
+library.files = sort(list.files("shared/qtm285base/R", pattern = "[.][Rr]$", full.names = TRUE))
+if (!length(library.files)) stop("class library missing at shared/qtm285base/R")
+for (f in library.files) source(f)
+```
+
+{{< include shared/shared-style.qmd >}}
+
+{{< include _submit-reminder.qmd >}}
+
+```{r}
+#| label: setup
+#| echo: false
+library(ggplot2)
+library(purrr)
+library(tidyverse)
+library(scales)
+theme_set(theme_minimal())
+```
+
+```{r}
+#| label: setup-latex-device
+#| echo: false
+if (knitr::is_latex_output()) {
+    knitr::opts_chunk$set(dev = "cairo_pdf")
+}
+theme_set(theme_minimal())
+```
+
+::: hidden
+$$
+\newcommand{\thetaprior}{\theta^{\text{prior}}}
+\newcommand{\nprior}{n^{\text{prior}}}
+\newcommand{\yprior}{y^{\text{prior}}}
+$$
+:::
+
+# The Rules
+
+We've been using the rules of probability and expectation all semester without ever writing them down. Here they are, against something we actually did: the two calls to the population $0,0,0,1$ from the chapter. Each row is a call sequence, colored by the pair of responses $(Y_1, Y_2)$ it produces: purple for $(0,0)$, pink for $(1,0)$, blue for $(0,1)$, and green for $(1,1)$.
+
+{{< include /chapters/moments-population.qmd >}}
+{{< include /chapters/moments-visuals.qmd >}}
+{{< include /chapters/moments-call-slices.qmd >}}
+
+```{r}
+#| label: rules-call-table
+#| echo: false
+#| results: asis
+means.call.table(c(0,0,0,1))
+```
+
+**Probabilities.** The rules are these.
+
+1. Nothing has negative probability.
+2. If you want to know the probability that one of two outcomes happens, add their probabilities.
+
+In notation,
+$$
+\begin{aligned}
+&P(X=x) \ge 0, \\
+&P(X=x \text{ or } X=x') = P(X=x) + P(X=x') \quad\text{ if }\quad x \ne x'.
+\end{aligned}
+$$
+
+What's the $x \ne x'$ thing about? Well, in the case that $x = x'$, if we said the probability that $X=1$ or $X=1$, that's just the probability that $X=1$. So that can't be two times the probability that $X=1$. That's obvious in this case. But sometimes people can get a little confused when they talk in more general terms. For example, they might talk about the probability that the total $Y_1+Y_2$ is at least one. Their way of thinking about that would be that it happens if $Y_1=1$ or if $Y_2=1$, and then they would go to sum those two probabilities. But when you think about it in terms of the table, what they're doing is summing the pink and green rows and then *adding it* to the sum of the blue and green rows. They're counting the green rows twice. That's making the same mistake:
+$$
+P(Y_1+Y_2 \ge 1) \ne P(Y_1=1) + P(Y_2=1).
+$$
+
+More generally, if you want to know whether anything in two sets of outcomes happens, you can add their probabilities if the sets are not overlapping. In the table, that says we can add the probabilities of the blue rows and the purple rows to get the probability of a blue or purple row. What we can't do is double count rows. And that can happen if you're not careful.
+
+So you can take any sets of outcomes and get the probability that one or the other of them is true, if those sets are not overlapping. The usual math terminology for nonoverlapping is *disjoint*, and we call this property of probabilities *disjoint additivity*.
+
+::: {#exr-rules-table .callout-exercise}
+### Reading the Table
+
+1. Add up the probabilities in the pink rows, first with replacement and then without. What event has that probability?
+2. Add up the probabilities in the pink rows and the green rows together. What event has that probability?
+3. Add up the probabilities in all the rows. What number do you get, and why?
+:::
+
+::: {#ans-exr-rules-table .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Expectations
+
+The expectation of $X$ is its probability-weighted average, $\operatorname{E}[X]=\sum_x xP(X=x)$. In the table, you'd get it by multiplying each row's value of $X$ by that row's probability and adding them up.
+
+Linearity says the expectation of a sum is the sum of the expectations, and constants come out in front:
+$$
+\operatorname{E}[aY+bZ] = a\operatorname{E}[Y]+b\operatorname{E}[Z].
+$$
+In the table, you could add a total column, the first-response column plus the second, and its expectation would be the two expectations added. This is true whether or not $Y$ and $Z$ are independent.
+
+Two things to remember.
+
+1. Adding a constant to a random variable moves its mean by that constant and leaves its spread alone.
+2. Multiplying by a constant $a$ multiplies the mean by $a$, the standard deviation by $|a|$, and the variance by $a^2$.
+
+::: {#exr-rules-constants .callout-exercise}
+### Shifts and Scales
+
+Here is the distribution of a random variable $Y$, with its mean marked.
+
+```{r}
+#| label: plot-shifts-y
+#| cache: false
+#| echo: false
+#| fig-width: 7
+#| fig-asp: 0.4
+shifts.center = .7
+shifts.y = shifts.center + rep(c(-1.5, -1, -.5, 0, .5, 1, 1.5),
+                               c(12, 24, 48, 72, 48, 24, 12))
+shifts.plot = function(values, xlim, breaks, title=NULL) {
+  spacing = min(diff(sort(unique(values))))
+  ggplot() +
+    geom_bar(aes(x=values, y=after_stat(prop)), width=.4*spacing, alpha=.2) +
+    with_annotations(values, dots=length(values), highlight.dots=0,
+                     vline.alpha=NA, dot.size=.7, unhighlighted.dot.alpha=.25,
+                     height=max(as.numeric(table(values)))/length(values),
+                     seed=default.seed) +
+    geom_vline(xintercept=mean(values), color=green, linewidth=1.5) +
+    scale_x_continuous(limits=xlim, breaks=breaks) +
+    labs(title=title) +
+    simplified.theme
+}
+shifts.plot(shifts.y, c(-1.75, 3.15), seq(-1.5, 3, .5))
+```
+
+Explain each of these in words and with a picture.
+
+1. What happens to the mean and the standard deviation when we add 3 to $Y$?
+2. What happens to them when we multiply $Y$ by 2? By $-2$? What happens to the variance?
+3. A constant $c$ is a random variable that is always equal to $c$. What are its mean and standard deviation?
+:::
+
+::: {.callout-tip collapse="true"}
+### Hint
+What does the distribution of a constant look like?
+:::
+
+::: {#ans-exr-rules-constants .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+**Indicators.** An indicator is one when something happens and zero when it doesn't. We used them in class to turn a probability into an expectation. We'll use one for each color in the table: $1_{\textcolor{#7756a8}{P}}$ is one in the purple rows, where both responses are zero; $1_{\textcolor{#06D6A0}{G}}$ in the green rows, where both are one; $1_{\textcolor{#EF476F}{R}}$ in the pink rows, where the first is one and the second zero; and $1_{\textcolor{#118AB2}{B}}$ in the blue rows, where the second is one and the first zero. An indicator only takes the values zero and one, so its probability-weighted average is the probability of its rows:
+$$
+\operatorname{E}[1_{\textcolor{#7756a8}{P}}] = 0\cdot P(\text{not purple}) + 1\cdot P(\text{purple}) = P(Y_1=0 \text{ and } Y_2=0),
+$$
+$9/16$ with replacement and $1/2$ without.
+
+::: {#exr-rules-indicators .callout-exercise}
+### Adding Indicators
+
+1. What values can $1_{\textcolor{#7756a8}{P}}+1_{\textcolor{#06D6A0}{G}}$ take, and in which rows is it one? What is it the indicator of?
+2. Take its expectation using linearity. What rule about probabilities did you just get back?
+3. Now take $1_{\textcolor{#EF476F}{R}}+1_{\textcolor{#06D6A0}{G}}$, the indicator that $Y_1=1$, plus $1_{\textcolor{#118AB2}{B}}+1_{\textcolor{#06D6A0}{G}}$, the indicator that $Y_2=1$. Is the sum still an indicator? Why or why not?
+:::
+
+::: {#ans-exr-rules-indicators .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Variances
+
+The variance of $X$ is the probability-weighted average of its squared distance from its mean, and the standard deviation is its square root. Write $Z=X-\operatorname{E}[X]$ for the centered version of $X$, so that $\operatorname{V}(X)=\operatorname{E}[Z^2]$. In the table, you'd get it by subtracting the mean from each row's value of $X$, squaring, and averaging those with the row probabilities. Shifts and scales are covered by the two things to remember above.
+
+**Independence.** Two random variables are independent when their joint probabilities are the products of their separate ones,
+$$
+P(Y_1=y_1 \text{ and } Y_2=y_2) = P(Y_1=y_1)P(Y_2=y_2).
+$$
+The two probability columns of the table differ on exactly this. Each response on its own is one with probability $1/4$ under either scheme. With replacement, the purple rows have probability $9/16 = \frac34 \cdot \frac34$, and every other color works out the same way: each joint probability is the product of the two marginal ones. Without replacement they are not. The purple rows have probability $1/2$ rather than $9/16$, and the green row is impossible rather than $1/16$, because a call that reaches our one person rules that person out for the second call.
+
+**Products.** The expectation of a product is the product of the expectations, and the same holds for functions of them:
+$$
+\operatorname{E}[f(Y_1)g(Y_2)] = \operatorname{E}[f(Y_1)]\operatorname{E}[g(Y_2)] \quad\text{ if }\quad Y_1 \text{ and } Y_2 \text{ are independent}.
+$$
+We use it on the centered responses $Z_i=Y_i-\operatorname{E}[Y_i]$. Those have mean zero, so the expectation of their product is
+$$
+\operatorname{E}[Z_1Z_2] = \operatorname{E}[Z_1]\operatorname{E}[Z_2] = 0 \times 0 \quad\text{ if }\quad Y_1 \text{ and } Y_2 \text{ are independent}.
+$$
+Without replacement that product has expectation $-1/16$ instead.
+
+**Variances of sums.** Squaring a sum of two things leaves two squares and two products, so
+$$
+\operatorname{V}(Y_1+Y_2) = \operatorname{E}[(Z_1+Z_2)^2]
+= \operatorname{E}[Z_1^2] + \operatorname{E}[Z_1Z_2] + \operatorname{E}[Z_2Z_1] + \operatorname{E}[Z_2^2].
+$$
+Linearity takes us this far under either sampling scheme. The two squares are the two variances. What is left are the two cross terms, and when the responses are independent those are $\operatorname{E}[Z_1]\operatorname{E}[Z_2] = 0 \times 0$, which leaves
+$$
+\operatorname{V}(Y_1+Y_2) = \operatorname{V}(Y_1) + \operatorname{V}(Y_2) \quad\text{ if }\quad Y_1 \text{ and } Y_2 \text{ are independent}.
+$$
+**Variances add** when the things being added are independent. And that's why. In the table that is $3/16+3/16=3/8$ with replacement. Without replacement each cross term is $-1/16$, and the variance of the total is $1/4$, which is smaller.
+
+# Variance when Sampling with Replacement
+
+{{< include /chapters/moments-sampling.qmd >}}
+
+::: {#exr-moments-die .callout-exercise}
+### Rolling a Die
+
+Roll a fair six-sided die $n$ times, independently. Let $Y_i$ be the number
+on roll $i$.
+
+1. Calculate $\operatorname{E}[Y_1]$ and $\operatorname{V}(Y_1)$.
+2. Calculate the mean and variance of the total $Y_1+\cdots+Y_n$.
+3. Calculate the mean and variance of the average $\bar Y$.
+:::
+
+::: {#ans-exr-moments-die .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-moments-bernoulli .callout-exercise}
+### Counting Ones
+
+Now let $Y_1\ldots Y_n$ be independent draws, each equal to one with
+probability $\theta$ and zero with probability $1-\theta$.
+
+1. Calculate $\operatorname{E}[Y_1]$ and $\operatorname{V}(Y_1)$.
+2. Calculate the mean and variance of the number of ones $Y_1+\cdots+Y_n$.
+3. Calculate the mean and variance of the proportion of ones $\bar Y$.
+:::
+
+::: {#ans-exr-moments-bernoulli .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Sampling Without Replacement
+
+When we talked about the [hypergeometric distribution](../chapters/chapter-sampling-without-replacement.qmd#exr-swor-n-calls), we got the distribution of a pair of responses when we sample without replacement from a binary population of any size. In [What's Common and What Isn't](../chapters/chapter-understanding-sampling-designs-beyond-independence.qmd#sec-marginalization) we did the special case of a population of size four. For a binary population $y_1 \ldots y_m$ with $m_0$ zeros and $m_1$ ones, $m>1$, these are the distributions of one response and of a pair.
+
+:::: columns
+::: {.column width=50%}
+$p$ | $Y_1$ 
+--|--
+$\frac{m_0}{m}$ | 0
+$\frac{m_1}{m}$   | 1 
+
+:::
+::: {.column width=50%}
+
+$p$ | $Y_1$ | $Y_2$ |
+--|--|--|--
+$\frac{m_0(m_0-1)}{m(m-1)}$  | 0 | 0 |
+$\frac{m_0m_1}{m(m-1)}$      | 0 | 1 |
+$\frac{m_0m_1}{m(m-1)}$      | 1 | 0 |
+$\frac{m_1(m_1-1)}{m(m-1)}$  | 1 | 1 |
+
+:::
+::::
+
+You can go ahead and cross out the $Y_1$ in the first table and write in $Y_i$,
+because this is the marginal distribution of every individual observation $Y_i$ when we draw a sample
+without replacement of *any size* $n$. You can cross out $Y_1$ and $Y_2$ in the second table and write in $Y_i$ and $Y_j$ for the same reason: it's the joint distribution of any pair $(Y_i, Y_j)$ for $i\neq j$ when we draw a sample without replacement of any size $n$. This makes them a lot more useful.
+ 
+To justify this, we can do a simple two-step thought experiment. We'll think of drawing a sample without replacement as the process of shuffling a deck of cards labeled 1 ... m,  then drawing the first $n$ cards off the top. Letting $J_1$ be what the first card says, $J_2$ what the second one says, and so on, our sample $Y_1 \ldots Y_n$ is $y_{J_1} \ldots y_{J_n}$. Here's our argument.
+
+1. No matter how many cards we're going to draw, the distribution of the first card is the same. Same with the first two cards. Thus, what we've written above is the marginal distribution of $Y_1$ and the joint distribution of  $(Y_1,Y_2)$ when we make any number of calls $n$.
+
+2. If we'd pulled off the first $n$ cards and then counted from the bottom instead of the top, we'd get the same distribution. They're shuffled, after all. So the marginal distributions of $Y_1$ and $Y_n$ are the same and so are the joint distributions of $(Y_1,Y_2)$ and $(Y_n,Y_{n-1})$. The same thing would be true if we went through our top $n$ cards in any order. Thus, the marginal distributions of $Y_i$ are the same for all $i$ and the joint distributions of $(Y_i,Y_j)$ are the same for all $i \neq j$. 
+
+We've left a column open in the second table for you to use if you'd like. The population mean is $\theta=m_1/m$, and the centered response is
+$$
+Z_i = Y_i - \theta = \begin{cases} -\theta & \text{if } Y_i = 0, \\ 1-\theta & \text{if } Y_i = 1. \end{cases}
+$$
+
+Now let's use this to calculate the variance of our sample proportion $\hat\theta=\frac{1}{n}\sum_{i=1}^{n}Y_i$. In the [chapter](../chapters/chapter-understanding-sampling-designs-beyond-independence.qmd#the-spread-of-the-sample-mean), we squared out $\frac1n\sum_i Z_i$ and took expectations. That left two kinds of term. The squares, $\operatorname{E}[Z_i^2]=\theta(1-\theta)$, the same for every call. And the cross terms, $\operatorname{E}[Z_iZ_j]$ for $i \ne j$. With replacement, the cross terms are zero. Without replacement, they aren't. We get them from the table above.
+
+Do either version of **The Cross Term** below.
+
+### The Easy Way
+
+Let's start by rewriting this expression 
+so it's a little easier to work with. Like this.
+
+$$ 
+\operatorname{E}[Z_iZ_j] = \operatorname{E}\left[ (Y_i - \operatorname{E}[Y_i])(Y_j - \operatorname{E}[Y_j]) \right] = \operatorname{E}[Y_i Y_j] - \operatorname{E}[Y_i]\operatorname{E}[Y_j]
+$$
+
+::: {.callout-tip collapse="true"}
+#### Proof of Equivalence
+To show that these two expressions are equivalent, 
+we 'multiply out'  $(Y_i - \operatorname{E}[Y_i])(Y_j - \operatorname{E}[Y_j])$ to
+get four terms, distribute the expectation and pull out constants, 
+and cancel some equal-and-opposite terms in the result.
+
+$$
+\begin{aligned}
+\operatorname{E}\left[ (Y_i - \operatorname{E}[Y_i])(Y_j - \operatorname{E}[Y_j]) \right] 
+&= \operatorname{E}\left[ Y_i Y_j - Y_i\operatorname{E}[Y_j] - Y_j\operatorname{E}[Y_i] + \operatorname{E}[Y_i]\operatorname{E}[Y_j] \right] \\
+&= \operatorname{E}\left[ Y_i Y_j \right] - \operatorname{E}\left[ Y_i\operatorname{E}[Y_j] \right] - \operatorname{E}\left[ Y_j\operatorname{E}[Y_i] \right] + \operatorname{E}\left[ \operatorname{E}[Y_i]\operatorname{E}[Y_j] \right] \\
+&= \operatorname{E}\left[ Y_i Y_j \right] - \operatorname{E}[Y_i]\operatorname{E}[Y_j] - \operatorname{E}[Y_j]\operatorname{E}[Y_i] + \operatorname{E}[Y_i]\operatorname{E}[Y_j] \\
+&= \operatorname{E}\left[ Y_i Y_j \right] - \operatorname{E}[Y_i]\operatorname{E}[Y_j]
+\end{aligned}
+$$
+
+:::
+
+What's nice about this second form is that using our tables above to calculate these expectations is easy.
+We actually have a column for $Y_i$ in our marginal table and can use the blank column in our joint table for $Y_i Y_j$.
+I'd like to ask you to calculate the thing, but since it'd probably take a little arithmetic to manipulate what you
+get into the form $-\frac{\theta(1-\theta)}{m-1}$ we need, I'm going to ask you to verify my calculation
+instead.
+
+::: {#exr-without-replacement-cross-term .callout-exercise}
+#### The Cross Term
+
+You can write out the joint probability table above in your solution, adding a column for $Y_1Y_2$.
+
+Using this equivalent form, and the tables above, show that the following identity is true.
+$$
+\operatorname{E}\left[ (Y_i - \operatorname{E}[Y_i])(Y_j - \operatorname{E}[Y_j]) \right] = \frac{m_1(m_1-1)}{m(m-1)}-\frac{m_1^2}{m^2}
+$$
+
+:::
+
+::: {#ans-exr-without-replacement-cross-term .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+Simplifying this into the form $-\frac{\theta(1-\theta)}{m-1}$ is a little bit of work. As usual, the trick is to give your two terms a common denominator and see what cancels. 
+
+I'll save you the trouble, but I'll 'fold' it like I usually do solutions, so if you'd like to try it on your own, you can without the solution staring you in the face. If you do just want to read it, expand the box by clicking on it.
+
+::: {.callout-tip collapse="true"}
+#### Simplifying our Cross-Term
+$$
+\begin{aligned}
+ \frac{m_1(m_1-1)}{m(m-1)}-\frac{m_1^2}{m^2} 
+ &= \frac{m_1(m_1-1)m - m_1^2(m-1)}{m^2(m-1)} && \text{ getting a common denominator} \\
+ &= \frac{ (m_1^2 m - m_1m) - (m_1^2 m - m_1^2)}{m^2(m-1)} && \text{ expanding products} \\
+ &= \frac{ m_1^2 - m_1m}{m^2(m-1)} && \text{ canceling equal and opposite terms} \\
+ &= \frac{ m_1(m_1 - m)}{m^2(m-1)} && \text{ pulling out common factors} \\
+ &= \frac{m_1}{m} \cdot \frac{m_1-m}{m} \times \frac{1}{m-1} && \text{ grouping factors in the numerator and denominator} \\
+ &= \theta (\theta - 1) \times \frac{1}{m-1} && \text{ for } \  \theta = \frac{m_1}{m} \\
+ &= -\frac{\theta(1-\theta)}{m-1} && \text{ as desired }
+ \end{aligned}
+$$
+
+:::
+
+### The Hard Way
+
+Alternatively, we can calculate the same cross term directly: multiply the centered responses, then average using the probabilities in the table.
+
+::: {#exr-without-replacement-cross-term-alternative .callout-exercise}
+#### The Cross Term
+
+1. Write out the joint probability table above in your solution, adding a column for $Z_1Z_2$. Calculate the entries using $\theta=m_1/m$.
+2. Multiply each product by its probability and add, and show that
+$$
+\operatorname{E}[Z_iZ_j] = \frac{m_0(m_0-1)\,\theta^2 - 2\,m_0m_1\,\theta(1-\theta) + m_1(m_1-1)\,(1-\theta)^2}{m(m-1)}.
+$$
+
+:::
+
+::: {#ans-exr-without-replacement-cross-term-alternative .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+Simplifying this into the form $-\frac{\theta(1-\theta)}{m-1}$ is a little bit of work. The trick is to write everything in terms of $m_0$ and $m_1$ and see what cancels. I'll save you the trouble, but I'll fold it like I usually do solutions, so if you'd like to try it on your own, you can without the solution staring you in the face.
+
+::: {.callout-tip collapse="true"}
+#### Simplifying our Cross-Term
+$$
+\begin{aligned}
+\operatorname{E}[Z_iZ_j]
+&= \frac{m_0(m_0-1)m_1^2 - 2m_0^2m_1^2 + m_1(m_1-1)m_0^2}{m^2\,m(m-1)} && \text{for } \theta=\tfrac{m_1}{m},\ 1-\theta=\tfrac{m_0}{m} \\
+&= \frac{m_0^2m_1^2 - m_0m_1^2 - 2m_0^2m_1^2 + m_0^2m_1^2 - m_0^2m_1}{m^3(m-1)} && \text{expanding products} \\
+&= \frac{-m_0m_1^2 - m_0^2m_1}{m^3(m-1)} && \text{canceling equal and opposite terms} \\
+&= \frac{-m_0m_1(m_0+m_1)}{m^3(m-1)} && \text{pulling out common factors} \\
+&= -\frac{m_0}{m}\cdot\frac{m_1}{m}\cdot\frac{1}{m-1} && \text{for } m_0+m_1=m \\
+&= -\frac{\theta(1-\theta)}{m-1} && \text{as desired.}
+\end{aligned}
+$$
+:::
+
+### Visualizing the Result
+
+Here are the sampling distributions of the sample mean with and without replacement from the same population, 400 ones and 600 zeros, at sample sizes 50, 200, and 800. Same center; the without-replacement one is narrower. That is the cross term at work.
+
+```{r}
+#| label: fig-homework-sampling-replacement
+#| cache: false
+#| echo: false
+#| fig-width: 7
+#| fig-height: 6
+# Homework-only scaled population (Skip: m/n up proportionally so the
+# without-replacement panels read as bumps, not spikes). Same 40/60 mix at
+# m = 1000, recomputed for the two displayed mechanisms only so the
+# per-n y-limits aren't set by the undisplayed random-start column.
+# Save, recompute, plot, restore; chapters/moments-sampling.qmd
+# and the chapter's figure are untouched.
+hw.saved = list(population=moments.population, sizes=moments.sizes,
+                sampling=moments.sampling)
+moments.population = c(rep(1, 400), rep(0, 600))
+moments.sizes = c(50, 200, 800)
+moments.sampling = purrr::map_dfr(moments.sizes, function(n)
+  purrr::map_dfr(c("With replacement", "Without replacement"),
+    function(mechanism) moments.sampling.distribution(n, mechanism)))
+hw.plot = {
+  distributions = moments.sampling
+  distributions$mechanism = factor(distributions$mechanism, levels=c("With replacement", "Without replacement"))
+  distributions$density = distributions$probability * distributions$n
+  dots = distributions |>
+    dplyr::mutate(dot.count=round(400*probability)) |>
+    tidyr::uncount(dot.count)
+  shown = subset(distributions, probability > 1e-4)
+  ggplot(distributions, aes(x=estimate, y=density)) +
+    geom_col(aes(width=pmin(.025, .8/n)), alpha=.2) +
+    moments.facet.dots(dots, panels=c("n", "mechanism"), x="estimate",
+      height.by="density", highlight.dots=0, vline.alpha=NA,
+      dot.size=.35, unhighlighted.dot.alpha=.22, seed=default.seed) +
+    geom_vline(xintercept=mean(moments.population), color=green, linewidth=1.2) +
+    facet_grid(n ~ mechanism,
+      labeller=labeller(n=function(x) paste0("n = ", x))) +
+    coord_cartesian(xlim=range(shown$estimate)) +
+    labs(y="density") +
+    simplified.theme + theme(strip.text=element_text(size=14), axis.text=element_text(size=12))
+}
+moments.population = hw.saved$population
+moments.sizes = hw.saved$sizes
+moments.sampling = hw.saved$sampling
+hw.plot
+```
+
+::: {#exr-without-replacement-variance .callout-exercise}
+### The Variance
+
+Substitute the cross term into the chapter's variance calculation to find the variance of $\hat\theta$ when we sample without replacement. Compare it with sampling with replacement from the same population at the same sample size.
+:::
+
+::: {#ans-exr-without-replacement-variance .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Markov's Inequality
+
+Markov's inequality says that for a non-negative random variable $X$ and any $t > 0$,
+$$
+P(X \ge t) \le \frac{\E[X]}{t}.
+$$
+
+The usual proof of Markov's inequality is based on a few simple observations.
+
+1. The expectation of the indicator variable $1_{\ge t}(X)$ is the probability that $X$ exceeds $t$, $P(X \ge t)$. 
+2. If we have some function of $u$ that's always larger than $1_{\ge t}$, i.e., 
+   one satisfying $u_t(x) \ge 1_{\ge t}(x)$ for all $x$, we know that $\E[u_t(X)] \ge \E 1_{\ge t}(X)$
+   for any random variable $X$. If it's always larger for non-negative $x$, then $\E[u_t(X)] \ge \E[1_{\ge t}(X)]$ for any non-negative random variable $X$.
+3. The function $u_t(x)=x/t$ is such a function.^[If you're not convinced, sketch the two functions on the same axes. Sketching usually helps.]
+
+::: {#exr-markov-proof .callout-exercise}
+## Proving Markov's Inequality
+Prove Markov's inequality. 
+:::
+
+::: {#ans-exr-markov-proof .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Interval Estimation With a Known Standard Deviation
+
+::: {#exr-markov-interval  .callout-exercise}
+Let $\hat\theta$ be an unbiased estimator of $\theta$ with standard deviation $\sigma$.
+By applying Markov's inequality to $|\hat\theta-\theta|^2$, find a *lower bound* on $P(|\hat\theta-\theta| \le t\sigma)$ as a function of $t$.
+For what choice of $t$ is this bound equal to $.95$?  Explain how you can use this to get an interval estimate $\hat\theta \pm t\sigma$
+with a coverage probability of at least 95%. 
+:::
+
+::: {.callout-tip collapse="true"}
+### From Upper Bounds to Lower Bounds.
+If you have an upper bound on $P(X > \epsilon)$, then you have a lower bound on $P(X \le \epsilon)$. 
+$P(X \le \epsilon)=1-P(X > \epsilon)$ because $X > \epsilon$ if and only if it is not the case that $X \le \epsilon$,
+so if $P(X > \epsilon) \le u$, then $P(X \le \epsilon) = 1-P(X > \epsilon) \ge 1-u$. And if you're troubled that 
+Markov's inequality says $\ge$ instead of $>$, don't be. You have a bound on $P(X > \epsilon)$ too. 
+$P(X > \epsilon) \le  P(X\ge \epsilon)$ because $X \ge \epsilon$ whenever $X > \epsilon$.
+:::
+
+::: {#ans-exr-markov-interval .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+# Approximate Calibration
+
+We'll try the variance formula out on the NBA data we've been working with recently.
+
+```{r}
+#| label: moments-nba-setup
+#| echo: true
+sam = read.csv("data/nba_sample_1.csv")
+pop = read.csv("data/nba_population.csv")
+
+indicator = function(W,L,...) { W / (W+L) > 1/2 }
+
+Y = indicator(sam$W, sam$L)
+y = indicator(pop$W, pop$L)
+
+n = length(Y)
+m = length(y)
+theta = mean(y)
+```
+
+The sample $Y_1 \ldots Y_{`r n`}$ we'll use is drawn without replacement from a population $y_1 \ldots y_{`r m`}$
+of indicators. These indicators---one for each of the `r m` players who played in the NBA in 2023---are one if
+the player's team won more than half the games they played in and zero otherwise. Our estimator is the sample mean, $\hat\theta=\bar Y$.
+
+We're going to ask you to implement an interval estimator based on Chebyshev's inequality and compare it to two others.
+
+::: {.callout-note}
+## Terminology
+An **estimator** is a function of the sample, so its value is random because the sample is. An **estimate** is the value we calculate from the sample we observed. We use the same distinction for an **interval estimator** and an **interval estimate**: the estimator is a function that takes a sample and returns an interval, and the estimate is the interval it returns for the sample we observed. When we say an unbiased estimator is centered at the target, we mean that its expectation is the target. A particular estimate need not equal the target.
+:::
+
+### Support Code
+
+All you have to do in this section is run this block. You don't have to look at it. We've explained it in case you're curious.
+
+```{r}
+#| label: moments-nba-machinery
+#| echo: true
+width = function(draws, center = mean(draws), alpha = .05) {                 # <1>
+    2 * quantile(abs(draws - center), 1 - alpha, type = 1)
+}
+
+binary_search = function(f, target, limits, steps = 50) {                    # <2>
+    for(i in 1:steps) {
+        middle = mean(limits)
+        if(f(middle) < target) limits[1] = middle else limits[2] = middle
+    }
+    limits[2]
+}
+width_hyper = function(theta, n, m, alpha = .05) {
+  if(theta == 0 || theta == 1) { return(0) }
+  coverage = function(w) {
+    phyper(floor(n*(theta+w/2)),   m*theta, m*(1-theta), n) -
+    phyper(ceiling(n*(theta-w/2))-1, m*theta, m*(1-theta), n)
+  }
+  binary_search(coverage, 1-alpha, c(0, 2*max(theta, 1-theta)))
+}
+
+coverage_probability = function(interval, n) {                               # <3>
+  rep(list(y), 1000) |>
+    map(\(y) sample(y, n)) |>
+    map(interval) |>
+    map_vec(\(estimate) estimate[1] <= theta & theta <= estimate[2]) |>
+    mean() |>
+    with_seed()
+}
+average_width = function(interval, n) {                                      # <4>
+  rep(list(y), 1000) |>
+    map(\(y) sample(y, n)) |>
+    map(interval) |>
+    map_vec(diff) |>
+    mean() |>
+    with_seed()
+}
+
+show_intervals = function(intervals, n, estimator = mean, samples = 10) {    # <5>
+  estimator_samples = rep(list(y), 10000) |>
+    map(\(y) sample(y, n)) |> map_vec(estimator) |> with_seed()
+  estimates = rep(list(y), samples) |>
+    map(\(y) sample(y, n)) |>
+    map(\(Y) data.frame(method = names(intervals),
+                         center = estimator(Y),
+                         lower = map_vec(intervals, \(interval) interval(Y)[1]),
+                         upper = map_vec(intervals, \(interval) interval(Y)[2]))) |>
+    bind_rows(.id = "sample") |>
+    mutate(height = max(table(estimator_samples) / length(estimator_samples)) *
+             (as.integer(sample) + .15 * (as.integer(factor(method, levels = names(intervals))) - 1)) / (samples + 1)) |>
+    with_seed()
+  ggplot() +
+    geom_bar(aes(x = estimator_samples, y = after_stat(prop)), alpha = .3,
+             width = min(diff(sort(unique(estimator_samples))))) +
+    with_annotations(estimator_samples, estimand = theta, dots = 0) +
+    geom_pointrange(aes(x = center, xmin = lower, xmax = upper, y = height, color = method),
+                    linewidth = default.dot.size/4, size = default.dot.size/4, data = estimates) +
+    scale_color_manual(values = c("orange", "darkcyan", "black") |> setNames(names(intervals))) +
+    coord_cartesian(xlim = range(c(estimates$lower, estimates$upper, estimator_samples))) +
+    theme(legend.position = "bottom") +
+    labs(x = "Estimate", y = "Sampling distribution", color = "Interval estimate")
+}
+```
+1. The middle-95% width of a set of draws around a center, the same `width` we used in Homework 2.
+2. The width of the middle 95% of the hypergeometric sampling distribution of the sample mean, found by searching for the width whose coverage is 95%.
+3. The fraction of 1000 samples of size $n$ from the population whose interval estimate covers $\theta$. `interval` is an interval estimator.
+4. The average width of those 1000 interval estimates.
+5. The estimator's sampling distribution in gray, $\theta$ as a green line, and for each of 10 samples from the population the interval estimate from each interval estimator in `intervals`, stacked together and colored by name. `intervals` is a named list of interval estimators.
+
+::: {#exr-calibration-method-simulation .callout-exercise}
+### Three Calibration Techniques
+
+The template has two interval estimators, a bootstrap one and a hypergeometric one. The bootstrap one resamples the sample and takes the middle-95% width of the resampled means, as in the bootstrap homework. The hypergeometric one plugs the sample's frequency of ones in for the population's. The number of ones in a sample drawn without replacement is [hypergeometric](../chapters/chapter-sampling-without-replacement.qmd#exr-swor-n-calls), so if we knew $\theta$ we'd know the sampling distribution of $\hat\theta$ exactly, and `width_hyper` would give us the width of its middle 95%. We don't, so we plug in $\hat\theta$, as we did with the Binomial in [Homework 2](homework-calibration-binary.qmd).
+
+Your job is to fill in the third, `chebyshev_interval`. It works just like the other two, except that its width comes from Chebyshev's inequality and the variance you found in @exr-without-replacement-variance. When you do that and run the block, it'll plot all three and show how often each one covers $\theta$ and how wide it is on average, at our sample size $n=`r n`$ and at $n=400$ out of the $m=`r m`$ players.
+
+- Which is narrowest? In the middle? Widest? If you had to do this again with data from a different season, which calibration would you use? Why?
+:::
+
+::: callout-note
+*Note.*
+Your interval estimates should not use any information about the population other than the population's size and what's in the sample. If you need a standard deviation or something like that, estimate it using the sample.
+:::
+
+::: {#ans-exr-calibration-method-simulation .callout-answer .callout-note title="Answer"}
+
+```r
+bootstrap_interval = function(Y) {
+  draws = rep(list(Y), 1000) |>
+    map_dbl(function(Y) mean(sample(Y, length(Y), replace = TRUE)))          #<1>
+  mean(Y) + c(-1, 1) * width(draws, center = mean(Y)) / 2                    #<2>
+}
+hypergeometric_interval = function(Y) {
+  theta_hat = round(m * mean(Y)) / m                                         #<3>
+  mean(Y) + c(-1, 1) * width_hyper(theta_hat, length(Y), m) / 2              #<4>
+}
+chebyshev_interval = function(Y) {
+  # your job: return c(lower, upper) around mean(Y), calibrated with Chebyshev's inequality
+}
+
+intervals = list(bootstrap = bootstrap_interval,
+                 hypergeometric = hypergeometric_interval,
+                 Chebyshev = chebyshev_interval)
+show_intervals(intervals, 100)
+
+expand.grid(method = names(intervals), n = c(100, 400)) |>
+  mutate(coverage = map2_dbl(method, n, function(method, n) coverage_probability(intervals[[method]], n)),
+         width = map2_dbl(method, n, function(method, n) average_width(intervals[[method]], n))) |>
+  mutate(across(c(coverage, width), function(x) round(x, 2))) |>
+  knitr::kable()
+```
+1. The mean of each of 1000 resamples of the sample, drawn with replacement.
+2. The point estimate plus or minus half the middle-95% width of those draws around it.
+3. `width_hyper` needs a whole number of ones in the population, so round the plug-in frequency to a multiple of $1/m$.
+4. Same shape as the bootstrap one, with the hypergeometric width in place of the bootstrap's.
+
+:::
+
+# Using Prior Information
+So far, we've exclusively talked about *unbiased estimators*. That is, estimators with the property that
+their expected value is equal to the estimation target.
+$$
+\hat\theta \quad\text{ is called unbiased if }\quad \operatorname{E}[\hat{\theta}] = \theta.
+$$
+We say an estimator is *biased* if this isn't true. To get a sense of what that means, let's consider a simple
+example of a biased estimator.
+$$
+\tilde{Y}_1 = \frac{1}{n+1}\left(\frac{1}{2} + \sum_{i=1}^{n}Y_i\right)
+$$
+
+::: {#exr-bias-1 .callout-exercise}
+Suppose that we've drawn a sample $Y_1 \ldots Y_n$ with replacement from a binary population $y_1 \ldots y_m$ in
+which the proportion of ones is $\theta$. 
+Calculate the expected value of the estimator $\hat\theta =\tilde{Y}_1$.
+Then calculate its bias $\operatorname{E}[\hat\theta] - \theta$ and its
+standard deviation $\sqrt{\operatorname{V}[\hat\theta]}$. Report all three.
+:::
+
+::: {#ans-exr-bias-1 .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+This is a specific example of a more general estimator that integrates information from a prior study. Maybe a real study or maybe a study we're imagining. Suppose we have $n^{\text{prior}}$ observations $y^{\text{prior}}_1 \ldots y^{\text{prior}}_{n^{\text{prior}}}$ from this study^[Sometimes we call these *pseudo-observations*. This particular interpretation, in which we think of them as coming from a prior study, can be used to derive this estimator from Bayesian principles.]
+$$
+\theta^{\text{prior}} = \frac{1}{n^{\text{prior}}}\sum_{i=1}^{n^{\text{prior}}}y^{\text{prior}}_i.
+$$
+
+Then averaging all our observations --- from our current study and this prior one --- gives us the following estimator.
+
+$$
+\begin{aligned}
+\tilde{Y}_{n^{\text{prior}}}
+&= \frac{1}{n^{\text{prior}} + n} \left(\sum_{i=1}^{n^{\text{prior}}}y^{\text{prior}}_i + \sum_{i=1}^{n} Y_i\right) \\
+&= \frac{1}{n^{\text{prior}} + n}  \left( n^{\text{prior}}\theta^{\text{prior}} + n\bar Y \right)
+\end{aligned}
+$$
+
+We treat these prior observations, and therefore their mean $\theta^{\text{prior}}$, as deterministic.
+The simple example we started with, $\tilde{Y}_1$, is a special case where we have a single prior observation $y^{\text{prior}}_1 = \frac{1}{2}$.
+
+Write $w = \frac{n}{n + n^{\text{prior}}}$ for the share of the weight our actual sample carries. Then the estimator is a rescaling of the sample mean,
+$$
+\tilde{Y}_{n^{\text{prior}}} = w\,\bar Y + (1-w)\,\theta^{\text{prior}},
+$$
+the sample mean slid a fraction $1-w$ of the way toward the prior guess.
+
+::: {#exr-bias-general .callout-exercise}
+Repeat @exr-bias-1 for $\tilde{Y}_{n^{\text{prior}}}$.
+Compare your answers with the sample mean: its bias is zero and its standard
+deviation is $\sqrt{\theta(1-\theta)/n}$. How does using more prior
+observations change the bias and standard deviation when $\theta^{\text{prior}}\ne\theta$?
+
+:::
+
+::: {#ans-exr-bias-general .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Visualizing the Impact of Prior Information
+
+Let's try to get a sense of how using prior information like this
+impacts our inference. We'll do it visually. The plot below shows the sampling distributions of three estimators of a population mean $\theta$ at three sample sizes $n$: 10, 40, and 160. These are the estimators.
+
+1. The estimator $\hat\theta_1 = \tilde{Y}_{n^{\text{prior}}}$ for $\theta^{\text{prior}}=3/4$ and $n^{\text{prior}}=10$ prior observations.
+2. The estimator $\hat\theta_2 = \tilde{Y}_{n}$ for $\theta^{\text{prior}}=3/4$ and $n^{\text{prior}}=n$ prior observations. The bigger the sample, the more prior observations we use.
+3. The sample mean, $\hat\theta_3 = \bar Y$.
+
+As usual, the estimation target $\theta$ is indicated by a green line, the sampling distribution's mean by a solid blue line, and its mean plus and minus two standard deviations by dotted blue lines. In this exercise, we'll match estimators to pictures.
+
+::: {#exr-bias-visualize .callout-exercise}
+What is the correspondence between $\hat\theta_1$, $\hat\theta_2$, and $\hat\theta_3$ described above 
+and 'estimator a', 'estimator b', and 'estimator c' from the plot?
+:::
+
+::: {#ans-exr-bias-visualize .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#fig-3-sampling-distributions}
+```{r}
+#| label: plot-prior-information-grid
+#| cache: false
+#| echo: false
+#| warning: false
+#| fig-width: 10
+#| fig-asp: 1
+#| fig-alt: "Nine sampling distributions arranged by sample size (10, 40, and 160) and estimator (a, b, and c). A green line marks the target, a solid blue line marks each distribution's mean, and dotted blue lines mark two standard deviations on either side."
+# n_prior = n
+set.seed(1234)
+n_prior = 10
+theta_prior = .75
+theta = .5
+
+error = 2 * rnorm(100000)
+bias = list(a = function(n) 0, 
+            b = function(n) n_prior * (theta_prior - theta) / (n_prior + n), 
+            c = function(n) n * (theta_prior-theta) / (n + n))                # n_prior = n
+variance = list(a = function(n) theta*(1-theta)/n, 
+                b = function(n) theta*(1-theta) * n / (n_prior + n)^2, 
+                c = function(n) theta*(1-theta) * n / (n + n)^2)
+
+plotdata = expand_grid(estimator = names(bias), n = c(10, 40, 160)) %>%
+    pmap(function(estimator, n) {
+        thebias = bias[[estimator]](n)
+        thevar = variance[[estimator]](n)
+        data.frame(estimator = estimator, n = n, muhat = thebias + error * sqrt(thevar))
+    }) |> bind_rows()
+
+summaries = plotdata |>
+    group_by(n, estimator) |>
+    summarize(mean = mean(muhat), sd = sd(muhat))
+
+breaks = seq(-2/3, 2/3, by = 1/3) 
+signs = case_when(
+    breaks < 0 ~ "-",
+    breaks == 0 ~ "",
+    breaks > 0 ~ "+"
+)
+offsets = case_when(
+    breaks != 0 ~ sprintf("%d/3", 3*abs(breaks)),
+    breaks == 0 ~ ""
+)
+labels.abstract = sprintf("θ %s %s", signs, offsets)
+
+ggplot(plotdata) +
+    geom_vline(aes(xintercept = theta), data = data.frame(theta=0), color='green',alpha=.4, linewidth=1.5) +
+    geom_histogram(aes(x = muhat, y = after_stat(density)), bins = 100, alpha = .2) +
+    geom_vline(aes(xintercept = mean), data = summaries, alpha=.4, color='blue') +
+    geom_vline(aes(xintercept = mean + 2 * sd), data = summaries, linetype = "dotted", color='blue',alpha=.4) +
+    geom_vline(aes(xintercept = mean - 2 * sd), data = summaries, linetype = "dotted", color='blue',alpha=.4) +
+    scale_x_continuous(breaks = breaks, labels = labels.abstract, limits = c(-3/4,3/4)) +
+    theme(axis.text.x = element_text(angle = -90, vjust = 0.5, hjust = 1)) +
+    xlab("") +
+    ylab("") +
+    facet_grid(n ~ estimator, labeller = labeller(n = label_both, estimator = label_both))
+```
+
+:::
+
+We're going to ask you to implement a Chebyshev interval estimator again, this time centered at $\tilde Y_{100}$, the estimator $\tilde Y_{n^{\text{prior}}}$ from @exr-bias-general with a second sample of $n^{\text{prior}}=100$ players as the prior observations, and compare it to a bootstrap one.
+
+::: {#exr-calibration-prior .callout-exercise}
+### The Estimator with Prior Observations
+
+The template has the prior observations, the estimator $\tilde Y_{100}$, and a bootstrap interval estimator centered at it. Your job is to fill in the Chebyshev interval estimator. You'll need the variance of $\tilde Y_{100}$. You calculated it in @exr-bias-general for sampling with replacement. Without replacement, it picks up the same factor $(m-n)/(m-1)$ that the sample mean's variance did in @exr-without-replacement-variance. When you've filled in the Chebyshev one and run the block, it'll plot the two and show how often each one covers $\theta$ and how wide it is on average. Comment briefly on what you see. We'll get into why next week; if you want to look into it now, the extra credit below is about exactly this.
+:::
+
+::: {#ans-exr-calibration-prior .callout-answer .callout-note title="Answer"}
+
+```r
+prior_obs = read.csv("data/nba_sample_2.csv")
+Y_prior = indicator(prior_obs$W, prior_obs$L)
+theta_prior = mean(Y_prior)
+n_prior = length(Y_prior)
+prior_obs_estimator = function(Y) {
+  (theta_prior * n_prior + sum(Y)) / (n_prior + length(Y))                   #<1>
+}
+
+bootstrap_interval_prior = function(Y) {
+  draws = rep(list(Y), 1000) |>
+    map_dbl(function(Y) prior_obs_estimator(sample(Y, length(Y), replace = TRUE)))  #<2>
+  prior_obs_estimator(Y) + c(-1, 1) * width(draws, center = prior_obs_estimator(Y)) / 2
+}
+chebyshev_interval_prior = function(Y) {
+  # your job: return c(lower, upper) around prior_obs_estimator(Y), calibrated with Chebyshev's inequality
+}
+
+intervals_prior = list(bootstrap = bootstrap_interval_prior,
+                       Chebyshev = chebyshev_interval_prior)
+show_intervals(intervals_prior, 100, estimator = prior_obs_estimator)
+data.frame(method = names(intervals_prior)) |>
+  mutate(coverage = map_dbl(method, function(method) coverage_probability(intervals_prior[[method]], 100)),
+         width = map_dbl(method, function(method) average_width(intervals_prior[[method]], 100))) |>
+  mutate(across(c(coverage, width), function(x) round(x, 2))) |>
+  knitr::kable()
+```
+1. The estimator: the prior count of ones plus the sample's, divided by the total number of observations.
+2. The estimator applied to each resample, in place of the mean.
+
+:::
+
+# Extra Credit: Bias and Coverage
+
+When we calculated coverage in the last exercise, the intervals that missed were the ones centered too far to the right to reach down to the population mean. Chebyshev's inequality tells us how often an estimator lands far from its own mean. But a biased estimator's own mean isn't the population mean. So let's work out how much coverage we can still count on when the two are some distance apart. We'll do the same calculation with the normal approximation in class later this week.
+
+::: {#exr-chebyshev-bias-coverage .callout-exercise}
+### Bias and Coverage
+
+Our prior-based estimator is $\tilde Y_{n^{\text{prior}}}$, which from this point on we'll refer to as $\tilde Y$. To start, let's pretend we know its standard deviation $\sigma$, and think about the interval that goes $c$ standard deviations out on either side of $\tilde Y$.
+
+1. That interval covers $\theta$ when $\tilde Y$ lands within $c\sigma$ of it, $|\tilde Y-\theta|\le c\sigma$.
+   How far $\tilde Y$ lands from $\theta$ comes in two pieces: how far it is from its own mean,
+   and how far its mean is from $\theta$. The second piece is the bias, $b=\operatorname{E}[\tilde Y]-\theta$.
+   $$
+   \tilde Y-\theta=(\tilde Y-\operatorname{E}[\tilde Y])+b.
+   $$
+   In the plot you made with `show_intervals` in the last exercise, where are $\operatorname{E}[\tilde Y]$ and $\theta$?
+   What does the sign of $b$ tell you? What is $b$ for our estimator?
+2. Both pieces are easier to think about in standard deviations. The first, $Z=(\tilde Y-\operatorname{E}[\tilde Y])/\sigma$,
+   is random. The second, $d=b/\sigma$, is just a number. In these units, the interval covers when
+   $-c-d\le Z\le c-d$. How is that different from what you'd have for an unbiased estimator? What is $d$ for ours?
+3. Chebyshev's inequality tells us about $Z$, so that's where we use it. If $|d|<c$, the interval covers
+   whenever $|Z|<c-|d|$. Show that, and use it with Chebyshev's inequality to get
+   $$
+   P(|\tilde Y-\theta|\le c\sigma)
+   \ge \max\left(0,1-\frac1{(c-|d|)^2}\right).
+   $$
+   What does this argument give you when $|d|\ge c$? With $c=\sqrt{20}$, how does the bound for an
+   unbiased estimator compare to the bound for ours? Does Chebyshev promise 95% coverage for our biased estimator?
+:::
+
+::: {#ans-exr-chebyshev-bias-coverage .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-random-variables-and-moments.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

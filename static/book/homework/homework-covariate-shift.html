@@ -2889,16 +2889,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../decks/chapter-telephone-activity-slides.html" class="pagination-link" aria-label="A Game of Telephone">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">A Game of Telephone</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../decks/chapter-inference-for-complicated-summaries-slides.html" class="pagination-link" aria-label="Inference for Complicated Summaries">
-        <span class="nav-page-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">Inference for Complicated Summaries</span></span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../readers/decks/chapter-telephone-activity-slides.html" class="pagination-link" aria-label="A Game of Telephone"><span aria-hidden="true">←</span> <span class="nav-page-text">A Game of Telephone</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../readers/decks/chapter-inference-for-complicated-summaries-slides.html" class="pagination-link" aria-label="Inference for Complicated Summaries"><span class="nav-page-text">Inference for Complicated Summaries</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> 
 
@@ -5677,7 +5669,585 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-covariate-shift.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+title: "Homework: Covariate Shift"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+format: html
+withhold-solutions: true
+ready: true
+tlda-role: main
+tlda-classroom-assignment: "homework-covariate-shift"
+---
+
+{{< include shared/shared-code.qmd >}}
+
+{{< include /homework/_submit-reminder.qmd >}}
+
+```{r}
+#| label: hw-covshift-setup
+#| include: false
+set.seed(1)
+years = 8:20
+scale_y = function(limits = c(0, 2e5), breaks = seq(0, max(limits), by = 25e3), ...) {
+  list(
+    scale_y_continuous(breaks = breaks, labels = scales::label_dollar(scale = 1e-3, suffix = "k"), ...),
+    coord_cartesian(ylim = limits)
+  )
+}
+scale_x = function(limits = c(min(years) - 0.5, max(years) + 0.5)) {
+  scale_x_continuous(breaks = years, labels = sprintf("%dy", years), limits = limits)
+}
+```
+
+# Summary
+
+In this one, we're going to review some stuff that people mixed up on the exam and work on visualization and computation for complex summaries of data with multiple and multivalued covariates. 
+
+# Review 
+
+```{r}
+#| label: review-population-and-sample
+set.seed(123)
+m = 10000000 
+y = rnorm(m) + (6*rbinom(m, size=1, prob=.5)-3)
+y = y - mean(y)
+sigma = sd(y) * sqrt((m - 1) / m)
+
+n = 10000
+J = sample(1:m, size=n, replace=TRUE)
+Y = y[J]
+```
+```{r}
+#| label: review-bootstrap-distribution
+theta.hat.star = 1:10000 |> map_vec(function(.) { 
+  I = sample(1:n, size=n, replace=TRUE)
+  Y.star = Y[I]
+  mean(Y.star)
+}) 
+```
+
+::: {#fig-histogram-data}
+```{r}
+#| label: review-population-and-sample-histograms
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| fig-cap:
+#|  - A histogram of the population, $y_1 \ldots y_{m}$ for $m=10,000,000$.
+#|  - A histogram of the sample, $Y_1 \ldots Y_n$ for $n=10,000$.
+ggplot() + geom_histogram(aes(x=y), bins=100, alpha=.3) + 
+  geom_vline(xintercept=mean(y), color="blue") + 
+  geom_vline(xintercept=mean(y)-sigma, color="blue", linetype="dashed") + 
+  geom_vline(xintercept=mean(y)+sigma, color="blue", linetype="dashed") + 
+  scale_x_continuous(limits=c(-8,8), breaks=seq(-8,8,by=2))
+ggplot() + geom_histogram(aes(x=Y), bins=100, alpha=.3) + 
+  geom_vline(xintercept=mean(Y), color="blue") + 
+  geom_vline(xintercept=mean(Y)-sd(Y), color="blue", linetype="dashed") + 
+  geom_vline(xintercept=mean(Y)+sd(Y), color="blue", linetype="dashed") + 
+  scale_x_continuous(limits=c(-8,8), breaks=seq(-8,8,by=2))
+```
+A histogram of the sample $Y_1 \ldots Y_{10000}$. The mean of each distribution is marked with a blue line
+and the mean plus and minus one standard deviation are marked with dashed blue lines.
+:::
+
+::: {#fig-histogram-theta-star}
+```{r}
+#| label: review-estimator-distributions
+#| layout-ncol: 3
+#| fig-cap:
+#|  - The sampling distribution of estimator A.
+#|  - The sampling distribution of estimator B.
+#|  - The sampling distribution of estimator C.
+ggplot() + geom_histogram(aes(x=theta.hat.star/2), bins=100, alpha=.3) + 
+  geom_vline(xintercept=mean(theta.hat.star/2), color="blue")  
+ggplot() + geom_histogram(aes(x=Y), bins=100, alpha=.3) + 
+  geom_vline(xintercept=mean(Y), color="blue")  
+ggplot() + geom_histogram(aes(x=1+theta.hat.star/2), bins=100, alpha=.3) + 
+  geom_vline(xintercept=mean(1+theta.hat.star/2), color="blue")  
+```
+The bootstrap sampling distributions of our three estimators. 
+The mean of each distribution is marked with a blue line.
+:::
+
+In @fig-histogram-data, I've drawn two histograms. The first shows a population $y_1 \ldots y_m$ with mean $\mu = \frac1m \sum_{j=1}^m y_j$ and variance $\sigma^2 = \frac1m \sum_{j=1}^m (y_j - \mu)^2$. The second shows a sample $Y_1 \ldots Y_n$ drawn with replacement from this population---the sample that was used in Problem 1 of Midterm 1.  
+
+In @fig-histogram-theta-star, I've drawn the bootstrap sampling distributions of three estimators of the population mean. 
+
+1. $\hat\mu = \bar{Y}/2$ for $\bar{Y} = \frac1n \sum_{i=1}^n Y_i$
+2. $\hat\mu = 1 + \bar{Y}/2$.
+3. $\hat\mu = Y_2$.
+
+::: {#exr-match-theta-hat-star .callout-exercise}
+Match each estimator to the plot of its bootstrap sampling distribution. 
+That is, say something like `1:A`, `2:B`, `3:C`. But not exactly that.
+:::
+
+::: {#ans-exr-match-theta-hat-star .callout-answer .callout-note title="Answer"}
+
+`1: `, `2: `, `3: `
+
+:::
+
+::: {#exr-mean .callout-exercise}
+For each of these estimators, say whether it is *unbiased* and whether it is *consistent*.
+
+*Tip*.
+Each part of this is a Yes or No question. There are estimators that are unbiased or consistent for some populations and not for others, so if I were asking about a population I'd told you nothing concrete about, the answer might be *maybe*. But I'm asking about the specific population plotted above and the plot does give you enough information to determine the answer. 
+:::
+
+::: {#ans-exr-mean .callout-answer .callout-note title="Answer"}
+
+1. Unbiased: *(Yes/No)*, Consistent: *(Yes/No)*
+2. Unbiased: *(Yes/No)*, Consistent: *(Yes/No)*
+3. Unbiased: *(Yes/No)*, Consistent: *(Yes/No)*
+
+:::
+
+::: {#exr-mean-vis .callout-exercise}
+For any estimator you described as *biased* or *inconsistent*, 
+describe what you see in the plots above that suggests this is
+the case.
+:::
+
+::: {#ans-exr-mean-vis .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-variance .callout-exercise}
+For each of the three estimators, do the following.
+
+1. Write a formula for its standard deviation. Your formula may involve the sample size $n$ and some summaries of the population, e.g. $m$, $\mu$, or  $\sigma$. 
+2. Using information shown in @fig-histogram-data, calculate it approximately and report the number. 
+3. Check that your answer looks about right using @fig-histogram-theta-star and *describe how you checked*. 
+:::
+
+::: {#ans-exr-variance .callout-answer .callout-note title="Answer"}
+
+1. *(your formulas here)*
+2. *(your approximate numbers here)*
+3. *(how you checked against the plots)*
+
+:::
+
+# Complex Summaries and Covariate Shift 
+
+In this section, we'll work with a subset of the California income data considered in lecture. We'll look at incomes of CA residents who responded to the Current Population Survey in 2022, were in the age range 25-35, and graduated from high school. I've plotted this data below. As in lecture: 
+
+ - [$W_i=0$ for male residents]{.groupa} and [$W_i=1$ for female residents]{.groupb}; 
+ - $X_i$ is years of schooling.
+ - $Y_i$ is income in dollars.
+
+```{r}
+#| label: load-ca-earnings
+ca = read.csv('data/earnings.csv')
+```
+
+```{r}
+#| label: define-scatter-by-group
+xco = function(w,x, shift=.15) {
+  w=as.numeric(w)
+  x + shift*(2*w-1)
+}
+
+sam.dot = list(size=1,    alpha=.15)
+pop.dot = list(size=.25,    alpha=.05)
+scatter.by.group = function(data, dot=sam.dot, width=sd, 
+                            highlight=NULL, 
+                            highlight.color='yellow', highlight.alpha=.25,
+                            line.alpha = NULL,
+                            group.means.alpha=NULL, 
+                            mean.shift=.05,
+                            jitter.height=0)
+                            { 
+  p = ggplot(data)
+  if(!is.null(highlight)) {
+    p = p + annotate('rect', 
+                      xmin=min(highlight)-.5,
+                      xmax=min(highlight)+.5,
+                      ymin=-Inf, ymax=Inf, 
+                      fill=highlight.color, alpha=highlight.alpha)
+  } 
+  if(!is.null(group.means.alpha)) {
+    summaries = data |> group_by(group) |> summarize(income=mean(income))
+    p = p + geom_hline(aes(yintercept=income, color=group), alpha=group.means.alpha, data=summaries, linetype='dashed') 
+  }
+  if(!is.null(line.alpha)) { 
+    p = p + stat_summary(aes(x=xco(group, education,shift=mean.shift), y=income, color=group), 
+    geom='line', alpha=line.alpha, fun=mean, linetype='solid') 
+  }
+
+  p + geom_point(aes(x=xco(group, education),  y=income, color=group), 
+               size=dot$size, position=position_jitter(seed=0,width=.15,height=jitter.height), alpha=dot$alpha) +
+      stat_summary(aes(x=xco(group, education,shift=mean.shift), y=income, color=group), geom="pointrange", alpha=.7, fun.data=mean_sd)  +
+    scale_x(c(11.5,20.5)) + scale_y() + scale_alpha(range=c(0,1)) + guides(color='none')
+}
+
+money = function(x) { sprintf('%1.0fk', round(x/1000, digits=0)) }  
+money1 = function(x) { sprintf('%1.1fk', round(x/1000, digits=1)) }  
+```
+
+```{r}
+#| label: define-bar-layers
+proportion.scale = 200000
+scaled.interleaved.bars = list(geom_bar(aes(x=xco(group, education), y=proportion.scale*after_stat(prop), fill=group, color=group), 
+                               position='identity', alpha=.1, linewidth=.1), 
+                               scale_y(c(0,150000), sec.axis=sec_axis(~./proportion.scale, name='Proportion')),
+                               guides(color='none', fill='none'))
+scaled.purple.bars = geom_bar(aes(x=education, y=proportion.scale*after_stat(prop)), 
+                       alpha=.1, linewidth=.025, fill='purple', color='purple', width=.2)
+bars= list(geom_bar(aes(x=education, y=after_stat(prop), fill=group, color=group), 
+                     position='identity', alpha=.05, linewidth=.4))
+```
+
+::: {#fig-greenred-scatter}
+```{r}
+#| label: ca-scatter-with-histograms
+#| fig-width: 10
+ca$group = ca$sex == 'female'
+ca = ca[ca$education >= 12,]
+scatter.by.group(ca, group.means.alpha=.2, line.alpha=.5) + 
+  scaled.interleaved.bars + 
+  scaled.purple.bars 
+```
+Scatter plot of `education` vs `income` colored by `sex` with histograms of `education` overlaid. Note that, because incomes are on a very different scale than the proportions we're displaying in the histogram, two different scales for the y-axis are used. The scale on the left is for income. The scale on the right is for the proportions.  
+:::
+
+::: {#fig-greenred-histograms}
+```{r}
+#| label: ca-histograms-faceted-and-overlaid
+#| fig-width: 5.5
+#| layout-ncol: 2
+facet.by.group = 
+  list(facet_grid(row=vars(group)), theme(strip.background=element_blank(), strip.text=element_blank()))
+ggplot(ca) + bars + facet.by.group + guides(color='none', fill='none')
+ggplot(ca) + bars + guides(color='none', fill='none')
+``` 
+Histograms of `education` colored by `sex` in two layouts. On the left, they're plotted one above the other. On the right, they're overlaid.
+:::
+
+:::: columns 
+::: {.column width="35%"}
+```{r}
+#| label: ca-group-and-covariate-summaries
+ca$W = as.numeric(ca$sex == 'female')
+ca$X = ca$education
+summaries = ca |> group_by(W,X) |> 
+  summarize(mu.hat=money(mean(income)), N.wx=n(), .groups='drop')
+```
+
+```{r}
+#| label: define-count-helpers
+nsummaries = ca |> group_by(W,X) |> 
+  summarize(mu.hat=mean(income), N.wx=n(), .groups='drop')
+Nwx = Vectorize(function(w,x) { nsummaries[nsummaries$W==w & nsummaries$X==x,]$N.wx })
+Nw = Vectorize(function(w) { nsummaries[nsummaries$W==w,]$N.wx |> sum() }) 
+Pw = function(w) { Nw(w) / sum(Nw(c(0,1))) }
+Pwx = function(w,x) { Nwx(w,x) / Nw(w) }
+```
+
+```{r}
+#| label: ca-summary-table
+if (requireNamespace("gt", quietly = TRUE)) gt::gt(summaries) else knitr::kable(summaries)
+```
+
+:::
+
+::: {.column width="65%"}
+
+We'll consider the following four estimators of the difference in income between the male and female CA residents in our sample.  
+$$
+\color{gray}
+\begin{aligned}
+\hat \Delta_{\text{raw}} &= \frac{1}{N_1}\sum_{i: W_i=1} Y_i - \frac{1}{N_0}\sum_{i: W_i=0} Y_i \\
+\hat\Delta_0  &=\frac{1}{N_0}\sum_{i: W_i=0} \cb*{\hat\mu(1,X_i) - \hat \mu(0, X_i)} \\ 
+\hat \Delta_1 &= \frac{1}{N_1}\sum_{i: W_i=1} \cb*{\hat\mu(1,X_i) - \hat \mu(0, X_i)} \\ 
+\hat \Delta_{\text{all}} &= \frac{1}{n} \sum_{i=1}^n \cb*{\hat\mu(1,X_i) - \hat \mu(0, X_i)} 
+\end{aligned}
+$$
+
+::: {#exr-calc-ca-estimator .callout-exercise} 
+Using the data in the table to the left, calculate each of these four estimators.
+:::
+
+::: {#ans-exr-calc-ca-estimator .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: calc-ca-estimator-starter
+#| echo: true
+# `nsummaries` has columns W (0 or 1), X (education), mu.hat, and N.wx
+```
+
+- $\hat\Delta_{\text{raw}} = $
+- $\hat\Delta_0 = $
+- $\hat\Delta_1 = $
+- $\hat\Delta_{\text{all}} = $
+
+:::
+:::
+
+::::
+
+::: {#exr-inner-product .callout-exercise}
+In @exr-calc-ca-estimator, the weight on the income difference at $x$ years of schooling in $\hat\Delta_1$ is $P_{x\mid 1}=N_{1x}/N_1$. Suppose we change two of the female sample means, $\hat\mu(1,12)$ and $\hat\mu(1,18)$, leaving the counts and every other mean alone.
+
+1. If the first mean goes up by \$900 and the second by \$500, by how many dollars does $\hat\Delta_1$ change? Write the change as an *inner product*. For two pairs of numbers, that's $(a,b)\cdot(u,v)=au+bv$.
+2. This time the first mean goes up by \$500. How much would the second have to change for $\hat\Delta_1$ to stay the same? Draw your two pairs of changes as arrows from the origin on the same axes, with the change at 12 years measured horizontally and the change at 18 years vertically. Which arrow points along the pair of weights? Which is perpendicular to it?
+:::
+
+::: {#ans-exr-inner-product .callout-answer .callout-note title="Answer"}
+
+1. *(your answer here)*
+2. *(sketch on paper and drag or paste a photo here, then answer)*
+
+:::
+
+In [Multivariate Analysis](../decks/chapter-multivariate-adjustment-slides.html), we decomposed the raw difference $\hat\Delta_{\text{raw}}$ as a sum of the adjusted difference $\hat\Delta_1$ and a *covariate shift term*.  And we talked about how to use plots like the ones above to understand what the covariate shift term would look like. In this next exercise, we'll get in some practice interpreting plots like these. We'll work with three samples. Each sample is shown in a tab below. 
+
+```{r}
+#| label: define-raw-and-adjusted-differences
+deltahat.raw = function(sam) { 
+  mean(sam$income[sam$group==1]) - mean(sam$income[sam$group == 0])
+} 
+deltahat.adjusted = function(sam) {
+  summaries = sam |> group_by(group, education) |> 
+    summarize(mu.hat=mean(income), N.wx=n(), .groups='drop')
+  muhat = Vectorize(function(w,x) { summaries[summaries$group==w & summaries$education==x,]$mu.hat })
+  mean(muhat(1, sam$education[sam$group==1]) - muhat(0, sam$education[sam$group==1]))
+} 
+```
+
+::: {.panel-tabset}
+
+### Income in LA vs SFBay 
+```{r}
+#| label: la-vs-sfbay-scatter
+#| fig-width: 10
+groups = c('los angeles', 'san francisco', 'alameda')
+this.sam = ca |> filter(county %in% groups)
+this.sam$group = this.sam$county != groups[1]
+sfla.sam = this.sam
+
+scatter.by.group(this.sam, group.means.alpha=.2, line.alpha=.5) + 
+  scaled.interleaved.bars + 
+  scaled.purple.bars 
+```
+```{r}
+#| label: la-vs-sfbay-histograms
+#| fig-width: 5.5
+#| layout-ncol: 2
+ggplot(this.sam) + bars + facet.by.group + guides(color='none', fill='none')
+ggplot(this.sam) + bars + guides(color='none', fill='none')
+```
+
+- $W_i$ is an indicator for county. 
+  - [0 for residents of Los Angeles County]{.groupa}
+  - [1 for residents of San Francisco and Alameda Counties]{.groupb}
+- $X_i$ is education in years of schooling 
+- $Y_i$ is income in dollars. 
+
+### Unemployment Rates in Southern California   
+
+```{r}
+#| label: socal-unemployment-scatter
+#| fig-width: 10
+groups = c('san diego', 'orange')
+this.sam = ca |> filter(county %in% groups & !is.na(employed))
+this.sam$group = this.sam$county != groups[1]
+this.sam$income = as.numeric(!this.sam$employed)
+sdoc.sam = this.sam 
+
+proportion.scale = 2
+scatter.by.group(this.sam, group.means.alpha=.2, line.alpha=.5, jitter.height=.2) + 
+  scale_y_continuous(breaks=seq(0,1), 
+    sec.axis = sec_axis(~./proportion.scale, name='Proportion')) +    
+  coord_cartesian(ylim=c(-.2,1.2)) 
+```
+```{r}
+#| label: socal-unemployment-histograms
+#| fig-width: 5.5
+#| layout-ncol: 2
+ggplot(this.sam) + bars + facet.by.group + guides(color='none', fill='none')
+ggplot(this.sam) + bars + guides(color='none', fill='none')
+```
+
+- $W_i$ is an indicator for county.
+  - [0 for residents of San Diego]{.groupa}
+  - [1 for residents of Orange County]{.groupb} 
+- $X_i$ is education in years of schooling 
+- $Y_i$ is unemployment status: 0 for employed and 1 for unemployed. 
+
+### Primary Turnout in MI 
+
+```{r}
+#| label: mi-turnout-scatter
+#| fig-width: 10
+this.sam = read.csv('data/social-pressure-data.csv') |>
+  mutate(income = as.numeric(voted=='Yes'),
+         education = yob, 
+         group = p2004=='Yes') |>
+  filter(yob >= 1950) 
+
+set.seed(1)
+this.sam = this.sam[sample(1:nrow(this.sam), size=100000),]
+mi.sam = this.sam  
+
+pop.dot = list(size=.2,    alpha=.05)
+proportion.scale = 1
+p=scatter.by.group(this.sam, group.means.alpha=.2, line.alpha=.5, jitter.height=.2, dot=pop.dot) +
+  scale_y_continuous(breaks=seq(0,1), 
+                      sec.axis = sec_axis(~./proportion.scale, name='Proportion')) +    
+  scale_x_continuous(breaks=seq(1900,2000, by=10)) +
+  coord_cartesian(ylim=c(-.2,1.2), xlim=c(min(this.sam$yob)-1, max(this.sam$yob)+1)) 
+
+p
+```
+
+```{r}
+#| label: mi-turnout-histograms
+#| fig-width: 5.5
+#| layout-ncol: 2
+ggplot(this.sam) + bars + facet.by.group + guides(color='none', fill='none')
+ggplot(this.sam) + bars + guides(color='none', fill='none')
+```
+
+- $W_i$ is an indicator for voting in the 2004 primary. 
+  - [1 if they voted]{.groupb} in the last primary, 
+  - [0 if they didn't]{.groupa}. 
+- $X_i$ is birth-year.
+- $Y_i$ is an indicator for voting in the 2006 primary.
+  - 1 if they voted
+  - 0 if they didn't
+
+:::
+
+::: {#exr-shift-interp-practice .callout-exercise} 
+For each of the three samples, answer these Yes or No questions. No need to explain. 
+
+1. Is the raw difference $\hat\Delta_{\text{raw}}$ larger than the adjusted difference $\hat\Delta_1$? 
+2. Is the magnitude of the raw difference, $| \hat\Delta_{\text{raw}}|$, larger than the magnitude of the adjusted difference, $|\hat\Delta_1|$?
+   
+*Tip*. The second question is a bit hard. You should be able to use the plot to know the sign (+/-) of the adjusted difference and covariate shift term. If the signs are the same, you know the magnitude of the raw difference is larger. But if the signs are opposite, it's a bit more subtle. What happens depends on the relative magnitudes of the adjusted difference and covariate shift term. Usually, the magnitude of the covariate shift is less than twice the magnitude of the adjusted difference, which makes the raw difference smaller in magnitude than the adjusted one.  But if the magnitude of the covariate shift term is more than twice the magnitude of the adjusted difference, we have an extreme case of Simpson's paradox: the raw difference is larger in magnitude but opposite in sign to the adjusted difference. For the purpose of this assignment, don't worry about this happening. 
+:::
+
+::: {#ans-exr-shift-interp-practice .callout-answer .callout-note title="Answer"}
+
+- **Income in LA vs SFBay**: 1. *(Yes/No)*, 2. *(Yes/No)*
+- **Unemployment in SD vs OC**: 1. *(Yes/No)*, 2. *(Yes/No)*
+- **Primary Turnout in MI**: 1. *(Yes/No)*, 2. *(Yes/No)*
+
+:::
+
+::: {#nte-actual-numbers .callout-note collapse="true"}
+### The Actual Numbers $\hat\Delta_{\text{raw}}$ and $\hat\Delta_1$
+
+I wanted this to be an exercise in interpreting plots, so I didn't give you the data you'd need to calculate these. But, if you're curious, here they are.
+
+comparison | $\hat\Delta_{\text{raw}}$ | $\hat\Delta_1$
+--- | --- | --- 
+Income in LA vs SFBay | `r money(deltahat.raw(sfla.sam))` | `r money(deltahat.adjusted(sfla.sam))`
+Unemployment in SD vs OC | `r round(deltahat.raw(sdoc.sam),3)` | `r round(deltahat.adjusted(sdoc.sam),3)`
+Primary Turnout in MI | `r round(deltahat.raw(mi.sam),3)` | `r round(deltahat.adjusted(mi.sam),3)`
+
+:::
+
+We can derive similar decompositions for our other adjusted differences $\hat\Delta_0$ and $\hat\Delta_{\text{all}}$. That is, we can decompose $\hat\Delta_{\text{raw}}$ as the sum of $\hat\Delta_0$ or $\hat\Delta_{\text{all}}$ and a different, but conceptually similar covariate shift term. 
+
+::: {#exr-decompose-ca-estimator .callout-exercise}
+Derive a formula for $\hat\Delta_{\text{raw}}$ as the 
+sum of $\hat\Delta_0$ and a covariate shift term.  Show your work.
+:::
+
+::: {#ans-exr-decompose-ca-estimator .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#nte-decompose-ca-estimator .callout-note}
+### A correction.
+In a previously posted version of this assignment, @exr-decompose-ca-estimator asked you to do the same with $\hat\Delta_{\text{all}}$ in place of $\hat\Delta_0$. That's a bad exercise because there isn't a two-term decomposition of $\hat\Delta_{\text{raw}}$ as the sum of $\hat\Delta_{\text{all}}$ and a single covariate shift term. You can, however, get a useful *three-term* decomposition.
+
+To do this, start with your formula for $\hat\Delta_{\text{raw}}$ in terms of $\hat\Delta_1$.
+Then think of the difference $\hat\Delta_1 - \hat\Delta_{\text{all}}$ as *another* covariate shift term---only this time, the function we're averaging over our two histograms is $\hat\mu(1,x) - \hat\mu(0,x)$ instead of $\hat\mu(0,x)$.
+
+$$
+\begin{aligned}
+\hat\Delta_{\text{raw}} 
+&= \hat\Delta_1 + (\hat\Delta_{\text{raw}} - \hat\Delta_1) \\
+&= \hat\Delta_{\text{all}} 
++ \underset{\text{new covariate shift term}}{\p*{\hat\Delta_{1} - \hat\Delta_{\text{all}}}}
++ \underset{\text{$\hat\Delta_1$'s covariate shift term}}{(\hat\Delta_{\text{raw}} - \hat\Delta_1)}
+\end{aligned}
+$$
+
+I've added an Extra Credit version of this exercise, @exr-decompose-ca-estimator-ec, on deriving and using this three-term decomposition.
+
+:::
+
+Now that we have these new decompositions, let's use them.
+
+::: {#exr-using-decompositions .callout-exercise} 
+Forget the calculations you did in @exr-calc-ca-estimator for a moment.
+Explain how, using only @fig-greenred-scatter and @fig-greenred-histograms, 
+you could predict whether $\hat\Delta_{\text{raw}}$ or $\hat\Delta_0$ would be larger. Do the same for $\hat\Delta_{\text{raw}}$ and $\hat\Delta_{\text{all}}$. 
+
+Are your answers here are consistent with what you calculated in @exr-calc-ca-estimator? 
+:::
+
+::: {#ans-exr-using-decompositions .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+Covariate shift isn't just the phenomenon behind the difference between raw and adjusted differences. It shows up wherever we're comparing averages over different groups. One example is comparing different adjusted differences, e.g. $\hat \Delta_1$ and $\hat \Delta_0$. The following exercises will explore that. These are extra credit exercises, but I encourage you to look them over and think about them at least for a minute or two. There's a good chance that, having made it this far, you'll find them pretty easy. 
+
+::: {#exr-shift-between-adjusted .callout-exercise} 
+*Extra Credit*. Explain how, using only @fig-greenred-scatter and @fig-greenred-histograms, you could predict whether $\hat\Delta_{1}$ or $\hat\Delta_0$ would be larger. 
+
+*Hint*. Compare the 'histogram form' formulas for $\hat\Delta_1$ and $\hat\Delta_0$.
+:::
+
+::: {#ans-exr-shift-between-adjusted .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-shift-between-adjusted-all .callout-exercise} 
+*Extra Credit*. 
+
+1. Write the simplest formula you can expressing 
+$\hat\Delta_{\text{all}}$ in terms of $\hat\Delta_0$ and $\hat\Delta_1$ and other numbers you can compute from the sample. It should be very simple.
+2. Referring to the formula, explain why, if you know which of $\hat\Delta_0$ or $\hat\Delta_1$ is larger, you also know whether $\hat\Delta_0$ or $\hat\Delta_{\text{all}}$ is larger and whether $\hat\Delta_1$ or $\hat\Delta_{\text{all}}$ is larger. 
+3. Explain why in visual terms, too. 
+
+*Hint*. How does the purple histogram in @fig-greenred-scatter relate to the green and red ones? This is not just relevant to the in-visual-terms part; if you don't already have a formula, what you see may guide you toward one. 
+:::
+
+::: {#ans-exr-shift-between-adjusted-all .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-decompose-ca-estimator-ec .callout-exercise} 
+*Extra Credit*. Write out the three-term decomposition 
+for $\hat\Delta_{\text{raw}}$ described above in @nte-decompose-ca-estimator.
+And, with reference to the California income data shown in @fig-greenred-scatter and @fig-greenred-histograms, explain how to use this to see whether $\hat\Delta_{\text{raw}}$ or $\hat\Delta_{\text{all}}$ is larger.
+:::
+
+::: {#ans-exr-decompose-ca-estimator-ec .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-covariate-shift.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

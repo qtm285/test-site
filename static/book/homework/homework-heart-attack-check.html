@@ -1705,16 +1705,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../decks/chapter-heart-attack-application-slides.html" class="pagination-link" aria-label="Application: Profit vs. Outcomes in Heart Attack Patients">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">47</span>&nbsp; <span class="chapter-title">Application: Profit vs.&nbsp;Outcomes in Heart Attack Patients</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../decks/chapter-trees-slides.html" class="pagination-link" aria-label="Grids and Trees">
-        <span class="nav-page-text"><span class="chapter-number">49</span>&nbsp; <span class="chapter-title">Grids and Trees</span></span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../readers/decks/chapter-heart-attack-application-slides.html" class="pagination-link" aria-label="Application: Profit vs. Outcomes in Heart Attack Patients"><span aria-hidden="true">←</span> <span class="nav-page-text">Application: Profit vs. Outcomes in Heart Attack Patients</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../readers/decks/chapter-trees-slides.html" class="pagination-link" aria-label="Grids and Trees"><span class="nav-page-text">Grids and Trees</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> 
 
@@ -4493,7 +4485,66 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-heart-attack-check.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+title: "Check-In: Reading the Heart Attack Papers"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+format: html
+withhold-solutions: true
+ready: true
+tlda-role: main
+tlda-classroom-assignment: "homework-heart-attack-check"
+---
+
+{{< include shared/shared-code.qmd >}}
+
+{{< include /homework/_submit-reminder.qmd >}}
+
+Before our case-study criticism session, read **Shah et al. (2007)** and **Kim et al. (2023)** using the four-question checklist on [What to Read](../decks/chapter-heart-attack-application-slides.html#sec-what-to-read). (In Kim et al., skip Sections 3 and 4 as noted on that slide.) Each question below asks for two or three sentences—no coding required.
+
+::: {#exr-shah-raw-vs-adjusted .callout-exercise}
+In Shah et al. (2007, Table 5), invasive revascularization (PCI) happens slightly *less* often at for-profit hospitals than at non-profit hospitals in raw percentages ($46.5\%$ vs. $47.1\%$, raw odds ratio $\approx 0.98 < 1$), yet their covariate-adjusted logistic regression reports an odds ratio of $1.14$ ($95\%$ CI $[0.95, 1.38]$).
+
+1. What kind of covariate shift between patients arriving at for-profit and non-profit hospitals would flip the comparison from below $1$ to above $1$?
+2. Why does `glm` report a single adjusted odds ratio when the true within-group odds ratio $\text{OR}(x)$ could vary across patient types $x$?
+:::
+
+::: {#ans-exr-shah-raw-vs-adjusted .callout-answer .callout-note title="Answer"}
+
+1. *(your answer here)*
+2. *(your answer here)*
+
+:::
+
+::: {#exr-heart-attack-misspecification .callout-exercise}
+In [our simulated patient population](../decks/chapter-heart-attack-application-slides.html#simulation), the true effect of for-profit hospital status was **zero** for every patient—$\mu(w,x) = \invlogit\{(x_1 + x_2 + x_5)^2\}$ did not depend on $w$ at all—yet nominal 95% confidence intervals for the `w` coefficient missed zero in $58\%$ of linear-model samples and $63\%$ of logistic-regression samples of size $n = 2{,}000$.
+
+What source of uncertainty does `vcov` measure when forming those intervals, and what error did those intervals leave out?
+:::
+
+::: {#ans-exr-heart-attack-misspecification .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-kim-balancing-weights .callout-exercise}
+Kim et al. (2023) estimate an adjusted difference for the treated ($\hat\Delta_1$, comparing the unweighted treated sample mean to a weighted control sample mean).
+
+1. What property of the control group's covariates $x_1 \ldots x_6$ are their weights chosen to match?
+2. Even if those weights balance the observed covariates $x_1 \ldots x_6$ exactly, what untestable assumption ([Assumptions](../decks/chapter-heart-attack-application-slides.html#Assumptions)) still sits between that balanced comparison and a causal effect of hospital ownership?
+:::
+
+::: {#ans-exr-kim-balancing-weights .callout-answer .callout-note title="Answer"}
+
+1. *(your answer here)*
+2. *(your answer here)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-heart-attack-check.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

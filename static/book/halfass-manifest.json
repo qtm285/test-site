@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "kind": "tlda",
+  "kind": "halfass-book",
   "pages": [
     {
       "file": "index.html",
       "title": "Prediction, Inference, and Causality I",
+      "kind": "page",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -13,16 +14,19 @@
     },
     {
       "file": "readers/decks/chapter-social-pressure-experiment-slides.html",
+      "title": "Introduction",
+      "kind": "chapter",
+      "chapterNumber": "1",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-social-pressure-experiment-slides.qmd"
-      },
-      "title": "Introduction"
+      }
     },
     {
       "file": "homework/homework-setup.html",
       "title": "Homework: Setting Up",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -32,6 +36,7 @@
     {
       "file": "homework/homework-descriptive.html",
       "title": "Homework: Basic Descriptive Statistics",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -41,6 +46,7 @@
     {
       "file": "part1-one-sample.html",
       "title": "One-Sample Problems",
+      "kind": "page",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -49,25 +55,30 @@
     },
     {
       "file": "readers/decks/chapter-sampling-slides.html",
+      "title": "Sampling",
+      "kind": "chapter",
+      "chapterNumber": "2",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-sampling-slides.qmd"
-      },
-      "title": "Sampling"
+      }
     },
     {
       "file": "readers/decks/chapter-point-and-interval-estimates-slides.html",
+      "title": "Point and Interval Estimates",
+      "kind": "chapter",
+      "chapterNumber": "3",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-point-and-interval-estimates-slides.qmd"
-      },
-      "title": "Point and Interval Estimates"
+      }
     },
     {
       "file": "homework/homework-calibration.html",
       "title": "Homework: The Idea of Calibration",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -76,16 +87,20 @@
     },
     {
       "file": "readers/decks/chapter-calibration-binary-slides.html",
+      "title": "Calibrating Interval Estimates with Binary Observations",
+      "kind": "chapter",
+      "chapterNumber": "4",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-calibration-binary-slides.qmd"
-      },
-      "title": "Calibrating Interval Estimates with Binary Observations"
+      }
     },
     {
       "file": "chapters/chapter-sampling-with-replacement.html",
       "title": "Sampling with Replacement and the Binomial Distribution",
+      "kind": "chapter",
+      "chapterNumber": "5",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -95,6 +110,7 @@
     {
       "file": "homework/homework-calibration-binary.html",
       "title": "Homework: Calibration with Binary Outcomes",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -104,6 +120,8 @@
     {
       "file": "chapters/chapter-sampling-without-replacement.html",
       "title": "Sampling without Replacement and the Hypergeometric Distribution",
+      "kind": "chapter",
+      "chapterNumber": "6",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -113,6 +131,8 @@
     {
       "file": "chapters/chapter-calibration-with-the-binomial.html",
       "title": "Calibration using the Binomial Distribution",
+      "kind": "chapter",
+      "chapterNumber": "7",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -121,16 +141,19 @@
     },
     {
       "file": "readers/decks/chapter-bootstrap-slides.html",
+      "title": "Calibrating Interval Estimates using the Bootstrap",
+      "kind": "chapter",
+      "chapterNumber": "8",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-bootstrap-slides.qmd"
-      },
-      "title": "Calibrating Interval Estimates using the Bootstrap"
+      }
     },
     {
       "file": "homework/homework-bootstrap.html",
       "title": "Homework: Bootstrap",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -139,25 +162,30 @@
     },
     {
       "file": "chapters/chapter-getting-away-from-bespoke-sampling-distributions.html",
+      "title": "Getting Away from Bespoke Sampling Distributions**",
+      "kind": "chapter",
+      "chapterNumber": "9",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "chapters/chapter-getting-away-from-bespoke-sampling-distributions.qmd"
-      },
-      "title": "Getting Away from Bespoke Sampling Distributions**"
+      }
     },
     {
       "file": "chapters/chapter-understanding-sampling-designs-beyond-independence.html",
+      "title": "Understanding Sampling Designs Beyond Independence**",
+      "kind": "chapter",
+      "chapterNumber": "10",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "chapters/chapter-understanding-sampling-designs-beyond-independence.qmd"
-      },
-      "title": "Understanding Sampling Designs Beyond Independence**"
+      }
     },
     {
       "file": "homework/homework-random-variables-and-moments.html",
       "title": "Homework — Random Variables, Moments, and the Standard Deviation",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -167,7 +195,7 @@
     {
       "file": "homework/homework-random-variables-and-moments-solutions.html",
       "title": "Homework — Random Variables, Moments, and the Standard Deviation",
-      "variant": "solutions",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -176,25 +204,29 @@
     },
     {
       "file": "readers/decks/chapter-normal-approximation-slides.html",
+      "title": "Normal Approximation and Sample Size Calculation",
+      "kind": "chapter",
+      "chapterNumber": "11",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-normal-approximation-slides.qmd"
-      },
-      "title": "Normal Approximation and Sample Size Calculation"
+      }
     },
     {
       "file": "homework/homework-comparing-estimators.html",
+      "title": "Homework: Comparing Estimators",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-comparing-estimators.qmd"
-      },
-      "title": "Homework: Comparing Estimators"
+      }
     },
     {
       "file": "exams/practice-midterm-1.html",
       "title": "Practice Midterm 1",
+      "kind": "page",
       "source": {
         "type": "project-source",
         "format": "qmd",
@@ -203,268 +235,316 @@
     },
     {
       "file": "readers/decks/chapter-quality-assurance-slides.html",
+      "title": "Quality Assurance and Poisson Approximation",
+      "kind": "chapter",
+      "chapterNumber": "12",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-quality-assurance-slides.qmd"
-      },
-      "title": "Quality Assurance and Poisson Approximation"
+      }
     },
     {
       "file": "readers/decks/chapter-normal-approximation-proof-slides.html",
+      "title": "Normal Approximation: the Proof",
+      "kind": "chapter",
+      "chapterNumber": "13",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-normal-approximation-proof-slides.qmd"
-      },
-      "title": "Normal Approximation: the Proof"
+      }
     },
     {
       "file": "readers/decks/candy-oct27.html",
+      "title": "Differences in Means: Surveys and Experiments",
+      "kind": "chapter",
+      "chapterNumber": "14",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/candy-oct27.qmd"
-      },
-      "title": "Differences in Means: Surveys and Experiments"
+      }
     },
     {
       "file": "readers/decks/georgia-oct29.html",
+      "title": "Comparing Two Groups: Precision, Power and Allocation",
+      "kind": "chapter",
+      "chapterNumber": "15",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/georgia-oct29.qmd"
-      },
-      "title": "Comparing Two Groups: Precision, Power and Allocation"
+      }
     },
     {
       "file": "readers/decks/nsw-identification-nov03.html",
+      "title": "Why Randomization Works",
+      "kind": "chapter",
+      "chapterNumber": "16",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/nsw-identification-nov03.qmd"
-      },
-      "title": "Why Randomization Works"
+      }
     },
     {
       "file": "homework/homework-06.html",
+      "title": "HW6: Variance of Comparisons",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-06.qmd"
-      },
-      "title": "HW6: Variance of Comparisons"
+      }
     },
     {
       "file": "readers/decks/conditioning-nov12.html",
+      "title": "Randomization and Sampling",
+      "kind": "chapter",
+      "chapterNumber": "17",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/conditioning-nov12.qmd"
-      },
-      "title": "Randomization and Sampling"
+      }
     },
     {
       "file": "homework/homework-07.html",
+      "title": "Homework: Power and the Cost of a Study",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-07.qmd"
-      },
-      "title": "Homework: Power and the Cost of a Study"
+      }
     },
     {
       "file": "readers/decks/ordinary-sampling-ii-nov17.html",
+      "title": "The Math of Independent Pairs",
+      "kind": "chapter",
+      "chapterNumber": "18",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/ordinary-sampling-ii-nov17.qmd"
-      },
-      "title": "The Math of Independent Pairs"
+      }
     },
     {
       "file": "readers/decks/chapter-many-groups-slides.html",
+      "title": "Summarizing Trends involving Many Groups",
+      "kind": "chapter",
+      "chapterNumber": "19",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-many-groups-slides.qmd"
-      },
-      "title": "Summarizing Trends involving Many Groups"
+      }
     },
     {
       "file": "readers/decks/chapter-multivariate-adjustment-slides.html",
+      "title": "Multivariate Analysis and Adjustment",
+      "kind": "chapter",
+      "chapterNumber": "20",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-multivariate-adjustment-slides.qmd"
-      },
-      "title": "Multivariate Analysis and Adjustment"
+      }
     },
     {
       "file": "homework/homework-conditioning.html",
+      "title": "Homework: Conditioning",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-conditioning.qmd"
-      },
-      "title": "Homework: Conditioning"
+      }
     },
     {
       "file": "readers/decks/chapter-telephone-activity-slides.html",
+      "title": "A Game of Telephone",
+      "kind": "chapter",
+      "chapterNumber": "21",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-telephone-activity-slides.qmd"
-      },
-      "title": "A Game of Telephone"
+      }
     },
     {
       "file": "homework/homework-covariate-shift.html",
+      "title": "Homework: Covariate Shift",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-covariate-shift.qmd"
-      },
-      "title": "Homework: Covariate Shift"
+      }
     },
     {
       "file": "readers/decks/chapter-inference-for-complicated-summaries-slides.html",
+      "title": "Inference for Complicated Summaries",
+      "kind": "chapter",
+      "chapterNumber": "22",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-inference-for-complicated-summaries-slides.qmd"
-      },
-      "title": "Inference for Complicated Summaries"
+      }
     },
     {
       "file": "readers/decks/chapter-conditional-randomization-slides.html",
+      "title": "Conditionally Randomized Experiments",
+      "kind": "chapter",
+      "chapterNumber": "23",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-conditional-randomization-slides.qmd"
-      },
-      "title": "Conditionally Randomized Experiments"
+      }
     },
     {
       "file": "homework/homework-calibration-for-complex-summaries.html",
+      "title": "Homework: Calibration and Causal Simulation in Saturated Models",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-calibration-for-complex-summaries.qmd"
-      },
-      "title": "Homework: Calibration and Causal Simulation in Saturated Models"
+      }
     },
     {
       "file": "readers/decks/chapter-least-squares-regression-slides.html",
+      "title": "Least Squares Regression in Linear Models",
+      "kind": "chapter",
+      "chapterNumber": "24",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-least-squares-regression-slides.qmd"
-      },
-      "title": "Least Squares Regression in Linear Models"
+      }
     },
     {
       "file": "homework/homework-least-squares-in-r.html",
+      "title": "Companion: Least Squares in R",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-least-squares-in-r.qmd"
-      },
-      "title": "Companion: Least Squares in R"
+      }
     },
     {
       "file": "homework/homework-linear-models-and-projection.html",
+      "title": "Homework: Linear Models, Projection, and Least Squares in R",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-linear-models-and-projection.qmd"
-      },
-      "title": "Homework: Linear Models, Projection, and Least Squares in R"
+      }
     },
     {
       "file": "readers/decks/chapter-least-squares-behavior-slides.html",
+      "title": "The Behavior of Least Squares Predictors",
+      "kind": "chapter",
+      "chapterNumber": "25",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-least-squares-behavior-slides.qmd"
-      },
-      "title": "The Behavior of Least Squares Predictors"
+      }
     },
     {
       "file": "readers/decks/chapter-misspecification-and-averaging-slides.html",
+      "title": "Misspecification and Averaging",
+      "kind": "chapter",
+      "chapterNumber": "26",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-misspecification-and-averaging-slides.qmd"
-      },
-      "title": "Misspecification and Averaging"
+      }
     },
     {
       "file": "homework/homework-least-squares-prediction-variance.html",
+      "title": "Homework: The Variance of Least Squares Predictions",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-least-squares-prediction-variance.qmd"
-      },
-      "title": "Homework: The Variance of Least Squares Predictions"
+      }
     },
     {
       "file": "readers/decks/chapter-inverse-probability-weighting-slides.html",
+      "title": "Inverse Probability Weighting",
+      "kind": "chapter",
+      "chapterNumber": "27",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-inverse-probability-weighting-slides.qmd"
-      },
-      "title": "Inverse Probability Weighting"
+      }
     },
     {
       "file": "homework/homework-estimating-average-treatment-effects.html",
+      "title": "Homework: Estimating Average Treatment Effects with Least Squares and Weighting",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-estimating-average-treatment-effects.qmd"
-      },
-      "title": "Homework: Estimating Average Treatment Effects with Least Squares and Weighting"
+      }
     },
     {
       "file": "readers/decks/chapter-heart-attack-application-slides.html",
+      "title": "Application: Profit vs. Outcomes in Heart Attack Patients",
+      "kind": "chapter",
+      "chapterNumber": "28",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-heart-attack-application-slides.qmd"
-      },
-      "title": "Application: Profit vs. Outcomes in Heart Attack Patients"
+      }
     },
     {
       "file": "homework/homework-heart-attack-check.html",
+      "title": "Check-In: Reading the Heart Attack Papers",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-heart-attack-check.qmd"
-      },
-      "title": "Check-In: Reading the Heart Attack Papers"
+      }
     },
     {
       "file": "readers/decks/chapter-trees-slides.html",
+      "title": "Grids and Trees",
+      "kind": "chapter",
+      "chapterNumber": "29",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "decks/chapter-trees-slides.qmd"
-      },
-      "title": "Grids and Trees"
+      }
     },
     {
       "file": "homework/homework-trees-check.html",
+      "title": "Check-In: Grids, Bins, and Honest Splits",
+      "kind": "homework",
       "source": {
         "type": "project-source",
         "format": "qmd",
         "file": "homework/homework-trees-check.qmd"
-      },
-      "title": "Check-In: Grids, Bins, and Honest Splits"
+      }
     },
     {
       "file": "references.html",
       "title": "References",
+      "kind": "page",
       "source": {
         "type": "project-source",
         "format": "qmd",

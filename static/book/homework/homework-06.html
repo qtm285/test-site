@@ -584,6 +584,30 @@ window.Quarto = {
 };
 </script>
 
+<style id="tlda-book-nav-style">
+.quarto-alternate-formats { display: none !important; }
+nav.page-navigation.tlda-book-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  margin: 2.5rem auto 1.5rem;
+  padding: 1rem 0 0;
+  max-width: 860px;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  font-size: 0.95rem;
+}
+nav.page-navigation.tlda-book-nav .nav-page { flex: 1 1 0; }
+nav.page-navigation.tlda-book-nav .nav-page-next { text-align: right; }
+nav.page-navigation.tlda-book-nav a.pagination-link {
+  text-decoration: none;
+  color: inherit;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+nav.page-navigation.tlda-book-nav a.pagination-link:hover { text-decoration: underline; }
+</style>
 </head>
 
 <body class="fullcontent quarto-light">
@@ -1026,7 +1050,11 @@ W10=
 <ol>
 <li id="fn1"><p>You can find the figure in the Summary at the top of this page. Draw in your interval however you like. You can print this, draw it on paper, and photograph it for submission. You can right click on the plot, save it as an image, and draw on that using your favorite image editor. You can sketch what you see in <a href="#fig-comparisons" class="quarto-xref">Figure&nbsp;1</a> on paper, add your interval, and photograph that. Maybe the easiest thing to do is use the <a href="https://chromewebstore.google.com/detail/tldrawe/mhkmpnjdjhckmcejgmajnjhbmclmkdnd">Tldrawe Chrome Extension</a> to draw right on top of this webpage and take a screenshot. Don’t work too hard. A rough sketch is fine.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
-</section></div></main>
+</section></div><nav class="page-navigation tlda-book-nav">
+  <div class="nav-page nav-page-previous"><a href="../readers/decks/nsw-identification-nov03.html" class="pagination-link" aria-label="Why Randomization Works"><span aria-hidden="true">←</span> <span class="nav-page-text">Why Randomization Works</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../readers/decks/conditioning-nov12.html" class="pagination-link" aria-label="Randomization and Sampling"><span class="nav-page-text">Randomization and Sampling</span> <span aria-hidden="true">→</span></a></div>
+</nav>
+</main>
 <!-- /main column -->
 <script type="ojs-module-contents">
 eyJjb250ZW50cyI6W119
@@ -3496,7 +3524,575 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-06.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+title: "HW6: Variance of Comparisons"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+tlda-classroom-assignment: "week6-homework"
+format: html
+withhold-solutions: false
+ready: true
+code-annotations: below
+---
+
+{{< include shared/shared-code.qmd >}}
+
+```{r}
+#| label: hw6-setup
+#| cache.extra: !expr tools::md5sum("data/ga_turnout_2024_county_race.csv")
+#| include: false
+library.files = sort(list.files("shared/qtm285base/R", pattern = "[.][Rr]$", full.names = TRUE))
+if (!length(library.files)) stop("class library missing at shared/qtm285base/R")
+for (f in library.files) source(f)
+
+ga_turnout = read.csv("data/ga_turnout_2024_county_race.csv")
+
+# Georgia's 2020 roll and turnout, as in georgia-oct29.qmd (Georgia SOS).
+ga2020.registered = c(black = 2290365, nonblack = 5350986)
+ga2020.voted = c(black = 1373543, nonblack = 3649616)
+ga2020.rate = ga2020.voted / ga2020.registered
+m1 = unname(ga2020.registered['black'])
+m0 = unname(ga2020.registered['nonblack'])
+m = m1 + m0
+
+# The alternative value from lecture: Black turnout two points below 2020,
+# non-Black turnout as in 2020.
+mu.1 = .580
+mu.0 = .682
+sigma.sq = function(mu) mu * (1 - mu)
+v1 = sigma.sq(mu.1)
+v0 = sigma.sq(mu.0)
+se.target = 0.008
+
+# The Democratic candidate's share of the vote in each group.
+q.1 = .90
+q.0 = .35
+h = function(x, y, m1, m0) (m1 * q.1 * x + m0 * q.0 * y) / (m1 * x + m0 * y)
+theta.before = h(.600, mu.0, m1, m0)
+theta.alternative = h(mu.1, mu.0, m1, m0)
+c1.of = function(m1, m0) m1 * m0 * (q.1 - q.0) * mu.0 / (m1 * mu.1 + m0 * mu.0)^2
+c0.of = function(m1, m0) -m1 * m0 * (q.1 - q.0) * mu.1 / (m1 * mu.1 + m0 * mu.0)^2
+
+# The lecture's design: proportional allocation, from "How many calls?".
+f.prop = .30
+g.prop = round(v1 / f.prop + v0 / (1 - f.prop), 4)
+n.raw = round(g.prop / se.target^2)
+n1 = ceiling(n.raw * f.prop)
+n0 = ceiling(n.raw * (1 - f.prop))
+
+# Sampling distributions for that design, drawing without replacement within each group.
+voters1 = round(mu.1 * m1)
+voters0 = round(mu.0 * m0)
+set.seed(1)
+draws1 = rhyper(10000, voters1, m1 - voters1, n1) / n1
+draws0 = rhyper(10000, voters0, m0 - voters0, n0) / n0
+samples = data.frame(difference = draws1 - draws0,
+                     theta = h(draws1, draws0, m1, m0))
+# Our sample is the first one.
+muhat.1 = draws1[1]
+muhat.0 = draws0[1]
+difference = muhat.1 - muhat.0
+thetahat = h(muhat.1, muhat.0, m1, m0)
+
+# McIntosh County's 2024 roll.
+mc = ga_turnout[ga_turnout$county == 'MCINTOSH', ]
+mc.m1 = sum(mc$registered[mc$race == 'Black'])
+mc.m0 = sum(mc$registered[mc$race != 'Black'])
+mc.m = mc.m1 + mc.m0
+mc.f = mc.m1 / mc.m
+
+comma = function(x) format(x, big.mark = ",")
+cm = function(x) gsub(",", "{,}", comma(x), fixed = TRUE)
+dec = function(x, digits = 8) formatC(x, format = "f", digits = digits)
+```
+
+All of this homework is done by hand: there's no code to write or run. The PDF is for printing or writing on; the zip has the source if you'd rather type your answers.
+
+These exercises are new this year. If any part reads unclearly, ask and I'll clarify.
+
+# Summary
+
+The question is whether a turnout survey can help us predict who wins. Taking each group’s candidate preference as given lets us isolate the uncertainty about who shows up. That makes the ratio an election forecast, the confidence interval a statement about whether we can call a majority, and the power calculation a way to plan a survey capable of doing that.
+
+In class, we discussed the Georgia Republican Party's effort to suppress Black turnout. Could that effort cost the Democrats their majority? For this exercise, we'll take Democratic support to be 90% among Black voters and 35% among non-Black voters. These are hypothetical inputs. Suppose that effort reduces Black turnout from 60% to 58%, with the same registration counts and non-Black turnout. This lowers the implied Democratic vote share from about `r sprintf("%.2f", 100*theta.before)`% to `r sprintf("%.2f", 100*theta.alternative)`%. The candidate moves from just above one-half to just below it. We want to know whether a turnout survey can give convincing evidence of that loss of a majority.
+
+```{r}
+set.seed(1)
+```
+
+::: {#fig-comparisons}
+```{r}
+#| label: hw6-interval-distributions
+#| dependson: [hw6-setup, calibrated-width]
+#| layout-ncol: 2
+#| fig-width: 5
+#| fig-cap: 
+#|   - "The difference's sampling distribution"
+#|   - "The vote share estimate's sampling distribution"
+w95 = width(samples$difference, alpha=.05)
+interval = difference + c(-1,1)*w95/2
+difference.interval.plot = ggplot() +
+  geom_histogram(aes(x=samples$difference), alpha=.3, bins=100) +
+  geom_vline(xintercept=difference, color='blue', alpha=.4) +
+  geom_pointrange(aes(x=difference, xmin=interval[1], xmax=interval[2], y=100), color='blue') 
+difference.interval.plot
+
+w95 = width(samples$theta, alpha=.05)
+interval = thetahat + c(-1,1)*w95/2
+ratio.interval.plot = ggplot() +
+  geom_histogram(aes(x=samples$theta), alpha=.3, bins=100) +
+  geom_vline(xintercept=thetahat, color='blue', alpha=.4) +
+  geom_pointrange(aes(x=thetahat, xmin=interval[1], xmax=interval[2], y=100), color='blue')
+ratio.interval.plot
+```
+The sampling distributions of the difference in turnout rates and of the estimated vote share, simulated from a population with Georgia's 2020 roll and turnout rates of 0.580 among Black voters and 0.682 among non-Black voters. In each panel, the blue line and dot mark one sample's estimate, and the interval is centered there with the width of the middle 95% of the sampling distribution.
+:::
+
+In our lecture [Comparing Two Groups: Precision, Power and Allocation](../decks/georgia-oct29.html), we used the variance of a difference in subsample means to work out how many calls our survey needs. A candidate's vote share depends on turnout in each group, because a group that turns out more makes up more of the people who vote. Here you'll use a linear approximation to work out the variance of that forecast and put a confidence interval around it. We'll review the lecture's power calculation, then you'll adapt it to the vote share and work out how many calls we need, and how to divide them between the groups, to have a good chance of showing that the Democratic vote share is below one-half under the reduced-turnout alternative.
+
+# Calculus Review: Linear Approximation
+
+We're going to be using *linear approximation* to simplify some of our calculations. Given a function $h(x)$, we can approximate it near
+any point $x_0$ like this. We call $x_0$ the *base point*: it is where we evaluate the function and its derivative.
+$$
+h(x) \approx h(x_0) + h'(x_0)(x-x_0)
+$$
+
+Hopefully you remember that from calculus. If you like, you can call this *first-order Taylor approximation*. And there are a few formulas for the error of this approximation, which is called the *remainder in Taylor's Theorem*, in most calculus textbooks.
+
+When we're thinking about functions of multiple variables, we use the multivariate version, which involves *partial derivatives*. Here the base point is $(x_0,y_0)$, where we evaluate the function and its partial derivatives.
+$$
+\begin{aligned}
+h(x,y)
+&\approx h(x_0,y_0) \\
+&\quad + \left\{\frac{\partial h}{\partial x}(x_0,y_0)\right\} (x-x_0) \\
+&\quad + \left\{\frac{\partial h}{\partial y}(x_0,y_0)\right\} (y-y_0).
+\end{aligned}
+$$
+
+# Variance Calculation for Comparisons
+
+## Differences in Means
+
+In our lecture [Comparing Two Groups: Precision, Power and Allocation](../decks/georgia-oct29.html), we talked about how to use subsample means to compare two groups. In particular, we talked about the case that we've drawn a stratified sample of Georgia's registered voters: we chose two sample sizes in advance, $n_1$ [Black registered voters]{.groupb} ($w=1$) and $n_0$ [non-Black registered voters]{.groupa} ($w=0$), and drew a sample independently from each group, without replacement. And we talked about using the difference $\ingroupb{\hat\mu(1)}-\ingroupa{\hat\mu(0)}$ in the turnout rates among the $n_1$ and $n_0$ sampled voters to estimate the corresponding difference $\ingroupb{\mu(1)}-\ingroupa{\mu(0)}$ in turnout among the $m_1$ and $m_0$ registered voters. The rest of this homework uses two facts about this estimator from that lecture. First, it's unbiased: expectation is linear, and each subsample mean is an unbiased estimator of its group's turnout rate when we sample from that group with or without replacement ([Homework 4](homework-random-variables-and-moments.html#sampling-without-replacement)).
+
+$$
+\E\left\{\ingroupb{\hat\mu(1)}-\ingroupa{\hat\mu(0)}\right\}
+=\E\left\{\ingroupb{\hat\mu(1)}\right\}-\E\left\{\ingroupa{\hat\mu(0)}\right\}
+=\ingroupb{\mu(1)}-\ingroupa{\mu(0)}.
+$$
+
+Second, because we draw the two samples independently, their variances add ([Homework 4, Variances](homework-random-variables-and-moments.html#variances)), and each one has the correction factor for sampling without replacement that you derived in [Homework 4](homework-random-variables-and-moments.html#exr-without-replacement-variance).
+
+$$
+\begin{aligned}
+\Var\left\{\ingroupb{\hat\mu(1)}-\ingroupa{\hat\mu(0)}\right\}
+&=\Var\left\{\ingroupb{\hat\mu(1)}\right\}+\Var\left\{\ingroupa{\hat\mu(0)}\right\}\\
+&=\ingroupb{\frac{\sigma^2(1)}{n_1}}\textcolor{#ef476f}{\frac{m_1-n_1}{m_1-1}}
+ +\ingroupa{\frac{\sigma^2(0)}{n_0}}\textcolor{#ef476f}{\frac{m_0-n_0}{m_0-1}}.
+\end{aligned}
+$$
+
+Because turnout is binary, $\sigma^2(w)=\mu(w)\{1-\mu(w)\}$. Statewide the [correction factors]{.pollb} are close to one and we can get away with dropping them. That's what we did in class. And you can confirm that dropping them was OK by plugging in $m_1$, $m_0$, $n_1$ and $n_0$. In McIntosh County, later in this homework, they aren't.
+
+## Ratios of Means
+
+Write $\theta_1$ and $\theta_0$ for the Democratic candidate's share of the votes cast by [Black]{.groupb} and by [non-Black]{.groupa} registered voters. We'll take $\theta_1 = `r sprintf("%.2f", q.1)`$ and $\theta_0 = `r sprintf("%.2f", q.0)`$ as given, so the only thing we're estimating is turnout. These are round figures chosen for this exercise. Of the $m_1 = `r cm(m1)`$ Black registered voters on Georgia's 2020 roll, $m_1\mu(1)$ vote, and $m_1\mu(1)\theta_1$ of them vote for the candidate; likewise for the $m_0 = `r cm(m0)`$ non-Black registered voters on that roll. So the candidate's share of the votes cast is
+$$
+\theta=\frac{m_1\mu(1)\theta_1+m_0\mu(0)\theta_0}{m_1\mu(1)+m_0\mu(0)}.
+$$
+
+::: {#why-black-and-non-black .callout-note}
+### Why Black and non-Black?
+
+"Non-Black" is everyone else on the roll: a complement, defined by
+what its members are not. So it is worth asking why splitting the state two ways is a
+reasonable thing to do at all.
+
+![Every Major Demographic Group Swung Left Amid Trump Backlash. *The New York Times*, November 4, 2026.](images/nyt-margin-shift-by-group.png){fig-alt="Margin of support for several demographic groups at three elections, the 2020 and 2024 presidential votes and the 2026 House vote, on an axis running from D+100 on the left through EVEN to R+20 on the right. The rows shown are all voters, White, Hispanic, Asian and Black. The Black row sits around D+80 at all three elections, far to the left of the others, which sit between about R+16 and D+40."}
+
+The figure follows a few of the larger groups the Times reports on, at three elections.
+What matters here is how far apart they
+are. Black voters sit around D+80, far from everyone else
+shown; the other groups all sit much nearer even.
+
+That distance is what makes the two-way split worth anything. D+80 is roughly a 90--10
+split, which is where our $\theta_1 = `r sprintf("%.2f", q.1)`$ comes from. We choose
+$\theta_0 = `r sprintf("%.2f", q.0)`$ as a hypothetical support level for the exercise.
+With our turnout assumptions, it lets the two-point drop in Black turnout move the
+statewide Democratic vote share from just above one-half to just below it. The 35%
+is not estimated from the Times figure, which is national rather than Georgian.
+We take both group support rates as given so that we can study the uncertainty about turnout.
+:::
+
+If $\hat\mu(1)$ and $\hat\mu(0)$ are good estimators of $\mu(1)$ and $\mu(0)$, then shouldn't this be a good estimator of $\theta$?
+$$
+\hat\theta = \frac{m_1\hat\mu(1)\theta_1+m_0\hat\mu(0)\theta_0}{m_1\hat\mu(1)+m_0\hat\mu(0)}
+$$
+Let's look into it. To do this, we'll think of the vote share as a function of the two turnout rates.
+$$
+\hat\theta-\theta = h(\hat\mu(1),\hat\mu(0))-h(\mu(1),\mu(0)) \qqtext{for} h(x,y)=\frac{m_1\theta_1x+m_0\theta_0y}{m_1x+m_0y}.
+$$
+
+And we'll use *a linear approximation to this function* to think about this difference.
+
+We choose the base point for convenience. For theoretical calculations of bias and variance, we'll use the population turnout rates $(\mu(1),\mu(0))$, so the coefficients stay constant as the sample changes. When we estimate the variance from a sample, we'll plug in the sample turnout rates, because those are the ones we have. Either way, there is an approximation error to bound.
+
+Using the population turnout rates as our base point, we get this.
+
+$$
+\begin{aligned}
+h(\hat\mu(1), \hat\mu(0))
+&\approx h(\mu(1), \mu(0)) \\
+&\quad + \left[\dfrac{\partial h}{\partial x}(\mu(1), \mu(0))\right]\left\{\hat\mu(1) - \mu(1)\right\} \\
+&\quad + \left[\dfrac{\partial h}{\partial y}(\mu(1), \mu(0))\right]\left\{\hat\mu(0) - \mu(0)\right\}
+\end{aligned}
+$$
+
+This approximation should be good if $\hat\mu(1)$ and $\hat\mu(0)$ are close to $\mu(1)$ and $\mu(0)$.
+
+::: {#exr-justify-taylor-approx  .callout-exercise}
+When our sample includes a reasonably large number of observations in both groups,
+it's reasonable to expect that they should be close. With a sentence or two, or a rough sketch if you prefer, explain why.
+:::
+
+::: {#ans-exr-justify-taylor-approx .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+Now that we've justified the approximation, let's use it to analyze our vote share estimator.
+
+:::{#exr-ratio-bias  .callout-exercise}
+Using the population turnout rates $(\mu(1),\mu(0))$ as the base point, write out a formula for the linear approximation to our estimator $\hat\theta=h(\hat\mu(1),\hat\mu(0))$ in terms of $m_1$, $m_0$, $\theta_1$, $\theta_0$, $\mu(1)$, $\mu(0)$, $\hat\mu(1)-\mu(1)$, and $\hat\mu(0)-\mu(0)$.
+Then approximate its bias by comparing the expected value of this linear approximation
+to the estimation target $\theta$.
+:::
+
+::: {#ans-exr-ratio-bias .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-ratio-variance  .callout-exercise}
+Using the population turnout rates as the base point, calculate the variance of the linear approximation to $\hat\theta$ from @exr-ratio-bias to find a formula approximating the variance of this estimator.
+For the interval calculation, use the sample turnout rates as the base point of the linear approximation. Estimate each group's turnout variance from the sample, too.
+Use the resulting variance estimate to calculate a 95% confidence interval based on normal approximation for the vote share $\theta$, using the sample described below. Draw it on top of the plot of that estimator's sampling distribution in @fig-comparisons.^[You can find the figure in the Summary at the top of this page. Draw in your interval however you like. You can print this, draw it on paper, and photograph it for submission. You can right click on the plot, save it as an image, and draw on that using your favorite image editor. You can sketch what you see in @fig-comparisons on paper, add your interval, and photograph that. Maybe the easiest thing to do is use the [Tldrawe Chrome Extension](https://chromewebstore.google.com/detail/tldrawe/mhkmpnjdjhckmcejgmajnjhbmclmkdnd) to draw right on top of this webpage and take a screenshot. Don't work too hard. A rough sketch is fine.] With all these approximations, are you still getting an interval similar to the one I already drew there, which is calibrated using the estimator's actual sampling distribution?
+
+The sample sizes are fixed by the survey design:
+
+$$
+\begin{alignedat}{2}
+n_1 &= `r cm(n1)` &\quad& \text{Black voters called} \\
+n_0 &= `r cm(n0)` &\quad& \text{non-Black voters called.}
+\end{alignedat}
+$$
+
+You can use the turnout rates observed in the first sample simulated for @fig-comparisons:
+
+$$
+\begin{alignedat}{2}
+\hat\mu(1) &= `r sprintf("%.4f", muhat.1)` &\quad& \text{turnout rate among Black voters called} \\
+\hat\mu(0) &= `r sprintf("%.4f", muhat.0)` &\quad& \text{turnout rate among non-Black voters called.}
+\end{alignedat}
+$$
+:::
+
+::: {#ans-exr-ratio-variance .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+All of that ignores the error of our linear approximation as a potential problem.
+We should, if we like, be able to reason about this error using tools from calculus.
+
+::: {#exr-bias-bound .callout-exercise}
+*Extra Credit*. Using some version of Taylor's Theorem to characterize the error of the
+linear approximation you've been working with, refine your answer to @exr-ratio-bias:
+find an *upper bound* on the absolute value of the estimator's bias. This should be a formula
+involving $m_1$, $m_0$, $\theta_1$, $\theta_0$, $\mu(1)$, $\mu(0)$, and the subsample sizes $n_1$ and $n_0$. Compare it to your
+approximation of the estimator's standard deviation from @exr-ratio-variance. Are you
+worried that confidence intervals like the one you calculated in @exr-ratio-variance might
+have coverage well below the nominal level of 95%?
+:::
+
+::: {#ans-exr-bias-bound .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+# Sample Size and Allocation
+
+```{r}
+#| label: fig-hw6-turnout-gap-review
+#| fig-width: 11
+#| fig-height: 3
+#| out-width: 100%
+#| echo: false
+#| cache: false
+#| fig-cap: "Review of the lecture’s turnout-gap power calculation. The horizontal axis is the estimated turnout gap, Black minus non-Black. Green marks the alternative two points below the old gap in orange. Estimates left of the dashed cutoff have one-sided 95% upper bounds below the old gap; the purple area is about 80%. Pink and teal show the two distances used in the calculation below."
+#| fig-alt: "A normal distribution of estimated turnout gaps is centered at minus 10.2%, marked in green. The old gap, minus 8.2%, is marked in orange. About 80% of estimates lie in the purple area to the left of a dashed orange cutoff between those values. Faint dots have rightward confidence-bound arms. Pink and teal segments run from the alternative to the cutoff and from the cutoff to the old gap."
+# Adapted from georgia-oct29/decks/georgia-oct29.qmd,
+# revision 127dfd466fd258eac1e8711a7a0e0a9e66f43ff7:
+# ga-power-one-sided-filled, with geometry.plot, se.band and se.gap.
+# The same density, repeated upper bounds, colors and distance segments
+# review the turnout gap using the same rounded rates as the homework.
+hw6.review.alternative = mu.1 - mu.0
+hw6.review.benchmark = .600 - mu.0
+hw6.review.se = (hw6.review.benchmark - hw6.review.alternative) / 2.49
+hw6.review.cutoff = hw6.review.benchmark - 1.65 * hw6.review.se
+hw6.review.draws = hw6.review.alternative +
+  hw6.review.se * (rnorm(2000) |> with_seed(285))
+hw6.review.xlim = range(c(
+  hw6.review.alternative + c(-4, 4) * hw6.review.se,
+  hw6.review.draws[1:100] + 1.65 * hw6.review.se,
+  hw6.review.benchmark)) + c(-1, 1) * .25 * hw6.review.se
+hw6.review.ymax = 1.12 * dnorm(0, 0, hw6.review.se)
+hw6.review.height = .04 * hw6.review.ymax
+hw6.review.x = seq(hw6.review.xlim[1], hw6.review.xlim[2], length.out=1200)
+hw6.review.density = data.frame(
+  x=hw6.review.x,
+  fx=dnorm(hw6.review.x, hw6.review.alternative, hw6.review.se))
+hw6.review.band.x = seq(hw6.review.xlim[1], hw6.review.xlim[2], length.out=1201)
+hw6.review.band = data.frame(
+  x=hw6.review.band.x,
+  fx=dnorm(hw6.review.band.x, hw6.review.alternative, hw6.review.se))
+hw6.review.band = hw6.review.band[hw6.review.band$x <= hw6.review.cutoff, ]
+hw6.review.band = rbind(hw6.review.band, data.frame(
+  x=hw6.review.cutoff,
+  fx=dnorm(hw6.review.cutoff, hw6.review.alternative, hw6.review.se)))
+hw6.review.band = hw6.review.band[order(hw6.review.band$x), ]
+
+hw6.review.plot = ggplot() +
+  geom_hline(yintercept=0, color='grey50', linewidth=.3) +
+  geom_area(aes(x=x, y=fx), data=hw6.review.density,
+            color='purple', fill='purple', alpha=.08) +
+  geom_vline(xintercept=hw6.review.alternative,
+             color='green', linewidth=3, alpha=.45) +
+  geom_vline(xintercept=hw6.review.benchmark,
+             color='orange', linewidth=3, alpha=.45) +
+  with_annotations(hw6.review.draws, estimand=NA_real_, dots=100,
+    interval.width=matrix(c(Inf, 1.65 * hw6.review.se), nrow=1),
+    height=dnorm(hw6.review.alternative, hw6.review.alternative, hw6.review.se),
+    highlight.dots=3, dot.size=default.dot.size,
+    highlighted.dot.alpha=.15, unhighlighted.dot.alpha=.03, vline.alpha=NA) +
+  scale_x_continuous(limits=hw6.review.xlim,
+    labels=scales::label_percent(accuracy=.1), expand=expansion(0)) +
+  scale_y_continuous(limits=c(0, hw6.review.ymax),
+    breaks=NULL, expand=expansion(0)) +
+  coord_cartesian(xlim=hw6.review.xlim, ylim=c(0, hw6.review.ymax), expand=FALSE) +
+  ggplot2::labs(x=NULL, y=NULL) +
+  theme(axis.text.y=element_blank(), axis.title.y=element_blank(),
+        plot.margin=margin(0, 0, 0, 0)) +
+  geom_area(aes(x=x, y=fx), data=hw6.review.band,
+            color=NA, fill='purple', alpha=.25) +
+  geom_vline(xintercept=hw6.review.cutoff, color='orange',
+             linetype='dashed', linewidth=1, alpha=.8) +
+  geom_segment(aes(x=hw6.review.alternative, xend=hw6.review.cutoff,
+                   y=hw6.review.height, yend=hw6.review.height),
+               color=pollb, alpha=.95, linewidth=2.6) +
+  geom_segment(aes(x=hw6.review.cutoff, xend=hw6.review.benchmark,
+                   y=hw6.review.height, yend=hw6.review.height),
+               color=pollc, alpha=.95, linewidth=2.6)
+hw6.review.plot
+```
+
+### Review: power for the turnout gap
+
+The picture reviews the lecture's [Power Calculation](../decks/georgia-oct29.html#power-calculation). We estimated the turnout gap $\delta=\mu(1)-\mu(0)$ using $\hat\delta=\hat\mu(1)-\hat\mu(0)$. Using the lecture's rounded rates, the old gap was $\delta_0=0.600-0.682=-0.082$. Our alternative was a two-point decrease, to $\delta=0.580-0.682=-0.102$. In lecture, we called a guess like that about the value of the estimand our *alternative value*, and designed our survey to meet our standard if that guess is right.
+
+To be evidence of a decrease, an estimate's right arm has to end to the left of the [old gap]{.null}. That arm is [1.65 standard errors]{.pollc} long. The estimate therefore has to lie below the dashed cutoff.
+
+$$
+\hat\delta+1.65\,\mathrm{se}<\delta_0
+\qqtext{if and only if}
+\hat\delta<\delta_0-1.65\,\mathrm{se}.
+$$
+
+For 80% of estimates to meet this standard, the 80th percentile of the sampling distribution must be at or below the cutoff. That percentile is [0.84 standard errors]{.pollb} above the alternative. The [purple area]{.purple} is the proportion of estimates that meet the standard, and the two colored distances add to the separation between the alternative and the old gap.
+
+$$
+\begin{aligned}
+\delta+0.84\,\mathrm{se}&\le\delta_0-1.65\,\mathrm{se} \\
+\delta_0-\delta=0.02&\ge(1.65+0.84)\,\mathrm{se} \\
+\mathrm{se}&\le\frac{0.02}{2.49}\approx0.008.
+\end{aligned}
+$$
+
+In the lecture's [“How many calls?” exercise](../decks/georgia-oct29.html#exercise-1-how-many-calls), proportional allocation needed `r comma(n1)` calls to [Black voters]{.groupb} and `r comma(n0)` to [non-Black voters]{.groupa} for this standard-error target. We'll use that design as a benchmark for the cost of answering our new question.
+
+This is the worked review. In @exr-vote-share-calls, you'll relabel this argument for the estimated Democratic vote share, find its new standard-error target, and use your variance formula to choose the call counts.
+
+### The alternative world
+
+We'll keep the lecture's hypothetical success of the Georgia Republican Party's effort to suppress Black turnout and ask whether it costs the Democrats their majority. Using the lecture's rounded rates, the original world has 60% Black turnout and 68.2% non-Black turnout; the alternative lowers Black turnout to 58%. With the hypothetical candidate preferences below, the implied statewide share moves from about `r sprintf("%.2f", 100*theta.before)`% to `r sprintf("%.2f", 100*theta.alternative)`%. These are the alternative population values we'll use to design the survey.
+
+$$
+\begin{alignedat}{2}
+\ingroupb{\mu(1)} &= `r sprintf("%.3f", mu.1)` &\quad& \text{turnout among Black voters, two points below 2020} \\
+\ingroupa{\mu(0)} &= `r sprintf("%.3f", mu.0)` &\quad& \text{turnout among non-Black voters, as in 2020} \\
+\ingroupb{m_1} &= `r cm(m1)` &\quad& \text{Black registered voters on Georgia's 2020 roll} \\
+\ingroupa{m_0} &= `r cm(m0)` &\quad& \text{non-Black registered voters on that roll} \\
+\theta_1 &= `r sprintf("%.2f", q.1)` &\quad& \text{Democratic vote share among Black voters} \\
+\theta_0 &= `r sprintf("%.2f", q.0)` &\quad& \text{Democratic vote share among non-Black voters.}
+\end{alignedat}
+$$
+
+For the election forecast, evidence of a lost majority means that a one-sided 95% confidence interval for the Democratic vote share lies entirely below one-half. We want that to happen in 80% of our samples if the reduced-turnout alternative is right. The [Power Calculation in our lecture](../decks/georgia-oct29.html#power-calculation) shows how to turn that requirement into a standard-error target. The direction is the same as in class: an upper confidence bound must fall below a reference value. Here the reference is one-half rather than the old turnout gap.
+
+We will compare two ways to divide the calls. We call an allocation *proportional* if the groups receive the same shares of calls as their shares of registered voters. We call it *equal* if we call the same number of people in each group. Proportional allocation resembles the population; equal allocation gives the two turnout estimates the same number of observations. Our vote-share formula already uses the registration counts to account for the groups' sizes, so the sample does not have to reproduce their proportions. The useful comparison is how much uncertainty each allocation leaves in the forecast, and how many calls it needs to meet the same power requirement.
+
+Once we know how small the standard error must be, we can choose the numbers of calls $n_1$ and $n_0$ using the variance calculation from @exr-ratio-variance. The population turnout rates and candidate preferences stay fixed while we change those sample sizes. Statewide, each sample is a tiny fraction of its group's roll, so $(m_w-n_w)/(m_w-1)$ is close to one. For these design calculations we'll replace those factors by one, as we did for the turnout gap in lecture, and check the resulting sample fractions. We'll return to the full formula in McIntosh County.
+
+::: {#exr-vote-share-calls .callout-exercise}
+1. Relabel the review for the vote-share question: identify the estimator and reference value that replace $\hat\delta$ and $\delta_0$. Use the vote-share formula to calculate the Democratic share $\theta$ in the reduced-turnout alternative. Keep enough digits to find its distance below one-half accurately.
+2. How small must the standard error of $\hat\theta$ be so that 80% of its one-sided 95% confidence intervals lie entirely below one-half in this world? Relabel the upper-bound event and the 80th-percentile argument in the review to work it out.
+3. Using your variance formula from @exr-ratio-variance, find the total number of calls and the number in each group needed to meet your requirement under proportional allocation. Then do the same for equal allocation. Use the population values above to evaluate the coefficients of $\hat\mu(1)-\mu(1)$ and $\hat\mu(0)-\mu(0)$ in your linear approximation, and use $\sigma^2(w)=\mu(w)\{1-\mu(w)\}$. Round group sample sizes upward. Check that each is a small fraction of its group's roll, and compare the totals with the lecture's turnout-gap design.
+:::
+
+::: {.callout-tip collapse="true"}
+### Tip
+For the allocation calculations, express both group sample sizes in terms of the total number of calls.
+:::
+
+::: {#ans-exr-vote-share-calls .callout-answer .callout-note title="Answer"}
+
+1. *(your answer here)*
+2. *(your answer here)*
+3. *(your answer here)*
+
+:::
+
+::: {#exr-vote-share-allocation .callout-exercise}
+Suppose the total number of calls is fixed at $n$, so $n_1+n_0=n$. How should we split those calls between the two groups to minimize the variance of our estimated vote share? Use your variance calculation from @exr-ratio-variance and the same population values as in @exr-vote-share-calls. Then find the total and group sample sizes needed to meet the power requirement you found there. Check that your integer sample sizes meet that requirement.
+
+The lecture's [Optimal Allocation exercise](../decks/georgia-oct29.html#exercise-2-choosing-the-allocation) works through the corresponding question for the turnout gap.
+:::
+
+::: {.callout-tip collapse="true"}
+### Tip
+With the total fixed, choosing $n_1$ also chooses $n_0$. Differentiate the variance with respect to the number of Black voters called, and check that the stationary point is a minimum.
+:::
+
+::: {#ans-exr-vote-share-allocation .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+# McIntosh County
+
+Statewide, the correction factors are close to one, so we dropped them. McIntosh County is much smaller: in 2024, its roll had $m_1 = `r cm(mc.m1)`$ [Black]{.groupb} and $m_0 = `r cm(mc.m0)`$ [non-Black]{.groupa} registered voters, $m = `r cm(mc.m)`$ in all. We will choose the allocation and total number of calls again, using this smaller roll and retaining the without-replacement factors.
+
+Each dot below represents one registered voter. The positions illustrate the counts, not actual residential locations.
+
+```{r}
+#| label: ga-small-county-setup
+#| cache.extra: !expr tools::md5sum("data/georgia_county_info.csv")
+#| dependson: hw6-setup
+#| include: false
+to.number = function(s) { as.numeric(str_trim(gsub(",", "", s))) }
+ga_county_info = read.csv('data/georgia_county_info.csv') |>
+  mutate(subregion = tolower(sub(' County', '', County))) |>
+  mutate(pop = to.number(Population)) |>
+  mutate(area = to.number(sub('sq.*', '', Area)))
+counties = map_data('county', region = 'georgia')
+ga_county = counties |> filter(region == "georgia")
+ga_county = left_join(ga_county, ga_county_info, by = c('subregion' = 'subregion'))
+ga_county$subregion = gsub("de kalb", "dekalb", ga_county$subregion)
+sample.within.subregion = function(subregions, seed = 1) {
+  output = data.frame(subregion = subregions, lat = NA, long = NA)
+  for (subregion in unique(subregions)) {
+    vertices = ga_county[ga_county$subregion == subregion, c('lat', 'long')]
+    U = sum(subregions == subregion)
+    V = nrow(vertices)
+    weights = abs(rt(U * V, 1))
+    dim(weights) = c(U, V)
+    weights = (1 / rowSums(weights)) * weights
+    output[subregions == subregion, c('lat', 'long')] =
+      cbind(weights %*% vertices$lat, weights %*% vertices$long)
+  }
+  output
+}
+
+mc.county = ga_county[ga_county$subregion == 'mcintosh', ]
+mc.people = function(m, seed) sample.within.subregion(rep('mcintosh', m)) |> with_seed(seed)
+mc.pop1 = mc.people(mc.m1, 3)
+mc.pop0 = mc.people(mc.m0, 4)
+mc.map = function(people, color) {
+  ggplot(data = mc.county, mapping = aes(x = long, y = lat, group = group)) +
+    coord_quickmap() +
+    geom_polygon(fill = 'gray', color = 'white', alpha = .4) +
+    geom_point(aes(x = long, y = lat), data = people, color = color, size = .05, alpha = .2, inherit.aes = FALSE) +
+    simplified.theme +
+    theme(axis.text.x = element_blank(), axis.text.y = element_blank(),
+          panel.grid = element_blank())
+}
+
+```
+
+```{r}
+#| label: ga-small-county-maps
+#| dependson: ga-small-county-setup
+#| fig-width: 5.0
+#| fig-height: 3.0
+#| out-width: 100%
+#| layout-ncol: 2
+#| fig-cap:
+#|   - "2,729 Black registered voters"
+#|   - "7,777 non-Black registered voters"
+#| fig-alt: "Two maps of the same McIntosh County boundary. The left map contains 2,729 teal dots for Black registered voters, and the right contains 7,777 red dots for non-Black registered voters. Each dot represents one registered voter; positions are illustrative, not actual residential locations."
+mc.map(mc.pop1, groupb)
+mc.map(mc.pop0, groupa)
+```
+
+The maps show why calling a substantial fraction of this roll is quite different from calling a tiny fraction of the state. Sampling without replacement reduces uncertainty as we cover more of each group, and it leaves none when we have called everyone. The factors you derived in [Homework 4](homework-random-variables-and-moments.html#exr-without-replacement-variance) describe that change.
+
+The new algebra comes from those correction factors. I'll expand one group's contribution so that you can reuse the optimization in @exr-vote-share-allocation. Distributing the numerator separates the part that depends on the number called from a fixed population term.
+
+$$
+\begin{aligned}
+\frac{\sigma^2(w)}{n_w}\frac{m_w-n_w}{m_w-1}
+&=\frac{\sigma^2(w)m_w}{n_w(m_w-1)}
+-\frac{\sigma^2(w)n_w}{n_w(m_w-1)} \\
+&=\frac{m_w}{m_w-1}\frac{\sigma^2(w)}{n_w}
+-\frac{\sigma^2(w)}{m_w-1}.
+\end{aligned}
+$$
+
+For the turnout gap, we add these contributions from the two groups. For the vote-share approximation, we first multiply each group's contribution by its squared coefficient, $c_w^2$. We write $V(n_1,n_0)$ for the resulting variance expression. Collecting the fixed population quantities into constants $A_1$, $A_0$ and $C$ gives the form
+
+$$
+V(n_1,n_0)=\frac{A_1}{n_1}+\frac{A_0}{n_0}-C.
+$$
+
+The constants differ between the two questions. They stay fixed while we choose the call counts. This expansion is the supplied step; you'll identify the constants, minimize the variance at a fixed total, and find the total needed for the relevant power target. The normal-approximation power argument stays the same. Its standard error must now come from the full without-replacement variance. Finally, a design without replacement must have $n_1\le m_1$ and $n_0\le m_0$: we cannot call more distinct people than a group contains.
+
+::: {#exr-mcintosh-county .callout-exercise}
+Use McIntosh County's registration counts to continue the optimal survey design from @exr-vote-share-allocation. Keep the same turnout rates, $\mu(1)=`r sprintf("%.3f", mu.1)`$ and $\mu(0)=`r sprintf("%.3f", mu.0)`$, and candidate preferences, $\theta_1=`r sprintf("%.2f", q.1)`$ and $\theta_0=`r sprintf("%.2f", q.0)`$.
+
+1. For the turnout gap, keep the lecture's requirement of 80% power to detect a two-point decrease, which gave a standard-error target of $`r se.target`$. First replace the without-replacement factors by one, as we did statewide. Choose the variance-minimizing allocation, and find sufficient group and total call counts. Compare them with the county's registration counts.
+2. Now retain the without-replacement factors. Identify $A_1$, $A_0$ and $C$ for the turnout gap. Use the same optimization as in @exr-vote-share-allocation to choose the allocation at a fixed total $n$. Substitute that allocation into the variance and solve the precision inequality for $n$. Choose integer group counts, check their standard error and their feasibility, and find the fraction of each group called.
+3. Calculate the candidate's vote share in this county. Use its distance below one-half to find the standard-error target for 80% of our one-sided 95% intervals to lie entirely below one-half. Repeat the optimal allocation and sample-size calculation for this question, first omitting the correction and then retaining it. For the latter design, check the rounded counts, capacities and sampling fractions.
+4. Why does the vote-share question need fewer calls here than statewide, and fewer than detecting the county's two-point turnout-gap change? Explain the roles of the distance from the reference value and the estimator's variance. Why does the without-replacement correction matter much more for one county question than the other?
+:::
+
+::: {#ans-exr-mcintosh-county .callout-answer .callout-note title="Answer"}
+
+1. *(your answer here)*
+2. *(your answer here)*
+3. *(your answer here)*
+4. *(your answer here)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-06.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

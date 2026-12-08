@@ -1970,16 +1970,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../decks/chapter-misspecification-and-averaging-slides.html" class="pagination-link" aria-label="Misspecification and Averaging">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">Misspecification and Averaging</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../decks/chapter-inverse-probability-weighting-slides.html" class="pagination-link" aria-label="Inverse Probability Weighting">
-        <span class="nav-page-text"><span class="chapter-number">45</span>&nbsp; <span class="chapter-title">Inverse Probability Weighting</span></span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../readers/decks/chapter-misspecification-and-averaging-slides.html" class="pagination-link" aria-label="Misspecification and Averaging"><span aria-hidden="true">←</span> <span class="nav-page-text">Misspecification and Averaging</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../readers/decks/chapter-inverse-probability-weighting-slides.html" class="pagination-link" aria-label="Inverse Probability Weighting"><span class="nav-page-text">Inverse Probability Weighting</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> 
 
@@ -4758,7 +4750,212 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-least-squares-prediction-variance.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+title: "Homework: The Variance of Least Squares Predictions"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+format: html
+withhold-solutions: true
+ready: true
+tlda-role: main
+tlda-classroom-assignment: "homework-least-squares-prediction-variance"
+---
+
+{{< include shared/shared-code.qmd >}}
+
+{{< include /homework/_submit-reminder.qmd >}}
+
+# Stability
+
+Suppose we're using height to predict rebounds. We'll work with heights rounded to the nearest inch, and at each *even* height $X_i$ from 60 inches to 84 inches (5' -- 7'), we'll include one player in our dataset. However, at each height there are two players we could include, one having $2$ more rebounds than the other. If $\mu(X_i)$ is the average number of rebounds for the two players with height $X_i$, then we have one observation $(X_i,Y_i)$ for each $X_i \in \{60, 62, 64, \ldots, 84\}$ and
+$$
+Y_i = \mu(X_i) + \varepsilon_i \qqtext{for} \varepsilon_i = \pm 1.
+$$
+We flip a fair coin independently at each height to choose between the two players, so
+$$
+Y_i = \mu(X_i) + \varepsilon_i \qqtext{where $\varepsilon_1 \ldots \varepsilon_n$ are independent with} \varepsilon_i = \begin{cases} +1 & \text{with probability $1/2$} \\ -1 & \text{with probability $1/2$} \end{cases}.
+$$
+We fit a cubic polynomial model by least squares to predict the number of rebounds we'd see from players at other heights, such as the odd heights $61$, $73$, and $81$.
+
+::: {#exr-prediction-variance .callout-exercise}
+## Derive the Variance Formula
+
+Calculate the variance and standard deviation of $\hat\mu(x)$ for an arbitrary height $x$. Take the following steps.
+
+1. Write a formula for $Z = \hat \mu(x)$ as a linear function of $Y_1 \ldots Y_n$.
+2. Calculate its expectation $\E[Z]$ and write out $Z - \E[Z]$.
+3. Write out the square $(Z - \E[Z])^2$ as a double sum (using $\p*{\sum_{i=1}^n z_i}^2 = \sum_{i=1}^n \sum_{j=1}^n z_i z_j$).
+4. Calculate the expected square $\Var(Z) = \E[(Z - \E[Z])^2]$ term by term. Are any terms zero? If so, why?
+5. Express $\Var(Z)$ in terms of the feature vector $\phi(x)$ and the sample Gram matrix $\hat\Sigma = \frac{1}{n}\sum_{i=1}^n \phi(X_i)\phi(X_i)^T$.
+:::
+
+::: {#ans-exr-prediction-variance .callout-answer .callout-note title="Answer"}
+
+1. *(formula for $Z = \hat\mu(x)$)*
+2. *(expectation $\E[Z]$ and $Z - \E[Z]$)*
+3. *(double sum)*
+4. *(term-by-term expectation)*
+5. *(matrix expression in terms of $\phi(x)$ and $\hat\Sigma$)*
+
+:::
+
+::: {#exr-check-prediction-variance .callout-exercise}
+## Check the Formula by Simulation
+
+Let $\mu(X_i) = X_i/4$. One simulated dataset draws
+$$
+X = (60, 62, \ldots, 84), \qquad \varepsilon_i = 2\,\text{Bernoulli}(1/2) - 1, \qquad Y_i = X_i/4 + \varepsilon_i.
+$$
+Fit a cubic polynomial to this data and record the prediction $\hat\mu(x)$ at $x = 61$. Repeat $1{,}000$ times to obtain $\hat \mu_{1}(61) \ldots \hat \mu_{1000}(61)$, compute their sample variance
+$$
+\widehat{\Var}\{ \hat \mu(x) \} = \frac{1}{1000}\sum_{j=1}^{1000}\cbb{\hat \mu_{j}(x) - \frac{1}{1000}\sum_{h=1}^{1000} \hat \mu_h(x) }^2,
+$$
+and compare it to your exact formula $\Var\{\hat \mu(61)\}$ from @exr-prediction-variance. Then plot a histogram of your $1{,}000$ predictions and report roughly how many fall within one and within two theoretical standard deviations of the mean.
+:::
+
+::: {#ans-exr-check-prediction-variance .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: check-prediction-variance-starter
+#| eval: false
+#| echo: true
+X = seq(60, 84, by = 2)
+Y = replicate(1000, X / 4 + 2 * rbinom(length(X), 1, 1 / 2) - 1) |> with_seed(1)
+
+# Fit a cubic polynomial `lm(Y ~ poly(X, 3))` across the 1,000 columns,
+# compare simulated variance at x = 61 to your formula, and plot the histogram
+```
+
+*(your comparison, histogram, and counts within 1 and 2 SDs)*
+
+:::
+
+::: {#exr-other-heights .callout-exercise}
+## Other Prediction Points
+
+Repeat @exr-check-prediction-variance for the interior heights $x = 73$ and $x = 81$. What changes, and what stays the same?
+:::
+
+::: {#ans-exr-other-heights .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: other-heights-starter
+#| eval: false
+#| echo: true
+# Evaluate your cubic predictions and exact variance formula at x = 73 and x = 81
+```
+
+*(your comparison and explanation)*
+
+:::
+
+::: {#exr-other-models .callout-exercise}
+## Other Models
+
+Repeat the simulation at $x \in \{61, 73, 81\}$ using two new linear models $\mathcal{M}$:
+
+1. Piecewise-constant curves with breaks at $66, 70, 74, 78$, and $82$.
+2. Cubic splines with knots at $66, 70, 74, 78$, and $82$ (`splines::bs(X, knots = knot, Boundary.knots = c(60, 84))`).
+
+Describe the differences you see across the three models and explain where those differences come from.
+:::
+
+::: {#ans-exr-other-models .callout-answer .callout-note title="Answer"}
+
+```{r}
+#| label: other-models-starter
+#| eval: false
+#| echo: true
+knot = c(66, 70, 74, 78, 82)
+# Compare piecewise-constant `factor(findInterval(X, knot))`
+# and cubic spline `splines::bs(X, knots = knot, Boundary.knots = c(60, 84))`
+```
+
+*(your comparison and explanation)*
+
+:::
+
+# What Does the Average Case Take?
+
+In the basketball example we fixed the heights and added an independent coin flip with constant variance at each one. Which parts of our prediction-variance calculation depended on those choices?
+
+::: {#exr-prediction-sandwich .callout-exercise}
+Keep the heights $X_1 \ldots X_n$ fixed, and suppose the errors are independent with mean zero and height-dependent variance $\sigma^2(X_i) = \Var(Y_i \mid X_i)$ at height $X_i$. Write $\phi_i = \phi(X_i)$ and $v = \phi(x)$ for the target height $x$. In @exr-prediction-variance, the weight on $Y_i$ was $a_i = \frac{1}{n}v^T\hat\Sigma^{-1}\phi_i$.
+
+1. Write $\Var\{\hat\mu(x) \mid X_1 \ldots X_n\}$ in terms of the weights $a_i$ and $\sigma^2(X_i)$, then rewrite it as a matrix product with $\hat\Sigma^{-1}$ on both sides.
+2. What cancels when $\sigma^2(X_i) = \sigma^2$ is constant across heights? Did we need normal errors anywhere in this calculation?
+:::
+
+::: {#ans-exr-prediction-sandwich .callout-answer .callout-note title="Answer"}
+
+1. *(sum and sandwich matrix form)*
+2. *(what cancels under constant variance, and whether normality was needed)*
+
+:::
+
+Now suppose we sample the heights too: $(X_1, Y_1) \ldots (X_n, Y_n)$ are independent draws from a population where the true conditional mean $\mu(x) = \E[Y_i \mid X_i = x]$ can be *any* curve. Our target at a fixed $x$ is $\tilde\mu(x) = \phi(x)^T\tilde\beta$, the **population least-squares predictor** minimizing $\E[\{Y_i - \phi(X_i)^T b\}^2]$.
+
+::: {#exr-prediction-misspecification .callout-exercise}
+Write $r_i = Y_i - \tilde\mu(X_i)$ for the population residual.
+
+1. Show that $\E[\phi(X_i)r_i] = 0$, even when $\E[r_i \mid X_i] = \mu(X_i) - \tilde\mu(X_i)$ is nonzero.
+2. In the middle of the population sandwich $\Omega = \E[r_i^2\phi(X_i)\phi(X_i)^T]$, express $\E[r_i^2 \mid X_i]$ in terms of $\Var(Y_i \mid X_i)$ and the modeling error $\mu(X_i) - \tilde\mu(X_i)$. Why didn't modeling error contribute to $\Var\{\hat\mu(x) \mid X_1 \ldots X_n\}$ when the heights were fixed, whereas it *does* contribute when new heights are sampled?
+:::
+
+::: {#ans-exr-prediction-misspecification .callout-answer .callout-note title="Answer"}
+
+1. *(population orthogonality derivation)*
+2. *(formula for $\E[r_i^2 \mid X_i]$ and fixed- vs. random-design explanation)*
+
+:::
+
+## Drawing the Design
+
+Write
+$$
+G = \E[\phi(X_i)\phi(X_i)^T], \qquad
+\hat\Sigma = \frac{1}{n}\sum_{i=1}^n\phi_i\phi_i^T, \qquad
+S = \frac{1}{\sqrt n}\sum_{i=1}^n\phi_i r_i,
+$$
+with smallest eigenvalue $\lambda > 0$ of $G$ and population sandwich scale $s^2 = v^T G^{-1}\Omega G^{-1} v > 0$ at $v = \phi(x)$. (If a sample has multiple least-squares solutions, take the minimum-norm one.)
+
+::: {#exr-random-design-prediction .callout-exercise}
+On any sample where $\hat\Sigma$ is invertible, use the sample normal equations $\hat\Sigma\hat\beta = \frac{1}{n}\sum_{i=1}^n \phi_i Y_i$ to decompose the standardized prediction error around $\tilde\mu(x)$ as $T + R$, where
+$$
+T = \frac{v^T G^{-1} S}{s}, \qquad
+T + R = \frac{\sqrt n\{\hat\mu(x) - \tilde\mu(x)\}}{s}.
+$$
+
+1. Give an explicit formula for the remainder $R$, and verify that $T$ is a sum of independent mean-zero terms with $\Var(T) = 1$.
+2. Why would it be wrong to claim that $s^2/n$ is the *exact* unconditional variance of $\hat\mu(x)$ at every finite $n$?
+:::
+
+::: {#ans-exr-random-design-prediction .callout-answer .callout-note title="Answer"}
+
+1. *(formula for $R$, independent terms of $T$, and $\E[T]=0, \Var(T)=1$)*
+2. *(why $s^2/n$ is the variance of the leading term $T$ rather than exact finite-$n$ variance)*
+
+:::
+
+::: {#exr-finite-sample-slutsky .callout-exercise}
+*Optional (Challenge)*. How much normal-approximation error can the remainder $R$ add **at a concrete sample size $n$**? Let $d$ be the number of basis features, and choose thresholds $0 < a < \lambda$ and $b > 0$.
+
+1. Bound the probability $\delta$ that *either* some entry $(j,k)$ of $\hat\Sigma - G$ exceeds $a/d$ in magnitude *or* $\|S\| > b$, using Chebyshev's inequality on each of the $d^2$ entries, Markov's inequality on $\|S\|^2$ (with $\E[\|S\|^2] = \tr(\Omega)$), and [Homework 1's union bound](homework-conditioning.html#exr-union-bound).
+2. On the complementary "good event," bound $|R|$ using two matrix facts: if every entry of $\hat\Sigma - G$ has magnitude at most $a/d$, then $\|\hat\Sigma - G\|_{\text{op}} \le a$, the smallest eigenvalue of $\hat\Sigma$ is at least $\lambda - a$, and $\|\hat\Sigma^{-1} - G^{-1}\|_{\text{op}} = \|\hat\Sigma^{-1}(G - \hat\Sigma)G^{-1}\|_{\text{op}} \le \frac{a}{(\lambda - a)\lambda}$.
+3. Suppose the one-dimensional normal approximation for $T$ has bounded-Lipschitz error at most $\eta$, meaning $|\E[f(T)] - \E[f(Z)]| \le \eta$ for $Z \sim \mathcal{N}(0,1)$ and every $f$ with $|f| \le 1$ and $|f(u) - f(w)| \le |u - w|$. Show that $|\E[f(T+R)] - \E[f(Z)]| \le \eta + \epsilon + 2\delta$ (where $\epsilon$ is your good-event bound on $|R|$), without needing $R$ and $T$ to be independent.
+:::
+
+::: {#ans-exr-finite-sample-slutsky .callout-answer .callout-note title="Answer"}
+
+1. *(union-bound expression for $\delta$)*
+2. *(good-event bound $\epsilon$ on $|R|$)*
+3. *(bounded-Lipschitz bound $\eta + \epsilon + 2\delta$)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-least-squares-prediction-variance.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

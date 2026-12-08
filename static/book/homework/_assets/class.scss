@@ -1,0 +1,473 @@
+/* -- based on grant mcdermott's clean theme  (https://github.com/grantmcdermott/quarto-revealjs-clean) -- */
+
+/*-- scss:defaults --*/
+$jet: #131516;
+$accent: #107895;
+$accent2: #9a2515;
+$right-arrow: "\2192"; // Unicode character for right arrow
+
+// fonts
+@import url(https://fonts.googleapis.com/css?family=Roboto:200,200i,300,300i,350,350i,400,400i,700,700i);
+$font-family-sans-serif: "Roboto", sans-serif !default;
+$presentation-font-size-root: 36px;
+
+$presentation-heading-font: "Roboto", sans-serif !default;
+$presentation-heading-color: $jet !default;
+$presentation-heading-font-weight: 200;
+
+// colors
+$body-bg: rgb(237, 242, 245);
+$body-color: $jet !default;
+$link-color: $accent !default;
+$selection-bg: #26351c !default;
+
+/*-- scss:rules --*/
+
+/* Writers keep Skip's dictation beside the text it shaped, as `.discussion`
+   blocks. They are a record for writers, not part of the page: hidden here so
+   the author reads the homework clean (Skip, chat#10494262). */
+.discussion { display: none; }
+
+
+// Make webr canvas backgrounds transparent
+canvas {
+  background-color: transparent !important;
+}
+
+.reveal a {
+  line-height: 1.5em;
+}
+
+.reveal p {
+  font-weight: 300;
+  margin-top: 1.25em;
+}
+
+// title and headings
+
+#title-slide {
+  text-align: left;
+
+  .title {
+    color: $body-color;
+    font-size: 1.4em;
+    font-weight: 350;
+  }
+
+  .subtitle {
+    color: $accent;
+    font-style: italic;
+    margin-top: 0em;
+  }
+
+  .institute,
+  .quarto-title-affiliation,
+  .quarto-title-author-email {
+    font-style: italic;
+  }
+
+  .author,
+  .quarto-title-author-name {
+    color: $body-color;
+  }
+
+  .quarto-title-authors {
+    display: flex;
+    justify-content: left;
+
+    .quarto-title-author {
+      padding-left: 0em;
+      padding-right: 0em;
+      width: 100%;
+    }
+  }
+}
+
+.reveal h2 {
+  font-weight: 350;
+  font-size: 1.2em;
+}
+
+.reveal .small h2 { 
+  font-weight: 350;
+  font-size: 1em;
+}
+
+.reveal .small h3 {
+  color: $accent;
+  font-style: italic;
+  font-weight: 350;
+  font-size: 0.85em;
+}
+
+.reveal h3 {
+  color: $accent;
+  font-style: italic;
+  font-weight: 350;
+  font-size: 0.95em;
+}
+
+.reveal h4 {
+  color: $accent2;
+  font-weight: 350;
+  margin-top: 1.25em;
+}
+
+// alerts etc.
+
+.alert {
+  color: $accent2;
+}
+
+.fg {
+  color: var(--col, $jet);
+}
+
+.bg {
+  background-color: var(--col, #fff);
+  padding: 0.1em;
+  border-radius: 5px;
+  display: inline-block;
+}
+
+// lists
+
+// Unordered lists
+.reveal ul {
+  font-weight: 300;
+  padding-left: 16px;
+
+  li::marker {
+    color: mix($accent, white, 70%);
+  }
+}
+
+.reveal ul ul {
+  list-style: none;
+
+  li:before {
+    content: $right-arrow;
+    color: mix($accent, white, 60%);
+    display: inline-block;
+    width: 1em;
+    margin-left: -1em;
+    margin-right: 0.5em;
+  }
+}
+
+// Ordered lists
+.reveal ol {
+  font-weight: 300;
+  padding-left: 16px;
+
+  li::marker {
+    color: $accent;
+  }
+}
+
+// Tables
+table, th, td { 
+  border: 1px solid #FFFFFF; 
+  border-collapse: collapse;
+  padding: 3px 4px; 
+} 
+
+th { 
+  font-weight: 700; 
+}
+
+// 'Footnotes'
+.footnotestyle {
+  font-size: 0.6em;
+  color: mix($accent, white, 60%);
+}
+
+// Beamer-style button link environment
+.button {
+  display: inline-block;
+  padding: 6px 12px;
+  margin-bottom: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.42857143;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  background-color: $accent;
+  border: 1px solid $accent;
+  color: #fff !important;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: all 0.2s ease-in-out;
+}
+
+.button:hover {
+  background-color: #0056b3;
+  border-color: #0056b3;
+}
+
+.button::before {
+  content: "▶";
+  margin-right: 5px;
+}
+
+// Special catch for etable environment
+.etable {
+  width: 100%;
+  height: calc(100% - 3em);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.etable img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+// Colors
+.twocolor-red, .groupa {
+  color: #F8766D;
+}
+
+.twocolor-green, .groupb {
+  color: #00BFC4;	
+}
+
+.midnight, .polla {
+  color: #073b4c;
+}
+
+.pink, .pollb {
+  color: #ef476f;
+}
+
+.teal, .pollc {
+  color: #118ab2;
+}
+
+.polld { 
+  color: #06d6a0;
+}
+
+.magenta, .counterfactual {
+  color: #FF00FF;
+}
+
+.green { 
+  color: #00FF00;
+}
+
+.cyan, .population { 
+  color: #00FFFF;
+}
+
+.blue, .sample { 
+  color: #0000FF;
+} 
+
+.red {
+  color: #FF0000;
+}
+
+.purple {
+  color: #A020F0;
+}
+
+.target {
+  background-color: #00FF0088;
+}
+
+// Backgrounds for numbers that refer to a grid cell or margin: the response-pair
+// fills of means.response.colors and the row/column backplates of moments-call-slices.
+.resp00 { background-color: #eadff1; }
+.resp01 { background-color: #dbeef5; }
+.resp10 { background-color: #f9e0e7; }
+.resp11 { background-color: #dff0df; }
+.rowmargin { background-color: #FCE4EC; }
+.colmargin { background-color: #E0F2F7; }
+.rowcolmargin { background: linear-gradient(90deg, #FCE4EC 0 50%, #E0F2F7 50% 100%); }
+.respagree { background: linear-gradient(90deg, #eadff1 0 50%, #dff0df 50% 100%); }
+.respdiffer { background: linear-gradient(90deg, #dbeef5 0 50%, #f9e0e7 50% 100%); }
+.respany { background: linear-gradient(90deg, #eadff1 0 25%, #dbeef5 25% 50%, #f9e0e7 50% 75%, #dff0df 75% 100%); }
+.negside { background-color: #E0F2F7; }
+.posside { background-color: #FCE4EC; }
+.event { background-color: rgba(6, 214, 160, .35); }
+.nonevent { background-color: rgba(179, 179, 179, .45); }
+
+.shadedred {
+  background-color: #FF000088;
+}
+
+.todofix {
+  background-color: #FF0000;
+  color: #FFFFFF;
+}
+
+// Slide border for TLDraw
+.reveal .slides>section.slide {
+  border: solid;
+  border-width: 1px;
+  border-radius: 1px; 
+  border-color: rgba(7, 81, 91, 0.1);
+  -webkit-background-clip: padding-box;
+  background-clip: padding-box;
+}
+
+.bgcolor {
+  color: $body-bg;
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+// Callout styles
+div.callout.callout-solution { 
+  border-left-color: #ff69b488 !important;
+} 
+div.callout-exercise.exercise, div.callout-exercise.callout, div.callout-exercise.theorem { 
+  border-left: 5px solid #40E0D088;
+  border-right: 1px solid #dee2e6;
+  border-top: 1px solid #dee2e6;
+  border-bottom: 1px solid #dee2e6;
+  border-radius: .25rem;
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+  padding: .4em .7em;
+} 
+div.callout-tip.callout { 
+  border-left-color:  #40E0D044;
+}
+
+// Solution toggle arrow
+div.callout-solution.callout .callout-toggle::before {
+  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="rgb(33, 37, 41)" class="bi bi-chevron-down" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/></svg>');
+}
+
+// Page layout
+div.page-layout-custom { 
+  float: none;
+}
+
+section.level1 { 
+  break-after: page;
+}
+
+.break-after {
+  page-break-after: always;
+}
+
+@media print {
+  div {
+    break-inside: avoid;
+  }
+}
+
+/* Sampling slide: two 1008px figures in half-slide columns clip at
+   the column box. Scale to the column; figures elsewhere untouched. */
+#sampling-means-and-variances .cell-output-display svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* DO NOT CHANGE — SLIDE UNCLIPPING INVARIANT:
+   Never clip slide sections or scroll-page containers vertically;
+   slides must expand to their natural height without inner scrollbars,
+   and r-stack children must share top margin 0 so overlays align. */
+.reveal-scroll .scroll-page,
+.reveal-scroll .scroll-page-sticky,
+.reveal-scroll .scroll-page-content,
+.reveal .slides section,
+.reveal .slides section.scrollable {
+  overflow: visible !important;
+  max-height: none !important;
+  contain: none !important;
+}
+
+.reveal .r-stack > * {
+  margin-top: 0 !important;
+}
+
+/* Subtle non-intrusive review markers for newly drafted/revised text and figures */
+span.agent-new {
+  background-color: rgba(255, 214, 102, 0.24);
+  border-bottom: 1.5px solid rgba(217, 155, 0, 0.45);
+  border-radius: 3px;
+  padding: 0 0.12em;
+}
+
+div.agent-new {
+  background-color: rgba(255, 214, 102, 0.14);
+  border-left: 3px solid rgba(217, 155, 0, 0.65);
+  border-radius: 4px;
+  padding: 0.15em 0.5em;
+}
+
+div.agent-new > p:first-child {
+  margin-top: 0.15em;
+}
+
+div.agent-new > p:last-child {
+  margin-bottom: 0.15em;
+}
+
+div.agent-new .katex-display {
+  margin: 0.2em 0;
+}
+
+.agent-fig-tag {
+  margin: -0.35em 0 0.05em 0;
+  line-height: 1;
+}
+
+.agent-fig-tag + .quarto-layout-panel {
+  margin-bottom: 0.2em;
+}
+
+.compact-proof p {
+  margin-top: 0.2em;
+  margin-bottom: 0.15em;
+}
+
+.compact-proof ul {
+  margin-top: 0.1em;
+  margin-bottom: 0.15em;
+}
+
+.compact-proof .katex-display {
+  margin: 0.2em 0;
+}
+
+.agent-tag {
+  display: inline-block;
+  font-size: 0.48em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #7a5af8;
+  background-color: rgba(122, 90, 248, 0.12);
+  border: 1px solid rgba(122, 90, 248, 0.38);
+  border-radius: 4px;
+  padding: 0.08em 0.4em;
+  vertical-align: middle;
+  margin-right: 0.35em;
+  line-height: 1.3;
+}
+
+// Footnotes read as plain text: no tinted endnote panel, and a plain white
+// hover box (the body colour made both look like a frosted pane in the reader).
+#quarto-appendix.default {
+  background-color: transparent;
+}
+#quarto-appendix.default .quarto-appendix-heading {
+  opacity: 1;
+}
+.tippy-box[data-theme~=quarto],
+.tippy-box[data-theme~=quarto] > .tippy-backdrop {
+  background-color: #fff;
+}

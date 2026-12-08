@@ -1891,11 +1891,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../chapters/chapter-normal-approximation.html" class="pagination-link" aria-label="Normal Approximation and Sample Size Calculation">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Normal Approximation and Sample Size Calculation</span></span>
-      </a>          
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../readers/decks/chapter-normal-approximation-slides.html" class="pagination-link" aria-label="Normal Approximation and Sample Size Calculation"><span aria-hidden="true">←</span> <span class="nav-page-text">Normal Approximation and Sample Size Calculation</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../exams/practice-midterm-1.html" class="pagination-link" aria-label="Practice Midterm 1"><span class="nav-page-text">Practice Midterm 1</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> <!-- /content -->
 
@@ -3392,7 +3389,458 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-comparing-estimators.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+title: "Homework: Comparing Estimators"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+tlda-classroom-assignment: "week5-homework"
+format: html
+withhold-solutions: true
+ready: true
+---
+
+```{r}
+#| label: class-library
+#| cache: false
+#| include: false
+library.dir = "shared/qtm285base/R"
+if (!dir.exists(library.dir) && interactive() && rstudioapi::isAvailable()) {
+    document.path = tryCatch(rstudioapi::documentPath(), error = function(e) NULL)
+    if (length(document.path) == 1L && nzchar(document.path)) library.dir = file.path(dirname(document.path), library.dir)
+}
+library.files = sort(list.files(library.dir, pattern = "[.][Rr]$", full.names = TRUE))
+if (!length(library.files)) stop("class library missing at ", library.dir, "; R working directory: ", getwd())
+for (f in library.files) source(f)
+```
+
+{{< include shared/shared-style.qmd >}}
+
+::: hidden
+$$
+\DeclareMathOperator{\RMSE}{RMSE}
+\DeclareMathOperator{\E}{E}
+\DeclareMathOperator{\Var}{V}
+\DeclareMathOperator{\sd}{sd}
+\DeclareMathOperator{\hVar}{\widehat{V}}
+\DeclareMathOperator{\bias}{bias}
+\newcommand{\thetaprior}{\theta^{\text{prior}}}
+\newcommand{\nprior}{n^{\text{prior}}}
+\newcommand{\yprior}{y^{\text{prior}}}
+$$
+:::
+
+# Introduction
+
+## Summary
+
+This homework continues where the last one left off. You've now seen that biased estimators can mess up coverage, and you've learned exactly how: coverage depends on the ratio bias/se. Now we'll dig into the tradeoffs involved in choosing an estimator.
+
+We'll start with the *bias/variance tradeoff*. An estimator can be bad in multiple ways: too much bias, too much variance, or both. We'll use *root-mean-squared error* to summarize overall accuracy.^[I like to say 'typical distance' and 'typical error' instead of 'root-mean-squared distance' and 'root-mean-squared error' because it's shorter, gets the essential idea across, and doesn't have a technical meaning that might conflict with my use of it this way like 'average distance' would.] 
+
+Then we'll talk about *consistency*---the one property that almost everyone agrees they want an estimator to have. It's really the bare minimum: if you're willing to collect enough data, you can get as close to the estimation target as you want. We'll see which of our prior-based estimators are consistent and which aren't.
+
+And we'll see what consistency *doesn't* promise. An estimator can be consistent---its
+typical error vanishing as you collect more data---and still give you interval estimates
+that get *worse* as $n$ grows. We'll also work out how big a sample has to be for a
+chosen precision.
+
+Finally, you'll use the expectation and variance calculations from your previous homework to study a different sampling design.
+
+## The Point
+
+Knowing this stuff will help you choose between estimators yourself, 
+think about the choices others make, and communicate about these decisions and their implications. It'll help us think about calibration later on, too, because when we know our point estimators are close to the estimation target, we can get away with using approximations like Taylor series to understand their sampling distributions.
+
+# Bias, Variance, and Tradeoffs
+
+## Review: Prior-Based Estimators
+
+In the last homework, we worked with estimators that incorporate prior information. Recall the general form: if we have $\nprior$ prior observations with mean $\thetaprior$, we can combine them with our sample to get
+$$
+\tilde{Y}_{\nprior} = \frac{1}{\nprior + n}  \cb*{ \nprior\thetaprior + n\bar Y }.
+$$
+You calculated the bias and standard deviation of this estimator:
+$$
+\begin{aligned}
+\text{bias} &= \frac{\nprior( \thetaprior - \theta)}{\nprior + n} \\
+\sd(\tilde Y_{\nprior}) &= \sqrt{\frac{n\theta(1-\theta)}{(\nprior + n)^2}}
+\end{aligned}
+$$
+Throughout, assume the prior mean is not exactly the population proportion, $\thetaprior \neq \theta$, and that the population is not degenerate, $0 < \theta < 1$.
+
+And you saw, both in the sampling distribution plots and in the coverage simulation, that bias causes problems for interval estimation. The lecture gave us the precise relationship: coverage depends on the ratio bias/se.
+
+Now we'll dig deeper into the tradeoffs involved in choosing an estimator.
+
+## The Bias/Variance Tradeoff
+
+Here's the figure from last homework showing three estimators at three sample sizes. Recall that estimator 'a' is the sample mean (unbiased), estimator 'b' uses a fixed number of prior observations (bias shrinks with $n$), and estimator 'c' scales the prior observations with sample size (constant bias).
+
+::: {#fig-3-sampling-distributions}
+```{r}
+#| label: plot-bias-variance-grid
+#| echo: false
+#| fig-width: 10 
+#| fig-asp: 1
+#| fig-alt: "A three-by-three grid of sampling distributions compares three estimators at sample sizes 10, 40, and 160. Green lines mark the target; blue solid and dotted lines mark each estimator's mean and two-standard-deviation range."
+set.seed(1234)
+n.prior = 10
+theta.prior = .75
+theta = .5
+
+bias = list(a = function(n) 0, 
+            b = function(n) n.prior * (theta.prior - theta) / (n.prior + n), 
+            c = function(n) n * (theta.prior-theta) / (n + n))
+variance = list(a = function(n) theta*(1-theta)/n, 
+                b = function(n) theta*(1-theta) * n / (n.prior + n)^2, 
+                c = function(n) theta*(1-theta) * n / (n + n)^2)
+
+error = 2 * rnorm(100000)
+
+plotdata = expand_grid(estimator = names(bias), n = c(10, 40, 160)) %>%
+    pmap(function(estimator, n) {
+        thebias = bias[[estimator]](n)
+        thevar = variance[[estimator]](n)
+        data.frame(estimator = estimator, n = n, muhat = thebias + error * sqrt(thevar))
+    }) |> bind_rows()
+
+summaries = plotdata |>
+    group_by(n, estimator) |>
+    summarize(mean = mean(muhat), sd = sd(muhat))
+
+breaks = seq(-2/3, 2/3, by = 1/3) 
+signs = case_when(
+    breaks < 0 ~ "-",
+    breaks == 0 ~ "",
+    breaks > 0 ~ "+"
+)
+offsets = case_when(
+    breaks != 0 ~ sprintf("%d/3", 3*abs(breaks)),
+    breaks == 0 ~ ""
+)
+labels.abstract = sprintf("θ %s %s", signs, offsets)
+
+ggplot(plotdata) +
+    geom_vline(aes(xintercept = theta), data = data.frame(theta=0), color='green',alpha=.4, linewidth=1.5) +
+    geom_histogram(aes(x = muhat, y = after_stat(density)), bins = 100, alpha = .2) +
+    geom_vline(aes(xintercept = mean), data = summaries, alpha=.4, color='blue') +
+    geom_vline(aes(xintercept = mean + 2 * sd), data = summaries, linetype = "dotted", color='blue',alpha=.4) +
+    geom_vline(aes(xintercept = mean - 2 * sd), data = summaries, linetype = "dotted", color='blue',alpha=.4) +
+    scale_x_continuous(breaks = breaks, labels = labels.abstract, limits = c(-3/4,3/4)) +
+    theme(axis.text.x = element_text(angle = -90, vjust = 0.5, hjust = 1)) +
+    xlab("") +
+    ylab("") +
+    facet_grid(n ~ estimator, labeller = labeller(n = label_both, estimator = label_both))
+```
+
+Sampling distributions of three estimators at three sample sizes.
+:::
+
+As the figure shows, there are multiple ways to be a not-so-great estimator.
+You can have no bias---or small bias---but so much variance that in many surveys (i.e. many draws from the sampling distribution) you're way off. That's what we see happening with 'estimator a' at sample size $n=10$. 
+You can have low variance but comparatively high bias, like we see with 'estimator c' at sample 
+sizes $n=40$ and $n=160$. We often use *root-mean-squared-error* to summarize the typical magnitude of
+an estimator's error.
+
+$$
+\RMSE(\hat\theta) = \sqrt{ \E\sb*{ \cb*{\hat \theta - \theta}^2 } }
+$$
+
+Famously, we can decompose its square into a sum of squared bias and variance.
+
+$$
+\begin{aligned}
+\E\sb*{ \cb*{\hat\theta - \theta}^2 } 
+&= \E \sb*{ \cb*{ \p*{\hat\theta - \E[\hat\theta]} + \p*{\E[\hat\theta] - \theta} }^2 } \\
+&= \E \sb*{ \cb*{ \hat\theta - \E[\hat\theta]}^2 } + 2\E \sb*{ \cb*{ \hat\theta - \E[\hat\theta]} \cdot \cb*{\E[\hat\theta] - \theta} } + \E \sb*{ \cb*{ \E[\hat\theta] - \theta }^2 } \\
+&= \Var[\hat\theta] + 2 \times 0 + \underset{\text{bias}(\hat\theta)^2}{\cb*{ \E[\hat\theta] - \theta }^2} \\
+\end{aligned}
+$$
+
+Just to check that you're following the math, do this quick exercise.
+
+::: {#exr-linearity-of-expectation .callout-exercise}
+Explain why $\E \sb*{ \cb*{ \hat\theta - \E[\hat\theta]} \cdot \cb*{\E[\hat\theta] - \theta} } = 0$.
+:::
+
+::: {#ans-exr-linearity-of-expectation .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+Now here's a real one. We're talking about 
+different estimators for the same estimation target. This exercise is an opportunity 
+to think about how you might choose between them. I've asked you to answer a few 
+questions and sketch a few things to help you think through the issues, but I've tried to
+leave this pretty open-ended because this really is a question without a single 
+right answer. To some extent, it's about what you think is important. You don't
+have to stand by this choice for the rest of your life, so it's okay if you miss
+something important and wind up changing your mind later, e.g. when you talk with
+your classmates or read the solution. It's really just to get you started thinking
+about these kinds of choices and what you might want to consider when making them.
+
+::: {#exr-bias-variance-rmse .callout-exercise}
+
+Suppose we increase our number of prior observations, $\nprior$, 
+without changing their mean $\thetaprior$. What happens to 
+the bias of the estimator $\tilde{Y}_{\nprior}$? 
+E.g. does it stay the same, increase, decrease, increase then decrease, decrease then increase, etc.?
+What happens to its standard deviation? And what happens
+to its root-mean-squared-error, $\RMSE(\tilde{Y}_{\nprior})$?
+Is there a *bias/variance tradeoff* going on?
+
+Thinking of the magnitude of the bias, the standard deviation, and the root-mean-squared
+error as functions of $\nprior$, sketch all three on the same axes. This sketch
+doesn't have to be super precise, but try to convey the general shape
+of each function and do identify precisely the location (value of $\nprior$)
+and value (height of the function at the location) of any important features,
+e.g. minima or maxima of one curve, points where two curves cross, etc.
+
+Having done all this, propose a choice for $\nprior$ and explain why you'd make it.
+Your choice can depend on $n$ and $\thetaprior$, because you know all 
+that stuff. But it can't depend on $\theta$. That's something you don't know.
+
+:::
+
+::: {#ans-exr-bias-variance-rmse .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Consistency
+
+We say an estimator is *consistent* if it converges to the estimation target
+as sample size increases to infinity. That's being vague. There are a couple
+ways this is imprecise. 
+
+First, what does it mean to be the same estimator 
+at different sample sizes? E.g., the definition of estimator 'c' in @fig-3-sampling-distributions
+depends on $n$, so is that 'an estimator'?  The resolution for this one is easy---if we
+really want to be precise, we explicitly specify an estimator for each sample size:
+we say 'an estimator sequence' is consistent instead of 'an estimator'. When we say
+'an estimator' is consistent, we expect the person we're talking about understands
+what sequence of estimators we actually mean. This is just a language thing.
+
+The second thing that's imprecise is what it actually means for a random variable,
+like an estimator, to converge to something. It turns out that there are a lot of
+different, useful ways to think about this happening. One of the simpler versions
+is called *convergence in mean square*. A sequence of random variables $Z_1,Z_2,Z_3,\ldots$
+converges in mean square to a random variable $Z$, which is often but not necessarily a constant,
+if the root mean square difference between them, $\sqrt{E[(Z_n - Z)^2]}$, gets arbitrarily small (i.e., converges to zero) 
+as $n \to \infty$. And we say an estimator $\hat\theta$ is *consistent in mean-square* if it converges in mean square to 
+the estimation target $\theta$ as *sample size* $n$ goes to infinity.
+
+Here are a few exercises to get you thinking about what consistency can and can't look like.
+
+::: {#exr-mean-square-convergence-and-rmse .callout-exercise}
+If we know that an estimator $\hat\theta$ is mean-square consistent, do we know
+that its root-mean-squared error goes to zero? What about 
+its bias and standard deviation?
+
+If we know that an estimator $\hat\theta$ is *not* consistent in mean square, what does that tell us about its root-mean-squared error, bias, and standard deviation?
+:::
+
+::: {#ans-exr-mean-square-convergence-and-rmse .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-mean-square-convergence .callout-exercise}
+Of the three estimators depicted in @fig-3-sampling-distributions --- estimators 'a', 'b', and 'c' ---
+which are mean-square consistent?  Using the figure, explain your reasoning. 
+
+Because consistency is about what happens as $n\to\infty$, it's not really possible to know
+whether an estimator is consistent by looking at what happens at 3 sample sizes, like we have in the figure.
+You'd have to guess what the next row would look like, and the next, etc. But you don't need to guess. 
+You have the actual estimator definitions in the review section at the start of this homework. That said, rather than phrasing your explanation in terms of any formulas, talk about what you see in the figure and what the formulas tell you that *you would see* if we were to add rows for $n$ increasing to $\infty$. 
+:::
+::: {#ans-exr-mean-square-convergence .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+# Convergence in Probability
+
+Now let's think about another notion of convergence. If an estimator's sampling distribution
+ends up in the right location ($\text{bias} \to 0$) with arbitrarily little spread ($\text{standard deviation} \to 0$),
+then it makes sense that *every draw from that sampling distribution* will be close to the estimation target. 
+Or almost every draw, anyway.
+
+We tend to visualize our estimate as a single dot, e.g. the black dot below. That's what it is. One number. But 
+when we want to think about what estimates we could have plausibly gotten, we tend to think about the dots we'd
+get if we were to repeat our survey a hundred times or a billion, each time calculating an estimate the same way.
+The sampling distribution of our estimator. We can plot actual dots, like the purple ones below, or histogram them,
+to get a sense of what this looks like. Hopefully all this is familiar-verging-on-boring to you by now. 
+
+```{r}
+#| label: plot-convergence-in-probability
+#| echo: false
+#| fig-width: 10
+#| fig-alt: "Sampling distribution shown simultaneously as a histogram and as repeated purple estimate dots, with one observed estimate emphasized in black and the distribution mean marked by a vertical line."
+K = 100
+plotdata$height = rep((3/100)*(1:100), nrow(plotdata)/100)
+dotplotdata = plotdata |> filter(n == 40 & estimator == "b")
+dotplotsummaries = summaries |> filter(n == 40 & estimator == "b")
+
+ggplot(dotplotdata) +
+    geom_histogram(aes(x = muhat, y = after_stat(density)), bins = 100, alpha = .3) +
+    geom_vline(aes(xintercept = mean), data = dotplotsummaries) +
+    geom_point(aes(x = muhat, y = height),
+        alpha = .2,
+        color = "purple", data = dotplotdata[c(1:49, 51:K), ]
+    ) +
+    geom_point(aes(x = muhat, y = height),
+        alpha = 1,
+        color = "black", data = dotplotdata[50, ]
+    ) +
+    scale_x_continuous(breaks = breaks, labels = labels.abstract, limits = range(breaks)) +
+    theme(axis.text.x = element_text(angle = -90, vjust = 0.5, hjust = 1)) +
+    xlab("") +
+    ylab("")
+
+```
+
+Whereas convergence in mean square is about the *typical distance* between these dots and our estimation target, *convergence in probability* 
+is about the fraction of these dots that falls within a small distance $\epsilon$. We say a random variable $\hat\theta$ converges in probability to $\theta$ if, for anyone's idea of 'sufficiently close', the probability that $\hat\theta$ is sufficiently close to $\theta$ goes to one. 
+$$
+P(\lvert\hat\theta - \theta\rvert \le \epsilon) \to 1 \qqtext{ as } n \to \infty \qqtext{ for any } \epsilon > 0
+$$
+Or equivalently, the probability that it isn't sufficiently close goes to zero. That is, if 
+$$
+P(\lvert\hat\theta - \theta\rvert > \epsilon) \to 0 \qqtext{ as } n \to \infty \qqtext{ for any } \epsilon > 0
+$$
+
+If $\hat \theta$ is an estimator and $\theta$ is our estimation target, we say $\hat\theta$
+is *consistent in probability* if it converges in probability to $\theta$.^[This is nonstandard terminology. What I'm calling 'consistency in probability' is usually called *weak consistency* for reasons that are a little hard to explain without a fair amount of background in topology and measure-theoretic probability. If you say 'consistent in probability', people who usually say *weak consistency* will know what you mean and maybe even follow your lead, but it may take them a second. 'Convergence in probability' is standard terminology, for what it's worth.]
+
+::: {.callout-note }
+### Convergence in Probability and Interval Estimation
+You can rephrase consistency in probability as a question about what happens to the coverage probability 
+of a sequence of interval estimates $\hat\theta \pm \epsilon$ as sample size $n$ goes to infinity.
+$\hat\theta$ is consistent in probability if, for every $\epsilon > 0$, the coverage probability
+of the interval estimate $\hat\theta \pm \epsilon$ goes to one as $n$ goes to infinity. Why?
+Because $\theta$ is in the interval $\hat\theta \pm \epsilon$ if and only if $\lvert\hat\theta - \theta\rvert \le \epsilon$, 
+so the probability that interval covers is same as the probability that $\lvert\hat\theta - \theta\rvert \le \epsilon$.
+:::
+
+## What Consistency Implies
+
+We now have two notions of consistency on the table and nothing connecting them.
+Chebyshev's inequality connects them.
+
+Centred on the estimation target rather than on the estimator's own mean, it says
+$$
+P(\lvert\hat\theta - \theta\rvert > \epsilon) \le \frac{\E\sb*{(\hat\theta-\theta)^2}}{\epsilon^2} = \frac{\RMSE(\hat\theta)^2}{\epsilon^2}.
+$$
+Fix $\epsilon$ and let $n$ grow. If the root-mean-squared error goes to zero, the bound on the right goes to zero, so the probability on the left does too. Which implies that mean-square consistency implies consistency in probability: if your typical error vanishes, then you land close to the target with probability approaching one.
+
+## Negligible and Non-Negligible Bias
+
+Mean-square consistency is a promise about typical error, and even that promise buys less than it sounds like. Coverage runs on the ratio $\text{bias}/\text{sd}$, and for our prior-based estimator that ratio is simple, because the $\nprior + n$ in the bias and in the standard deviation cancels.
+$$
+\frac{\bias(\tilde Y_{\nprior})}{\sd(\tilde Y_{\nprior})} = \frac{\nprior(\thetaprior - \theta)}{\sqrt{n\theta(1-\theta)}}.
+$$
+So the ratio is governed by $\nprior$ against $\sqrt n$. And $\nprior$ is something *we* choose.
+
+::: {#exr-negligible-bias .callout-exercise}
+Take three ways of growing the number of prior observations as $n \to \infty$: $\nprior = 10$ (which is what estimator 'b' in @fig-3-sampling-distributions does), $\nprior = \sqrt n$, and $\nprior = n^{3/4}$.
+
+1. For each, say what happens to the bias, the standard deviation, the root-mean-squared error, and the ratio $\text{bias}/\text{sd}$. Which of the three are mean-square consistent?
+
+2. **By hand**, on paper, sketch the sampling distribution of $\tilde Y_{\nprior}$ at a large sample size for two of the three: one where the bias is negligible compared to the standard deviation, and one where it isn't. On each sketch, mark the estimation target $\theta$, the mean of the sampling distribution, and the mean $\pm$ two standard deviations, the way we've been marking them in green and blue. Photograph your sketches and include them below.
+
+3. In words: for the case where the interval estimate gets worse as $n$ grows, explain how that can happen even though the estimator is consistent.
+:::
+
+::: {.callout-tip collapse="true"}
+### Hints
+- The three choices make the number of prior observations grow at different speeds---or not at all. To see how fast the bias goes to zero, write it as
+$$
+\frac{\nprior(\thetaprior-\theta)}{\nprior+n} = \frac{\thetaprior-\theta}{1 + n/\nprior},
+$$
+and compare $n/\nprior$ across the three choices.
+- The standard deviation is $\sqrt{n\theta(1-\theta)}/(\nprior+n)$, which behaves like $\sqrt{\theta(1-\theta)/n}$ whenever $\nprior$ is small compared to $n$.
+- For the sketch you don't need precision. The mean sits at $\theta + \bias$, the distribution has width about $2\sd$, and 'negligible' means $\theta$ sits comfortably inside that width.
+:::
+
+::: {#ans-exr-negligible-bias .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## How Big a Sample?
+
+::: {#exr-sample-size .callout-exercise}
+A new, wildly controversial candidate is on the ballot, and nobody has any idea what turnout will look like. You're polling to estimate the proportion $\theta$ of eligible voters who will turn out, drawing people independently and uniformly, and you want a 95% interval estimate accurate to within 1 percentage point---an interval of the form $\hat\theta \pm .01$, using the normal approximation.
+
+1. Roughly how many voters should you poll? Choose the closest from this list: $1{,}000$, $10{,}000$, $100{,}000$.
+
+2. Suppose you only needed to be accurate to within 2 percentage points, i.e. $\hat\theta \pm .02$. Would you need half as many voters, or fewer than half? Say why, in a sentence.
+:::
+
+::: {#ans-exr-sample-size .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+# The Rotational Design, Revisited
+
+A population of $m=2n$ people consists of $n$ people whose response is 0 followed by $n$ people whose response is 1, arranged in a circle. Choose a starting person uniformly at random and sample that person and the next $n-1$ people around the circle. Let $\hat\theta$ be the proportion of 1s in the sample.
+
+::: {#exr-rotational-sample .callout-exercise}
+1. Start with $n=2$: the circle is $0,0,1,1$, and you sample two consecutive people. List the possible samples and work out the sampling distribution of $\hat\theta$.
+
+2. Now let $n$ be any positive integer. Work out the sampling distribution of $\hat\theta$. Count the starting positions that produce each possible number of 1s in the sample.
+
+3. Calculate the expectation and variance of $\hat\theta$.
+
+4. What happens to the variance as $n$ grows? Compare it with the variance when you draw $n$ people independently from the same population. What does this comparison tell you about increasing the sample size?
+:::
+
+::: {.callout-tip}
+### Help with the sums
+To calculate an expectation from a sampling distribution, multiply each possible value by its probability and add. If your calculation involves sums of consecutive integers or their squares, these identities may help:
+$$
+\sum_{k=1}^{n-1} k = \frac{(n-1)n}{2}
+\qquad\text{and}\qquad
+\sum_{k=1}^{n-1} k^2 = \frac{(n-1)n(2n-1)}{6}.
+$$
+For example, when $n=4$, the first sum is $1+2+3=6$, and its formula is $3\cdot4/2=6$. The second is $1^2+2^2+3^2=14$, and its formula is $3\cdot4\cdot7/6=14$.
+:::
+
+::: {#ans-exr-rotational-sample .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Extra Credit: An Arrangement You Don't Know
+
+Keep the circle of $2n$ people and the same sampling rule, but now suppose you don't know how many responses are 1 or how they are arranged. You want a variance bound that works for every such population.
+
+::: {#exr-worst-case-arrangement .callout-exercise}
+1. Consider the alternating arrangement $0,1,0,1,\ldots$. Why is the sample proportion essentially the same at every starting point?
+
+2. Give an informal argument that the half-and-half block arrangement in the previous exercise has the largest variance. It may help to consider how the number of 1s in the sample changes when you move the starting point one place, and when you move it $n$ places.
+
+3. Use this argument and your previous calculation to state a bound on the variance that holds no matter how many responses are 1 or how they are arranged.
+:::
+
+::: {#ans-exr-worst-case-arrangement .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-comparing-estimators.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

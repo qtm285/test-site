@@ -2254,16 +2254,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../chapters/chapter-sampling-with-replacement.html" class="pagination-link" aria-label="Sampling with Replacement and the Binomial Distribution">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Sampling with Replacement and the Binomial Distribution</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../chapters/chapter-sampling-without-replacement.html" class="pagination-link" aria-label="Sampling without Replacement and the Hypergeometric Distribution">
-        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Sampling without Replacement and the Hypergeometric Distribution</span></span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../chapters/chapter-sampling-with-replacement.html" class="pagination-link" aria-label="Sampling with Replacement and the Binomial Distribution"><span aria-hidden="true">←</span> <span class="nav-page-text">Sampling with Replacement and the Binomial Distribution</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../chapters/chapter-sampling-without-replacement.html" class="pagination-link" aria-label="Sampling without Replacement and the Hypergeometric Distribution"><span class="nav-page-text">Sampling without Replacement and the Hypergeometric Distribution</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> <!-- /content -->
 
@@ -3760,7 +3752,661 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-calibration-binary.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+ready: true
+title: "Homework: Calibration with Binary Outcomes"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+tlda-classroom-assignment: "week2-homework"
+format: html
+---
+
+```{r}
+#| label: class-library
+#| cache: false
+#| include: false
+library.files = sort(list.files("shared/qtm285base/R", pattern = "[.][Rr]$", full.names = TRUE))
+if (!length(library.files)) stop("class library missing at shared/qtm285base/R")
+for (f in library.files) source(f)
+```
+{{< include shared/shared-style.qmd >}}
+
+## Summary
+
+This week, we're going to get into the details of real-world calibration. The kind that doesn't require that you know your estimator's actual sampling distribution. We'll start simple. In @exr-your-interval-estimate and @exr-your-coverage, you'll implement a calibrated interval estimator for a population proportion and calculate its actual coverage probability. Then, after a detour on how exactly we go from an estimate of the sampling distribution to an interval width (@exr-exact-vs-approx-width), we'll really get into how using an estimate affects the calibration of our interval estimates. 
+
+Here we take advantage of a very nice feature of the sampling distributions we get when we're estimating a proportion $\theta$.
+after sampling with or without replacement. They're determined by our estimation target $\theta$, i.e. it's Binomial or Hypergeometric with success probability $\theta$. As a result, once we have a point estimate $\hat\theta$, we've essentially determined our estimate of the sampling distribution estimate, i.e., it's Binomial or Hypergeometric with success probability $\hat\theta$. This means we can think of properties of our interval, e.g. its width or its upper and lower bounds, as functions of $\hat\theta$. And we can visualize these functions.  That's what @fig-calibration-width and @fig-calibration-width-intervals are about, and you'll be using them in @exr-calibration-width through @exr-calibration-width-turnout-2 to understand a phenomeon we saw on the [last slide](https://qtm285-1.github.io/assets/lectures/Lecture3.html#/the-estimate-works.-why-does-it-work) of Lecture 3: around some point estimates, we get a wider-than-perfectly-calibrated interval, which effectively helps it cover the estimation target, and around others we get a narrower-than-perfectly-calibrated interval, which does the opposite. By looking at the width of the sampling distribution as a function of $\theta$, we can understand where and why this happens---no programming required. 
+
+We'll conclude by using our visualizations to 
+calculate the *actual coverage probability* of our imperfectly-calibrated interval estimates. 
+First, in @exr-coverage-plot, we'll do it at a single value of $\theta$---effectively repeating @exr-your-coverage
+using our understanding of what these intervals look like rather than brute-force simulation. Then, in @exr-coverage-calc, 
+we'll repeat the process for a range of $\theta$ values, allowing us to plot the actual coverage probability of our real-world interval estimates as a function of $\theta$.
+
+This is all for the case of sampling with replacement. Some extra credit exercises,
+@exr-coverage-plot-hyper through @exr-coverage-calc-hyper-but-with-replacement, repeat this
+process for the case of sampling without replacement.
+
+## The Point 
+
+For a lot of estimators, calibration is a bit more complicated than it is here. 
+For example, that the width of the sampling distribution of a difference of two proportions
+depends on more than that difference---it depends on the two proportions themselves. We lose our one-to-one
+mapping between the point estimate and the sampling distribution, so there's more to the question of how 
+estimating this sampling distribution affects calibration. My hope is that, having some shared visual intuition
+for how calibration works in this simple case, we'll have an easier time talking about how it works more generally.
+
+## The Data
+
+We'll be using the NBA data from last week's homework. Last week, our binary indicator was whether a player scored at least 1,000 points. This week, we'll use a different one: whether a player's team wins more than half of the games they play in.   
+
+You may have caught on that 'your sample' from last week's homework probably isn't sampled with replacement from the population after all. So we'll work with 'my sample'.
+Here's some code you can run to get the data set up. Just like in class, we'll use (little) `y` for the population and (big) `Y` for the sample.^[If you're getting an error about `pmap_vec` not being found, you've probably got a pretty old version of **purrr** installed. That function, like `map_vec` from last week's homework, was added in [**purrr** version 1.0 in December 2022](https://www.tidyverse.org/blog/2022/12/purrr-1-0-0). You can update it by running `install.packages("purrr")`.]
+
+```{r}
+#| label: load-sample
+#| echo: true
+sam = read.csv("data/nba_sample_1.csv")
+pop = read.csv("data/nba_population.csv")
+
+indicator = function(W,L,...) { W / (W+L) > 1/2 }
+
+library(purrr)
+Y = sam |> pmap_vec(indicator)
+y = pop |> pmap_vec(indicator)
+
+n = length(Y)
+m = length(y)
+```
+
+```{r}
+#| echo: true
+#| label: colors
+pink     = '#ef476f'  # rgb(239,71,111)
+teal     = '#118ab2'  # rgb(17,138,178)
+```
+
+## Warm Up
+
+To get started, we'll redo a few exercises from last week with a few modifications. First, we'll use this new binary indicator instead of the indicator for scoring at least 1,000 points. 
+And second, we'll calibrate our intervals using *estimates* of our sampling distribution rather than the actual sampling distribution. 
+
+To remind you of the notation, here's how we write out our estimation target and estimator again.
+$$
+\begin{aligned}
+\underset{\text{estimation target}}{\theta} &= \frac{1}{m}\sum_{j=1}^m y_j \\
+\underset{\text{estimate}}{\hat\theta} &= \frac{1}{n}\sum_{i=1}^n Y_i
+\end{aligned}
+$$
+
+The first one is a version of last week's [exercise on your estimate](homework-calibration.html#exr-your-estimate).
+
+::: {#exr-your-interval-estimate .callout-exercise}
+Using only my sample, calculate a 95% confidence interval for $\theta$, the proportion of players in our population whose team won more than half of the games they played in. Assume that the sample is drawn with replacement from the population.
+:::
+
+::: {.callout-tip collapse="true"}
+### Hint.
+Your confidence interval should be $\hat\theta \pm \hat{w}/2$ where $\hat{w}$ 
+is the width of the middle 95% of your estimate of the sampling distribution. You can use the function `width` from last week's homework, but you'll need draws from your estimate of the sampling distribution to pass to it.
+[This lecture slide](https://qtm285-1.github.io/assets/lectures/Lecture3.html#/payoff) should help.
+
+### That function `width` from last week's homework
+
+```{r}
+#| label: width-code
+#| echo: true
+width = function(draws, center = mean(draws), alpha = .05) {
+    2 * quantile(abs(draws - center), 1 - alpha, type = 1)
+}
+```
+
+:::
+
+::: {#ans-exr-your-interval-estimate .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+The second one is a version of last week's [sampling-distribution exercise](homework-calibration.html#exr-sampling-distribution).
+
+::: {#exr-your-coverage .callout-exercise}
+Report the coverage probability of your interval estimator. To do this, draw 10,000 samples of size $n=100$ with replacement from the population,
+calculate an interval estimate based on each of these samples just like you did in @exr-your-interval-estimate, and report the fraction of these intervals that contain the population mean. 
+:::
+
+::: {#ans-exr-your-coverage .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#nte-bootstrap-equivalence .callout-note collapse="true"}
+In [Lecture 4](https://qtm285-1.github.io/assets/lectures/Lecture4.html), we talked about
+an equivalence between the Binomial estimate of the sampling distribution used in the code
+above and the *bootstrap sampling distribution*---the distribution of the mean of 
+samples of size $n$ drawn with replacement from our sample $Y_1 \ldots Y_n$.  We'll be using
+the bootstrap sampling distribution to calibrate interval estimates around more complicated 
+point estimators later in the semester, so for reference, here's code that does exactly that in this context.
+
+For this particular estimator, `bootstrap.samples(Y, 10000)` is just a very slow way of drawing 10,000 samples from the Binomial distribution with success probability $\hat\theta$---its output has exactly the same distribution as `rbinom(10000, n, theta.hat)/n`, the line of code from @exr-your-interval-estimate that we've replaced. It's slow enough that I'm going to use 1000 samples instead of 10,000.
+```{r}
+#| label: coverage-probability
+#| echo: true
+#| cache: true
+ 
+point.estimate = function(Y) { mean(Y) }
+bootstrap.samples = function(Y, replications) {  
+  resample = function(Y) Y[sample(seq_along(Y), length(Y), replace=TRUE)]
+  rep(list(Y), replications) |>
+    map(resample) |>
+    map_vec(point.estimate)
+}
+
+theta = mean(y)
+draw.sample = function(y) y[sample(seq_along(y), n, replace=TRUE)]
+covers.theta = function(Y) {
+  theta.hat = mean(Y)
+  theta.hat.draws = bootstrap.samples(Y, 1000) # <1>
+  w = width(theta.hat.draws)
+  interval = c(theta.hat - w/2, theta.hat + w/2)
+  interval[1] <= theta & theta <= interval[2]
+}
+coverage.probability = rep(list(y), 10000) |>
+  map(draw.sample) |>
+  map_vec(covers.theta) |>
+  mean() |>
+  with_seed()
+coverage.probability
+```
+1. This is the one line in the calculation of `coverage.probability` that's changed from the solution to @exr-your-coverage above. 
+:::
+
+## Improving Speed and Precision at The Same Time {#sec-improving-speed-and-precision}
+
+Last week, `width` literally tried every candidate width: it put all 10,000 distances from the center in order and took the first one that covered at least 95% of the draws. That works, but it does more than we need. Once a width covers at least 95%, every wider interval does too. So we can home in on the cutoff by keeping one width that is too narrow and one that is wide enough. The four pictures show the idea.
+
+```{r}
+#| label: seed-interval-on-scatter
+set.seed(1)
+```
+
+::: {#fig-dot-counting}
+```{r}
+#| label: plot-interval-on-scatter
+#| fig-width: 3
+#| layout-ncol: 4
+#| fig-cap:
+#|   - "Too narrow. Only 8000 dots are covered."
+#|   - "Too wide.   9990 dots are covered."
+#|   - "Getting there. 9750 dots."
+#|   - "Just right. 9500 dots."
+#| fig-alt:
+#|   - "Simulated sampling-distribution dots with an interval that covers 80 percent of them."
+#|   - "Simulated sampling-distribution dots with an interval that covers 99.9 percent of them."
+#|   - "Simulated sampling-distribution dots with an interval that covers 97.5 percent of them."
+#|   - "Simulated sampling-distribution dots with an interval that covers 95 percent of them."
+
+theta.hat = mean(Y)
+draws =  rbinom(10000, n, theta.hat)/n
+pmf = dbinom(0:n, n, theta.hat)
+w1 = width(draws, alpha=.2)
+w2 = width(draws, alpha=.001)
+w3 = width(draws, alpha=.025)
+w4 = width(draws, alpha=.05)
+
+scatter = ggplot(data.frame(x=draws, y=max(pmf)*(1:length(draws))/length(draws))) + 
+  geom_point(aes(x=x, y=y), alpha=.05, size=.025, color='red') + labs(x='', y='') 
+
+yinterval = max(pmf)*.5
+interval.data = data.frame(theta.hat=theta.hat, w1=w1, w2=w2, w3=w3, w4=w4, y=yinterval)
+
+polld = '#ef476f'
+scatter + geom_pointrange(aes(x=theta.hat, xmin=theta.hat-w1/2, xmax=theta.hat+w1/2, y=y), color=polld, data=interval.data) 
+scatter + geom_pointrange(aes(x=theta.hat, xmin=theta.hat-w2/2, xmax=theta.hat+w2/2, y=y), color=polld, data=interval.data) 
+scatter + geom_pointrange(aes(x=theta.hat, xmin=theta.hat-w3/2, xmax=theta.hat+w3/2, y=y), color=polld, data=interval.data) 
+scatter + geom_pointrange(aes(x=theta.hat, xmin=theta.hat-w4/2, xmax=theta.hat+w4/2, y=y), color=polld, data=interval.data) 
+```
+:::
+
+The first two pictures give us a bracket for the width we want: the first width is too narrow, and the second is wide enough. Binary search tries the width halfway between them. If that width is wide enough, it replaces the wide end of the bracket; if it is too narrow, it replaces the narrow end. Repeating this makes the bracket smaller and smaller. Because coverage changes in jumps, the code returns the wide-enough end of the bracket rather than looking for a width with exactly 95% coverage.^[The exact-width code below initially used `uniroot`, which looks for a width with exactly 95% coverage. The binary search here makes the intended conservative choice instead.]
+
+```{r}
+#| label: binary-search-code
+#| echo: true
+binary.search = function(f, target, limits, steps = 50) {
+    for(i in 1:steps) {
+        middle = mean(limits)
+        if(f(middle) < target) {
+            limits[1] = middle
+        } else {
+            limits[2] = middle
+        }
+    }
+    limits[2]
+}
+```
+
+::: {.callout-tip}
+### Functional programming: a loop that carries its answer forward
+
+Each step of this loop needs the bracket that the step before it produced, so there is no
+list of independent things to map over. This is the third row of
+[Which function does which job](chapter-programming-reference.qmd#which-function-does-which-job):
+`reduce()` is the functional form of a loop that carries a result forward.
+
+```r
+binary.search = function(f, target, limits, steps = 50) {
+  narrow = function(limits, .) {
+    middle = mean(limits)
+    if (f(middle) < target) c(middle, limits[2]) else c(limits[1], middle)
+  }
+  reduce(1:steps, narrow, .init = limits)[2]
+}
+```
+
+`reduce` removes the counter and nothing else. What the loop carries --- the bracket --- is
+the algorithm rather than bookkeeping, so this is a case where the loop is already saying
+what it means.
+:::
+
+Binary search avoids sorting all the candidate widths. But covering 95% of 10,000 simulated dots is still only an approximation to covering 95% of the sampling distribution. To get the exact width, we give `binary.search` a function that calculates the exact Binomial coverage probability. Here's the code. It's faster than the dot-counting version too.
+
+```{r}
+#| label: define-width-binom
+#| echo: true
+width.binom = function(theta, n, alpha=.05) {
+  if(theta == 0 || theta == 1) { return(0) }
+  coverage = function(w) {
+    pbinom(floor(n*(theta+w/2)),   n, theta) -  #<1>
+    pbinom(ceiling(n*(theta-w/2))-1, n, theta)    #<1>
+  }
+  binary.search(coverage, 1-alpha, c(0, 2*max(theta, 1-theta)))
+}
+```
+1. This uses the built-in function `pbinom`, which calculates the probability that a binomial random variable is less than or equal to $x$. To calculate the probability that it's between two values $a<b$, we take the probability it's less than or equal to $b$ and subtract the probability it's less than $a$: $P(a \le X \le b) = P(X \le b) - P(X < a)$. For $\bar Y<a$, the largest included count is $\lceil na\rceil-1$, so the CDF cutoff for the average is $(\lceil na\rceil-1)/n$; this is $a-1/n$ when $na$ is an integer.
+
+The 'dot counting' method is doing exactly this, except using a histogram of 10,000 draws from the sampling distribution in place of the sampling distribution itself. That's what `width` is doing. It's using the [histogram I've shaded pink]{.pink} instead of the [sampling distribution I've outlined on top of it in teal]{.teal}.
+
+```{r}
+#| label: plot-binomial-pmf-on-scatter
+#| fig-alt: "A pink histogram of 10,000 simulated sample proportions overlaid with the teal-outlined binomial sampling distribution."
+scatter + 
+  geom_bar(aes(x=x, y=after_stat(prop)), alpha=.5, fill=pink) +
+  geom_col(aes(x=(0:n)/n, y=pmf), alpha=.2, fill=NA, color=teal, data=data.frame(x=(0:n)/n, y=pmf))       
+```
+
+In this exercise, you're going to compare the two approaches. You're going to work with your estimate of the sampling distribution from @exr-your-interval-estimate 
+and plot two functions of interval width $x$: the fraction of the sampling distribution that's covered by the interval $\hat\theta \pm x/2$ and the fraction of your 10,000 draws that is. 
+
+::: {#exr-exact-vs-approx-width .callout-exercise}
+Plot these two functions on the same axes. Add the horizontal lines $y=.8$ and $y=.95$.
+Then explain how, using this plot, you can find the widths of the 95% confidence intervals 
+calculated by `width` and `width.binom`. And report an 80% confidence interval centered 
+on your estimate $\hat\theta$. You should be able to read the width for that off the plot.
+:::
+
+To reduce the amount of code you'll have to write, I'll give you most of what you need. All you'll need to do is
+replace the `NaN` in `probability.covered` with the fraction of the sampling distribution that's covered by the interval $\hat\theta \pm x/2$. If you want a hint, mouse over the (1) and (2) below.
+
+```{r}
+#| label: seed-coverage-template
+set.seed(1)
+```
+
+```{r}
+#| label: plot-coverage-vs-width-template
+#| echo: true
+#| fig-alt: "Covered fraction versus interval width, comparing the simulated dot-counting calculation with the exact binomial probability calculation."
+
+draws =  rbinom(10000, n, theta.hat)/n
+center = mean(draws)
+dots.covered = function(x) { 
+  mean(center - x / 2 <= draws & draws <= center + x / 2) #<1>
+}
+probability.covered = function(x) {
+  NaN    #<2>
+}
+
+x = (0:n)/n
+ggplot() +
+  geom_line(aes(x=x, y = x |> map_vec(dots.covered)), color=pink) +
+  geom_line(aes(x=x, y = x |> map_vec(probability.covered)), color=teal) +
+  scale_y_continuous(breaks = c(0,.8,.95,1), minor_breaks = NULL) + 
+  scale_x_continuous(breaks = seq(0,1,by=.125), limits=c(0,.5)) + 
+  labs(x='', y='') 
+```
+1. I've borrowed this code from the function `width`.
+2. Is there something analogous you should be borrowing from `width.binom`?
+
+::: {#ans-exr-exact-vs-approx-width .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+## Visualizing Calibration
+
+In this problem, we're going to try to understand how calibration works by visualizing it. 
+This turns out to be pretty straightforward when we're talking about estimating a frequency
+after sampling with replacement. That's because we know exactly what the sampling distribution of
+the sample frequency looks like except for one thing: we don't know the population frequency $\theta$.
+Here's what they look like for population frequencies $\theta$ from 10% to 90% in 10% increments at our sample size of n=`r n`.
+```{r}
+#| label: plot-intervals-across-thetas
+#| fig-alt: "Nine binomial sampling distributions for population proportions from 0.1 through 0.9, each with its calibrated 95 percent interval shown as a horizontal belt."
+thetas = seq(.1, .9, by=.1)
+pmfs = expand_grid(theta = thetas, x = (0:n)/n) |>
+  mutate(p = dbinom(x*n, n, theta), y=0, width=0)
+
+for(theta in thetas) {
+  w = width.binom(theta, n, alpha=.05)
+  thispmf = pmfs[pmfs$theta==theta,] 
+  belt.y = thispmf$p[which.min(abs(thispmf$x - (theta-.5*w)))] 
+  pmfs$y[pmfs$theta==theta] = belt.y
+  pmfs$width[pmfs$theta==theta] = w
+}
+
+ggplot(pmfs) +
+    geom_area(aes(x=x, y=p, fill=factor(theta), color=factor(theta)), position='identity', alpha=.1) +
+    geom_linerange(aes(xmin=theta-.5*width, xmax=theta+.5*width, y=y, color=factor(theta))) +
+    scale_x_continuous(breaks=seq(0,1,by=.1), limits=c(0,1)) +
+    scale_fill_discrete(name="theta") + guides(color='none') 
+```
+
+::: {.callout-tip}
+### Functional programming: computing a column instead of writing into one
+
+The loop's statistical work is two numbers per $\theta$: a width, and the height at which
+to draw its belt. Everything else in it --- selecting the rows for one $\theta$, then
+writing two values back into those same rows --- is bookkeeping. Returning one row per
+$\theta$ and joining puts the two numbers where they go without the write-back.
+
+```r
+belts = thetas |> map(function(theta) {
+  w = width.binom(theta, n, alpha = .05)
+  rows = pmfs[pmfs$theta == theta, ]
+  data.frame(theta = theta, width = w,
+             y = rows$p[which.min(abs(rows$x - (theta - .5*w)))])
+}) |> bind_rows()
+
+pmfs = pmfs |> select(-y, -width) |> left_join(belts, by = "theta")
+```
+
+That is the same map-then-collect shape as
+[When a repetition produces more than one number](chapter-programming-reference.qmd#when-a-repetition-produces-more-than-one-number),
+used here because each $\theta$ produces two numbers rather than one.
+:::
+
+It follows that the width we should be using to calibrate our interval estimates---the width of the middle 95% of a distribution like this---is also determined by the population frequency $\theta$. I've drawn it on as a 'belt' on the each distribution above. And we already have a function to calculate it: `width.binom`. And if we want to understand how these widths depend on $\theta$, we can do the obvious thing: plot the width as a function of $\theta$.
+
+::: {#fig-calibration-width}
+```{r}
+#| label: plot-width-vs-theta
+#| echo: true
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| fig-cap: 
+#|   - "The width of a calibrated 95% confidence interval as a function of the population frequency theta when $n=100$."
+#|   - "The width of a calibrated 95% confidence interval as a function of the population frequency theta when $n=625$."
+#| fig-alt:
+#|   - "Calibrated interval width versus population proportion for sample size 100; width is largest near one half and narrows toward zero and one."
+#|   - "Calibrated interval width versus population proportion for sample size 625; the same arch-shaped curve is uniformly narrower than for sample size 100."
+thetas = seq(0,1,by=.01)
+widths.100 = thetas |> map_vec(function(theta) { width.binom(theta, n=n, alpha=.05) })
+widths.625 = thetas |> map_vec(function(theta) { width.binom(theta, n=625, alpha=.05) })
+
+ggplot() + 
+  geom_line(aes(x=thetas, y=widths.100)) +
+  labs(x='theta', y='width')
+
+ggplot() + 
+  geom_line(aes(x=thetas, y=widths.625)) +
+  labs(x='theta', y='width')
+```
+:::
+
+We can even plot the interval itself as a function of $\theta$. Here's two slightly different ways of doing it. On the left, we have a visualization that focuses on the interval's [upper]{.fg style="color:blue"} and [lower bounds]{.fg style="color:red"} as functions of $\theta$. The [blue line]{.fg style="color:blue"} shows the upper bound and the [red line]{.fg style="color:red"} shows the lower bound. On the right, we have a visualization that focuses on what the intervals themselves look like. We're plotting the intervals themselves, laid out vertically, as a function of $\theta$. 
+
+These are really just different ways of styling the same plot. On the left, the upper and lower bounds are styled as two lines. On the right, maybe a bit more evocatively, they're styled as the edges of actual intervals.
+
+::: {#fig-calibration-width-intervals}
+```{r}
+#| label: plot-interval-evocative
+#| layout-ncol: 2
+#| fig-width: 5.5
+#| fig-alt:
+#|   - "Lower and upper endpoints of the calibrated interval plotted as red and blue functions of the estimated proportion."
+#|   - "Calibrated intervals plotted vertically at each possible estimated proportion, forming a narrow band around the diagonal."
+
+widths = widths.100
+
+interval.plot.simple = ggplot() + 
+  geom_line(aes(x=thetas, y=thetas-widths/2), color='red') + 
+  geom_line(aes(x=thetas, y=thetas+widths/2), color='blue') + 
+  guides(color='none') + labs(x='theta', y='')
+
+interval.plot.evocative = ggplot() + 
+  geom_pointrange(aes(x=thetas, y=thetas, ymin=thetas-widths/2, 
+                       ymax=thetas+widths/2, color=factor(thetas)),
+                       size=.1) + 
+  guides(color='none') + labs(x='theta', y='')
+
+interval.plot.simple
+interval.plot.evocative
+```
+:::
+
+Here's a few quick exercises to solidify your understanding of what these plots are saying.
+
+::: {#exr-calibration-width .callout-exercise}
+
+Let's use the notation $w(\theta)$ to refer to the function from @fig-calibration-width, the width of a calibrated 95% confidence interval when the population frequency is $\theta$. And let's call the lower and upper bounds of the corresponding interval, which we see in @fig-calibration-width-intervals, $\ell(\theta)$ and $u(\theta)$ respectively. Write out formulas for $\ell(\theta)$ and $u(\theta)$ in terms of $\theta$ and $w(\theta)$.
+
+:::
+
+::: {#ans-exr-calibration-width .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-calibration-width-turnout .callout-exercise}
+Let's think about the 'confidence interval for our estimate of the sampling distribution' we 
+talked about at the end of class. The one from [the last slide](https://qtm285-1.github.io/assets/lectures/Lecture3.html#/the-estimate-works.-why-does-it-work). On that slide, I showed interval estimates $\hat\theta \pm w(\hat\theta)/2$ calibrated by plugging a point estimate $\hat\theta$ into the binomial formula to estimate the sampling distribution, like you did in @exr-your-interval-estimate. In particular, I showed these intervals for point estimates $\hat\theta$ at the two ends of the sampling distribution's middle 95%: a red one centered at $\theta-w(\theta)/2$ and a blue one centered at $\theta+w(\theta)/2$ where $\theta$ was the population frequency. These intervals had different widths because they were calibrated using different estimates of the sampling distribution. Write out formulas these two intervals in terms of $\theta$ and the functions $\ell$ and $u$ you defined in @exr-calibration-width. Then, using your solution to @exr-calibration-width, write an equivalent formula in terms of $\theta$ and the function $w$.
+:::
+
+::: {#ans-exr-calibration-width-turnout .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-calibration-width-turnout-2 .callout-exercise}
+
+Using @fig-calibration-width, think about why the red interval, centered on an underestimate of the population frequency, covers the population frequency but the blue interval, centered on an overestimate, does not. No need to turn anything in as evidence that you've done the thinking. 
+
+Now suppose that, instead of being roughly 70%, turnout was roughly 30%. Maybe we're thinking about a midterm primary like we talked about in [our first class of the semester](https://qtm285-1.github.io/assets/lectures/Lecture1.html). Suppose we've calibrated interval estimates exactly the same way, using widths calibrated using estimates of the sampling distribution. And we're thinking about two particular point estimates that could happen: a new version of the red one, at the lower end of the actual sampling distribution's middle 95%, and a new version of the blue one, at the upper end of the actual sampling distribution's middle 95%. Which of the two---if any---would cover the population frequency of 30%?  What about in the case that the population frequency is 50%?
+:::
+
+::: {#ans-exr-calibration-width-turnout-2 .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+Now here's where we start to put it all together. Let's write out *an indicator* that tells us whether, when our point estimate is $x$, our interval estimate covers the population frequency $\theta$. When the indicator is one, we'll say it *hits*.^[You'll have to forgive the notation here. Sometimes when we want to write out a function, but don't want to gives its argument a name, we'll use the symbol $\cdot$ instead of a real argument name like $x$. What this notation is saying is that, when you pass the function an argument $x$, you should substitute it for the $\cdot$. Perhaps it makes more sense when you see it compared to the alternative in action. Which looks more like an indicator variable for the interval estimate around $\hat\theta$ covering the population frequency $\theta$: $1_{\ell(\cdot) \le \theta \le u(\cdot)}(\hat\theta)$ or $1_{\ell(x) \le \theta \le u(x)}(\hat\theta)$?]
+
+$$
+1_{\ell(\cdot) \le \theta \le u(\cdot)}(x) = 
+\begin{cases} 1 & \text{if } \ell(x) \le \theta \le u(x) \\ 0 & \text{otherwise} \end{cases}
+$$
+
+::: {#exr-coverage-plot .callout-exercise}
+Draw this indicator function, like you did in [Homework 0](https://qtm285-1.github.io/book/homework/homework-0-descriptive.html#introduction), on top of the plot of your estimator's actual sampling distribution below. Describe how, assuming you were willing to get out a ruler and spend a lot of time measuring plots, you could calculate the coverage of the $\hat\theta \pm w(\hat\theta)/2$ interval estimates we've been talking about this week without writing any code.
+:::
+
+::: {.callout-tip collapse="true"}
+### *Hint*. Understanding Your Indicator Function
+
+To draw your indicator function, you need to know where it's one and where it's zero. You can use @fig-calibration-width-intervals to do this. 
+At which $x$-coordinate does the interval's upper bound $u(x)$ cross the population frequency $\theta \approx `r round(mean(y), 2)`$? 
+What happens to your indicator function there? What about the interval's lower bound $\ell(x)$?  
+
+It's fine to do this approximately, just by looking at the figure. But if you want to get the exact $x$-coordinates, 
+you should be able to use `widths.100` from the code used to draw @fig-calibration-width in combination with your 
+answer to @exr-calibration-width.
+:::
+
+```{r}
+#| label: plot-sampling-distribution
+#| echo: true
+#| fig-alt: "Binomial sampling distribution at the true population proportion, shown by bars and simulated purple dots with the true value marked by a green vertical line."
+
+theta = mean(y)
+draws =  rbinom(1000, n, theta)/n
+prob = dbinom(0:n, n, theta)
+
+sampling.dist.plot = ggplot() +
+  geom_col(aes(x=(0:n)/n, y=prob), alpha=.2) +
+  geom_point(aes(x=draws, y=max(prob)*(1:1000)/1000), alpha=.1, size=.5, color='purple') +
+  geom_vline(xintercept=theta, color='green', alpha=.7, linewidth=1.5) + 
+  scale_x_continuous(breaks=seq(0,1,by=.1), limits=c(.25,.75)) +
+  labs(x='', y='')
+sampling.dist.plot
+```
+
+::: {#ans-exr-coverage-plot .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+Our final question is a little more open-ended in how you do it. 
+You could, for example, generalize your solution to @exr-your-coverage or 
+translate your solution to @exr-coverage-plot into code. What we're going to
+do is think of the coverage probability of these interval estimates as a 
+function---a function of the actual population frequency $\theta$---and plot it.
+
+::: {#exr-coverage-calc .callout-exercise}
+Suppose we're estimating $\theta$, the frequency of ones in some population $y_1 \ldots y_m$,
+based on a sample of size n=`r n` drawn with replacement. Plot, as a function of $\theta$,
+the coverage probability of the interval estimate $\hat\theta \pm w(\hat\theta)/2$. Repeat
+for a sample of size n=625.
+:::
+
+::: {#ans-exr-coverage-calc .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-timing .callout-exercise}
+*Optional*. Knowing a bit about your experience
+doing this homework will help me write better-calibrated
+assignments in the future. If you'd like, please tell me this.
+
+1. Roughly how long it took you.
+2. Whether that was the time you want to spend on homework for this class, too much, or too little.
+
+:::
+
+::: {#ans-exr-timing .callout-answer .callout-note title="Answer"}
+
+1. *(roughly how long)*
+2. *(the time I want to spend / too much / too little)*
+
+:::
+
+## Extra Credit: Sampling without Replacement
+
+Remember [from class](https://qtm285-1.github.io/assets/lectures/Lecture3.html#/sampling-without-replacement) that if we sample *without replacement*, the sample frequency has a hypergeometric distribution, not a binomial distribution? That means that if we want to calibrate interval estimates for sampling without replacement, we need to make a very small change to the function `width.binom` to switch out the binomial distribution for the hypergeometric distribution. You are, of course, welcome to look up the documentation on the **R** function `phyper` and code that up yourself, but I've done it for you and provided the code below in case you'd rather not.
+
+::: {.callout-tip collapse="true"}
+### Calibration based on the Hypergeometric Distribution: Code
+
+```{r}
+#| label: define-width-hyper
+#| echo: true
+#| fig-alt: "Hypergeometric sampling distribution for sampling without replacement, shown by bars and simulated purple dots with the true value marked in green."
+width.hyper = function(theta, n, m, alpha=.05) { 
+  if(theta == 0 || theta == 1) { return(0) }
+  coverage = function(w) {
+    phyper(floor(n*(theta+w/2)),   m*theta, m*(1-theta), n) -
+    phyper(ceiling(n*(theta-w/2))-1, m*theta, m*(1-theta), n)
+  }
+  binary.search(coverage, 1-alpha, c(0, 2*max(theta, 1-theta)))
+}
+```
+:::
+
+What we're going to do here are versions of @exr-coverage-plot and @exr-coverage-calc 
+for a version of our NBA survey where we've collected a sample of size n=`r n`
+from our population of size m=`r m` players, but this time sampling without replacement.
+Here's a plot of our sample frequency's sampling distribution when we do this.
+
+```{r}
+#| label: plot-hypergeometric-sampling-distribution
+#| echo: true
+#| fig-alt: "Hypergeometric sampling distribution for sampling without replacement, shown by bars and simulated purple dots with the true value marked in green."
+
+theta = mean(y)
+draws =  rhyper(1000, m*theta, m*(1-theta), n)/n
+prob = dhyper(0:n, m*theta, m*(1-theta), n)
+
+sampling.dist.plot.hyper = ggplot() +
+  geom_col(aes(x=(0:n)/n, y=prob), alpha=.2) +
+  geom_point(aes(x=draws, y=max(prob)*(1:1000)/1000), alpha=.1, size=.5,color='purple') +
+  geom_vline(xintercept=theta, color='green', alpha=.7, linewidth=1.5) +  
+  scale_x_continuous(breaks=seq(0,1,by=.1), limits=c(.25,.75)) +
+  labs(x='', y='')
+sampling.dist.plot.hyper
+```
+
+::: {#exr-coverage-plot-hyper .callout-exercise}
+Draw the indicator for coverage of a 95% interval, $1_{\ell(\cdot) \le \theta \le u(\cdot)}$, on the plot above. Remember to use the width of the hypergeometric distribution rather than the binomial when calculating  $\ell$ and $u$.  
+:::
+
+::: {#ans-exr-coverage-plot-hyper .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-coverage-calc-hyper .callout-exercise}
+Suppose we're estimating $\theta$, the frequency of ones in some population $y_1 \ldots y_m$,
+based on a sample of size n=`r n` drawn *without replacement* from a population of size `r m`.
+Plot, as a function of $\theta$, the coverage probability of the interval estimate $\hat\theta \pm w(\hat\theta)/2$. 
+:::
+
+::: {#ans-exr-coverage-calc-hyper .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+Finally, let's look into what would happen if we analyzed data that was sampled without replacement --- as a real poll is --- as if it were sampled with replacement.
+
+::: {#exr-coverage-calc-hyper-but-with-replacement .callout-exercise}
+Draw your indicator from @exr-coverage-plot on top of your plot of the sampling
+distribution from @exr-coverage-plot-hyper. Then calculate and plot, as a function of the population
+frequency $\theta$, the coverage probability it illustrates. That is, the coverage probability of the 
+interval estimator $\hat\theta \pm w(\hat\theta)/2$ calibrated as if you'd drawn
+a sample of size `r n` with replacement from a population of `r m`, when you've actually
+drawn that sample without replacement.
+:::
+
+::: {#ans-exr-coverage-calc-hyper-but-with-replacement .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-calibration-binary.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return

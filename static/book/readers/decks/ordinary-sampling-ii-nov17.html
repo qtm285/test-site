@@ -701,6 +701,30 @@ window.Quarto = {
 };
 </script>
 
+<style id="tlda-book-nav-style">
+.quarto-alternate-formats { display: none !important; }
+nav.page-navigation.tlda-book-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  margin: 2.5rem auto 1.5rem;
+  padding: 1rem 0 0;
+  max-width: 860px;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  font-size: 0.95rem;
+}
+nav.page-navigation.tlda-book-nav .nav-page { flex: 1 1 0; }
+nav.page-navigation.tlda-book-nav .nav-page-next { text-align: right; }
+nav.page-navigation.tlda-book-nav a.pagination-link {
+  text-decoration: none;
+  color: inherit;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+nav.page-navigation.tlda-book-nav a.pagination-link:hover { text-decoration: underline; }
+</style>
 </head>
 
 <body class="quarto-light">
@@ -2766,6 +2790,10 @@ W10=
 </ol>
 </section>
 
+<nav class="page-navigation tlda-book-nav">
+  <div class="nav-page nav-page-previous"><a href="../../homework/homework-07.html" class="pagination-link" aria-label="Homework: Power and the Cost of a Study"><span aria-hidden="true">←</span> <span class="nav-page-text">Homework: Power and the Cost of a Study</span></a></div>
+  <div class="nav-page nav-page-next"><a href="./chapter-many-groups-slides.html" class="pagination-link" aria-label="Summarizing Trends involving Many Groups"><span class="nav-page-text">Summarizing Trends involving Many Groups</span> <span aria-hidden="true">→</span></a></div>
+</nav>
 </main>
 
 <script type="ojs-module-contents">

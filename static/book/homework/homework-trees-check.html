@@ -1704,16 +1704,8 @@ window._ojs.runtime.interpretFromScriptTags();
   });
   </script>
 <nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
-      <a href="../decks/chapter-trees-slides.html" class="pagination-link" aria-label="Grids and Trees">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">49</span>&nbsp; <span class="chapter-title">Grids and Trees</span></span>
-      </a>          
-  </div>
-  <div class="nav-page nav-page-next">
-      <a href="../chapters/chapter-programming-reference.html" class="pagination-link" aria-label="Programming Reference">
-        <span class="nav-page-text"><span class="chapter-number">51</span>&nbsp; <span class="chapter-title">Programming Reference</span></span> <i class="bi bi-arrow-right-short"></i>
-      </a>
-  </div>
+  <div class="nav-page nav-page-previous"><a href="../readers/decks/chapter-trees-slides.html" class="pagination-link" aria-label="Grids and Trees"><span aria-hidden="true">←</span> <span class="nav-page-text">Grids and Trees</span></a></div>
+  <div class="nav-page nav-page-next"><a href="../references.html" class="pagination-link" aria-label="References"><span class="nav-page-text">References</span> <span aria-hidden="true">→</span></a></div>
 </nav>
 </div> 
 
@@ -4492,7 +4484,64 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
   }
 })();
 }
-</script><!--/tlda-publication-body--><!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-trees-check.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
+</script><!--/tlda-publication-body--><script src="../../../classroom-notebook.js" data-hw-notebook="true" data-pdfjs-base="../../../assets/pdfjs/"></script>
+<script type="application/x-quarto-qmd" data-hw-notebook-source>
+---
+title: "Check-In: Grids, Bins, and Honest Splits"
+tlda-classroom-server: "https://pic.cormorant-matrix.ts.net"
+format: html
+withhold-solutions: true
+ready: true
+tlda-role: main
+tlda-classroom-assignment: "homework-trees-check"
+---
+
+{{< include shared/shared-code.qmd >}}
+
+{{< include /homework/_submit-reminder.qmd >}}
+
+This short check-in reviews the main ideas from [Grids and Trees](../decks/chapter-trees-slides.html) while you finish your group case-study presentations. Each prompt asks for two or three sentences—no simulation required.
+
+::: {#exr-self-weighting-bins .callout-exercise}
+In [Grids and Trees](../decks/chapter-trees-slides.html), unweighted piecewise-constant regression with 16 age bins had almost the same bias for the ATT as IPW-weighted regression when the propensity score $\pi(x)$ was smooth—until we switched to the rough $\pi(x)$ population.
+
+1. Why does narrowing the bins make unweighted least squares behave like IPW when $\pi(x)$ is smooth?
+2. Why does that break when $\pi(x)$ oscillates rapidly inside each bin?
+:::
+
+::: {#ans-exr-self-weighting-bins .callout-answer .callout-note title="Answer"}
+
+1. *(your answer here)*
+2. *(your answer here)*
+
+:::
+
+::: {#exr-bin-variance-cancellation .callout-exercise}
+As we refined from 2 age bins to 16 age bins, each individual bin mean $\hat\mu(0, \text{bin}_k)$ became much noisier because each bin held roughly one-eighth as many control observations. Yet the sampling distribution of $\widehat{\text{ATT}}$ barely widened. Why doesn't the noisier bin-by-bin fit blow up $\Var(\widehat{\text{ATT}})$?
+:::
+
+::: {#ans-exr-bin-variance-cancellation .callout-answer .callout-note title="Answer"}
+
+*(your answer here)*
+
+:::
+
+::: {#exr-honest-tree-splitting .callout-exercise}
+Suppose one location on our two-dimensional chemical-leak map happens to draw a large positive noise spike, and a regression tree uses the **same** sample both to choose its split rectangles and to compute the average of $Y$ inside each rectangle.
+
+1. Is the sample mean inside the rectangle isolated around that noise spike an unbiased estimate of that rectangle's true population mean? Why or why not?
+2. Suppose instead we split our sample randomly into two halves: **Fold A** chooses the tree's split rectangles (and any estimated propensity weights), and **Fold B** computes the leaf averages on those fixed rectangles. Conditional on Fold A, why does our fixed-basis least-squares analysis from earlier in the semester apply immediately on Fold B?
+:::
+
+::: {#ans-exr-honest-tree-splitting .callout-answer .callout-note title="Answer"}
+
+1. *(your answer here)*
+2. *(your answer here)*
+
+:::
+
+</script>
+<!--tlda-file-app-switch--><a class="presentation-mode-switch" href="../../../app.html?location=static%2Fbook%2Fhomework%2Fhomework-trees-check.html&amp;course=qtm285" hidden style="position:fixed;top:12px;left:12px;z-index:10000">App</a><script data-tlda-app-link-access data-tlda-file-app-switch>(function installAppLinkAccess(anchor, mode, readToken) {
   anchor.hidden = true
   const params = new URLSearchParams(location.search)
   if (params.has('_tldaShape')) return
