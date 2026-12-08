@@ -10,6 +10,7 @@
     "height": 1000,
     "file": "static/book/index.html",
     "title": "Prediction, Inference, and Causality I",
+    "kind": "page",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -20,18 +21,21 @@
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-social-pressure-experiment-slides.html",
+    "title": "Introduction",
+    "kind": "chapter",
+    "chapterNumber": "1",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-social-pressure-experiment-slides.qmd"
-    },
-    "title": "Introduction"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-setup.html",
     "title": "Homework: Setting Up",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -43,6 +47,7 @@
     "height": 1000,
     "file": "static/book/homework/homework-descriptive.html",
     "title": "Homework: Basic Descriptive Statistics",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -54,6 +59,7 @@
     "height": 1000,
     "file": "static/book/part1-one-sample.html",
     "title": "One-Sample Problems",
+    "kind": "page",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -64,29 +70,34 @@
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-sampling-slides.html",
+    "title": "Sampling",
+    "kind": "chapter",
+    "chapterNumber": "2",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-sampling-slides.qmd"
-    },
-    "title": "Sampling"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-point-and-interval-estimates-slides.html",
+    "title": "Point and Interval Estimates",
+    "kind": "chapter",
+    "chapterNumber": "3",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-point-and-interval-estimates-slides.qmd"
-    },
-    "title": "Point and Interval Estimates"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-calibration.html",
     "title": "Homework: The Idea of Calibration",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -97,18 +108,22 @@
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-calibration-binary-slides.html",
+    "title": "Calibrating Interval Estimates with Binary Observations",
+    "kind": "chapter",
+    "chapterNumber": "4",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-calibration-binary-slides.qmd"
-    },
-    "title": "Calibrating Interval Estimates with Binary Observations"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/chapters/chapter-sampling-with-replacement.html",
     "title": "Sampling with Replacement and the Binomial Distribution",
+    "kind": "chapter",
+    "chapterNumber": "5",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -120,6 +135,7 @@
     "height": 1000,
     "file": "static/book/homework/homework-calibration-binary.html",
     "title": "Homework: Calibration with Binary Outcomes",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -131,6 +147,8 @@
     "height": 1000,
     "file": "static/book/chapters/chapter-sampling-without-replacement.html",
     "title": "Sampling without Replacement and the Hypergeometric Distribution",
+    "kind": "chapter",
+    "chapterNumber": "6",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -142,6 +160,8 @@
     "height": 1000,
     "file": "static/book/chapters/chapter-calibration-with-the-binomial.html",
     "title": "Calibration using the Binomial Distribution",
+    "kind": "chapter",
+    "chapterNumber": "7",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -152,18 +172,21 @@
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-bootstrap-slides.html",
+    "title": "Calibrating Interval Estimates using the Bootstrap",
+    "kind": "chapter",
+    "chapterNumber": "8",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-bootstrap-slides.qmd"
-    },
-    "title": "Calibrating Interval Estimates using the Bootstrap"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-bootstrap.html",
     "title": "Homework: Bootstrap",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -174,29 +197,34 @@
     "width": 1041,
     "height": 1000,
     "file": "static/book/chapters/chapter-getting-away-from-bespoke-sampling-distributions.html",
+    "title": "Getting Away from Bespoke Sampling Distributions**",
+    "kind": "chapter",
+    "chapterNumber": "9",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "chapters/chapter-getting-away-from-bespoke-sampling-distributions.qmd"
-    },
-    "title": "Getting Away from Bespoke Sampling Distributions**"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/chapters/chapter-understanding-sampling-designs-beyond-independence.html",
+    "title": "Understanding Sampling Designs Beyond Independence**",
+    "kind": "chapter",
+    "chapterNumber": "10",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "chapters/chapter-understanding-sampling-designs-beyond-independence.qmd"
-    },
-    "title": "Understanding Sampling Designs Beyond Independence**"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-random-variables-and-moments.html",
     "title": "Homework — Random Variables, Moments, and the Standard Deviation",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -208,7 +236,7 @@
     "height": 1000,
     "file": "static/book/homework/homework-random-variables-and-moments-solutions.html",
     "title": "Homework — Random Variables, Moments, and the Standard Deviation",
-    "variant": "solutions",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -219,29 +247,33 @@
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-normal-approximation-slides.html",
+    "title": "Normal Approximation and Sample Size Calculation",
+    "kind": "chapter",
+    "chapterNumber": "11",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-normal-approximation-slides.qmd"
-    },
-    "title": "Normal Approximation and Sample Size Calculation"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-comparing-estimators.html",
+    "title": "Homework: Comparing Estimators",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-comparing-estimators.qmd"
-    },
-    "title": "Homework: Comparing Estimators"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/exams/practice-midterm-1.html",
     "title": "Practice Midterm 1",
+    "kind": "page",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -252,326 +284,407 @@
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-quality-assurance-slides.html",
+    "title": "Quality Assurance and Poisson Approximation",
+    "kind": "chapter",
+    "chapterNumber": "12",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-quality-assurance-slides.qmd"
-    },
-    "title": "Quality Assurance and Poisson Approximation"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-normal-approximation-proof-slides.html",
+    "title": "Normal Approximation: the Proof",
+    "kind": "chapter",
+    "chapterNumber": "13",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-normal-approximation-proof-slides.qmd"
-    },
-    "title": "Normal Approximation: the Proof"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/candy-oct27.html",
+    "title": "Differences in Means: Surveys and Experiments",
+    "kind": "chapter",
+    "chapterNumber": "14",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/candy-oct27.qmd"
-    },
-    "title": "Differences in Means: Surveys and Experiments"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/georgia-oct29.html",
+    "title": "Comparing Two Groups: Precision, Power and Allocation",
+    "kind": "chapter",
+    "chapterNumber": "15",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/georgia-oct29.qmd"
-    },
-    "title": "Comparing Two Groups: Precision, Power and Allocation"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/nsw-identification-nov03.html",
+    "title": "Why Randomization Works",
+    "kind": "chapter",
+    "chapterNumber": "16",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/nsw-identification-nov03.qmd"
+    }
+  },
+  {
+    "width": 1041,
+    "height": 1000,
+    "file": "static/book/readers/decks/nsw-precision-nov05.html",
+    "source": {
+      "type": "project-source",
+      "format": "qmd",
+      "file": "decks/nsw-precision-nov05.qmd"
     },
-    "title": "Why Randomization Works"
+    "title": "Randomization: Precision and Power"
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-06.html",
+    "title": "HW6: Variance of Comparisons",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-06.qmd"
-    },
-    "title": "HW6: Variance of Comparisons"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/conditioning-nov12.html",
+    "title": "Randomization and Sampling",
+    "kind": "chapter",
+    "chapterNumber": "17",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/conditioning-nov12.qmd"
-    },
-    "title": "Randomization and Sampling"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-07.html",
+    "title": "Homework: Power and the Cost of a Study",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-07.qmd"
-    },
-    "title": "Homework: Power and the Cost of a Study"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/ordinary-sampling-ii-nov17.html",
+    "title": "The Math of Independent Pairs",
+    "kind": "chapter",
+    "chapterNumber": "18",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/ordinary-sampling-ii-nov17.qmd"
+    }
+  },
+  {
+    "width": 1041,
+    "height": 1000,
+    "file": "static/book/readers/decks/validity-dec01.html",
+    "source": {
+      "type": "project-source",
+      "format": "qmd",
+      "file": "decks/validity-dec01.qmd"
     },
-    "title": "The Math of Independent Pairs"
+    "title": "Why Was It So Hard to Prove Smoking Causes Cancer?"
+  },
+  {
+    "width": 1041,
+    "height": 1000,
+    "file": "static/book/readers/decks/validity-dec03.html",
+    "source": {
+      "type": "project-source",
+      "format": "qmd",
+      "file": "decks/validity-dec03.qmd"
+    },
+    "title": "Internal Validity"
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-many-groups-slides.html",
+    "title": "Summarizing Trends involving Many Groups",
+    "kind": "chapter",
+    "chapterNumber": "19",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-many-groups-slides.qmd"
-    },
-    "title": "Summarizing Trends involving Many Groups"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-multivariate-adjustment-slides.html",
+    "title": "Multivariate Analysis and Adjustment",
+    "kind": "chapter",
+    "chapterNumber": "20",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-multivariate-adjustment-slides.qmd"
-    },
-    "title": "Multivariate Analysis and Adjustment"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-conditioning.html",
+    "title": "Homework: Conditioning",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-conditioning.qmd"
-    },
-    "title": "Homework: Conditioning"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-telephone-activity-slides.html",
+    "title": "A Game of Telephone",
+    "kind": "chapter",
+    "chapterNumber": "21",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-telephone-activity-slides.qmd"
-    },
-    "title": "A Game of Telephone"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-covariate-shift.html",
+    "title": "Homework: Covariate Shift",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-covariate-shift.qmd"
-    },
-    "title": "Homework: Covariate Shift"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-inference-for-complicated-summaries-slides.html",
+    "title": "Inference for Complicated Summaries",
+    "kind": "chapter",
+    "chapterNumber": "22",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-inference-for-complicated-summaries-slides.qmd"
-    },
-    "title": "Inference for Complicated Summaries"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-conditional-randomization-slides.html",
+    "title": "Conditionally Randomized Experiments",
+    "kind": "chapter",
+    "chapterNumber": "23",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-conditional-randomization-slides.qmd"
-    },
-    "title": "Conditionally Randomized Experiments"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-calibration-for-complex-summaries.html",
+    "title": "Homework: Calibration and Causal Simulation in Saturated Models",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-calibration-for-complex-summaries.qmd"
-    },
-    "title": "Homework: Calibration and Causal Simulation in Saturated Models"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-least-squares-regression-slides.html",
+    "title": "Least Squares Regression in Linear Models",
+    "kind": "chapter",
+    "chapterNumber": "24",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-least-squares-regression-slides.qmd"
-    },
-    "title": "Least Squares Regression in Linear Models"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-least-squares-in-r.html",
+    "title": "Companion: Least Squares in R",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-least-squares-in-r.qmd"
-    },
-    "title": "Companion: Least Squares in R"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-linear-models-and-projection.html",
+    "title": "Homework: Linear Models, Projection, and Least Squares in R",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-linear-models-and-projection.qmd"
-    },
-    "title": "Homework: Linear Models, Projection, and Least Squares in R"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-least-squares-behavior-slides.html",
+    "title": "The Behavior of Least Squares Predictors",
+    "kind": "chapter",
+    "chapterNumber": "25",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-least-squares-behavior-slides.qmd"
-    },
-    "title": "The Behavior of Least Squares Predictors"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-misspecification-and-averaging-slides.html",
+    "title": "Misspecification and Averaging",
+    "kind": "chapter",
+    "chapterNumber": "26",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-misspecification-and-averaging-slides.qmd"
-    },
-    "title": "Misspecification and Averaging"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-least-squares-prediction-variance.html",
+    "title": "Homework: The Variance of Least Squares Predictions",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-least-squares-prediction-variance.qmd"
-    },
-    "title": "Homework: The Variance of Least Squares Predictions"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-inverse-probability-weighting-slides.html",
+    "title": "Inverse Probability Weighting",
+    "kind": "chapter",
+    "chapterNumber": "27",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-inverse-probability-weighting-slides.qmd"
-    },
-    "title": "Inverse Probability Weighting"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-estimating-average-treatment-effects.html",
+    "title": "Homework: Estimating Average Treatment Effects with Least Squares and Weighting",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-estimating-average-treatment-effects.qmd"
-    },
-    "title": "Homework: Estimating Average Treatment Effects with Least Squares and Weighting"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-heart-attack-application-slides.html",
+    "title": "Application: Profit vs. Outcomes in Heart Attack Patients",
+    "kind": "chapter",
+    "chapterNumber": "28",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-heart-attack-application-slides.qmd"
-    },
-    "title": "Application: Profit vs. Outcomes in Heart Attack Patients"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-heart-attack-check.html",
+    "title": "Check-In: Reading the Heart Attack Papers",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-heart-attack-check.qmd"
-    },
-    "title": "Check-In: Reading the Heart Attack Papers"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/readers/decks/chapter-trees-slides.html",
+    "title": "Grids and Trees",
+    "kind": "chapter",
+    "chapterNumber": "29",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "decks/chapter-trees-slides.qmd"
-    },
-    "title": "Grids and Trees"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/homework/homework-trees-check.html",
+    "title": "Check-In: Grids, Bins, and Honest Splits",
+    "kind": "homework",
     "source": {
       "type": "project-source",
       "format": "qmd",
       "file": "homework/homework-trees-check.qmd"
-    },
-    "title": "Check-In: Grids, Bins, and Honest Splits"
+    }
   },
   {
     "width": 1041,
     "height": 1000,
     "file": "static/book/references.html",
     "title": "References",
+    "kind": "page",
     "source": {
       "type": "project-source",
       "format": "qmd",
@@ -8912,6 +9025,281 @@
   {
     "width": 1290,
     "height": 1000,
+    "file": "static/book/decks/nsw-precision-nov05.html",
+    "title": "Randomization: Precision and Power",
+    "slides": [
+      {
+        "index": 0,
+        "indexh": 0,
+        "indexv": 0,
+        "title": "Randomization: Precision and Power",
+        "id": "title-slide",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null,
+        "sourceKind": "title-metadata"
+      },
+      {
+        "index": 1,
+        "indexh": 1,
+        "indexv": 0,
+        "title": "Revisiting the NSW Study",
+        "id": "revisiting-the-nsw-study",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 2,
+        "indexh": 1,
+        "indexv": 1,
+        "title": "Our Last Analysis",
+        "id": "our-last-analysis",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 3,
+        "indexh": 1,
+        "indexv": 2,
+        "title": "Their Peers?",
+        "id": "their-peers",
+        "fragmentSteps": 3,
+        "frames": 4,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 4,
+        "indexh": 1,
+        "indexv": 3,
+        "title": "They Did It Right",
+        "id": "they-did-it-right",
+        "fragmentSteps": 1,
+        "frames": 2,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 5,
+        "indexh": 1,
+        "indexv": 4,
+        "title": "To an Extent",
+        "id": "to-an-extent",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 6,
+        "indexh": 2,
+        "indexv": 0,
+        "title": "Review: Randomization",
+        "id": "review-randomization",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 7,
+        "indexh": 2,
+        "indexv": 1,
+        "title": "Where Thursday Left Us",
+        "id": "where-thursday-left-us",
+        "fragmentSteps": 3,
+        "frames": 4,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 8,
+        "indexh": 2,
+        "indexv": 2,
+        "title": "Power Needs a Standard Error",
+        "id": "power-needs-a-standard-error",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 9,
+        "indexh": 2,
+        "indexv": 3,
+        "title": "What Might Have Happened?",
+        "id": "what-might-have-happened",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 10,
+        "indexh": 2,
+        "indexv": 4,
+        "title": "Exercise: CausalDoku Again",
+        "id": "exercise-what-might-have-happened",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 11,
+        "indexh": 2,
+        "indexv": 5,
+        "title": "Solution",
+        "id": "solution",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 12,
+        "indexh": 3,
+        "indexv": 0,
+        "title": "Estimating the Randomization Variance",
+        "id": "estimating-the-randomization-variance",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 13,
+        "indexh": 3,
+        "indexv": 1,
+        "title": "A Conservative Standard Error",
+        "id": "what-do-we-do-about-it",
+        "fragmentSteps": 1,
+        "frames": 2,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 14,
+        "indexh": 4,
+        "indexv": 0,
+        "title": "Interpretation and Communication",
+        "id": "interpretation-and-communication",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 15,
+        "indexh": 4,
+        "indexv": 1,
+        "title": "Making the Case",
+        "id": "making-the-case",
+        "fragmentSteps": 6,
+        "frames": 7,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 16,
+        "indexh": 5,
+        "indexv": 0,
+        "title": "Detail · Doing the Calculation",
+        "id": "doing-the-calculation",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 17,
+        "indexh": 5,
+        "indexv": 1,
+        "title": "Squaring the Error",
+        "id": "squaring-the-error",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 18,
+        "indexh": 5,
+        "indexv": 2,
+        "title": "Centering",
+        "id": "sec-centering",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 19,
+        "indexh": 5,
+        "indexv": 3,
+        "title": "Products of Indicators",
+        "id": "sec-products-of-indicators",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 20,
+        "indexh": 5,
+        "indexv": 4,
+        "title": "Multiplying Sums",
+        "id": "sec-multiplying-sums",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 21,
+        "indexh": 5,
+        "indexv": 5,
+        "title": "The Cross Term",
+        "id": "the-cross-term",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 22,
+        "indexh": 5,
+        "indexv": 6,
+        "title": "Assembly",
+        "id": "neymans-formula",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 23,
+        "indexh": 6,
+        "indexv": 0,
+        "title": "Footnotes",
+        "id": "footnotes",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      }
+    ],
+    "variant": "slides",
+    "map": "static/book/decks/nsw-precision-nov05.html"
+  },
+  {
+    "width": 1290,
+    "height": 1000,
     "file": "static/book/decks/ordinary-sampling-ii-nov17.html",
     "title": "The Math of Independent Pairs",
     "slides": [
@@ -9887,6 +10275,369 @@
     ],
     "variant": "slides",
     "map": "static/book/decks/validity-dec01.html"
+  },
+  {
+    "width": 1290,
+    "height": 1000,
+    "file": "static/book/decks/validity-dec03.html",
+    "title": "Internal Validity",
+    "slides": [
+      {
+        "index": 0,
+        "indexh": 0,
+        "indexv": 0,
+        "title": "Internal Validity",
+        "id": "title-slide",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null,
+        "sourceKind": "title-metadata"
+      },
+      {
+        "index": 1,
+        "indexh": 1,
+        "indexv": 0,
+        "title": "Comparing Like with Like",
+        "id": "cornfield-revisited",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 2,
+        "indexh": 1,
+        "indexv": 1,
+        "title": "Where It Worked and Where It Failed",
+        "id": "where-it-worked-and-where-it-failed",
+        "fragmentSteps": 1,
+        "frames": 2,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 3,
+        "indexh": 1,
+        "indexv": 2,
+        "title": "Prevalence Ratios and Risk Ratios",
+        "id": "prevalence-ratios-and-risk-ratios",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 4,
+        "indexh": 1,
+        "indexv": 3,
+        "title": "What We Have to Explain Away",
+        "id": "what-we-have-to-explain-away",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 5,
+        "indexh": 2,
+        "indexv": 0,
+        "title": "The Smoking Section",
+        "id": "the-smoking-section",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 6,
+        "indexh": 2,
+        "indexv": 1,
+        "title": "What Tobacco Companies Were Up Against",
+        "id": "what-tobacco-faced",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 7,
+        "indexh": 2,
+        "indexv": 2,
+        "title": "How Did They Explain It?",
+        "id": "plan-b",
+        "fragmentSteps": 2,
+        "frames": 3,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 8,
+        "indexh": 2,
+        "indexv": 3,
+        "title": "Cornfield’s Rebuttal",
+        "id": "cornfield-bound-b",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 9,
+        "indexh": 2,
+        "indexv": 4,
+        "title": "How Much Could Coffee Explain?",
+        "id": "how-much-could-coffee-explain",
+        "fragmentSteps": 1,
+        "frames": 2,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 10,
+        "indexh": 2,
+        "indexv": 5,
+        "title": "Sensitivity Intervals for Smoking",
+        "id": "sensitivity-intervals-for-smoking",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 11,
+        "indexh": 2,
+        "indexv": 6,
+        "title": "Think About It",
+        "id": "can-we-explain-away-nsw",
+        "fragmentSteps": 1,
+        "frames": 2,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 12,
+        "indexh": 3,
+        "indexv": 0,
+        "title": "Amplification",
+        "id": "amplification",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 13,
+        "indexh": 3,
+        "indexv": 1,
+        "title": "How Common and How Dangerous",
+        "id": "amplified-b",
+        "fragmentSteps": 1,
+        "frames": 2,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 14,
+        "indexh": 3,
+        "indexv": 2,
+        "title": "Why the Sharpened Bound Holds",
+        "id": "why-the-sharpened-bound-holds",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 15,
+        "indexh": 3,
+        "indexv": 3,
+        "title": "Sharpening Cornfield’s Bound",
+        "id": "recap-cornfield-b",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 16,
+        "indexh": 3,
+        "indexv": 4,
+        "title": "Which Trait Explains the CPS Gap?",
+        "id": "which-nsw-gap-survives",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 17,
+        "indexh": 4,
+        "indexv": 0,
+        "title": "Hot Flashes",
+        "id": "nonresponse",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 18,
+        "indexh": 4,
+        "indexv": 1,
+        "title": "Why Doctors Ran a Trial",
+        "id": "ci-under-confounding",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 19,
+        "indexh": 4,
+        "indexv": 2,
+        "title": "Why Little Nonresponse Is Enough",
+        "id": "why-little-nonresponse-is-enough",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 20,
+        "indexh": 4,
+        "indexv": 3,
+        "title": "Stopping Pills in the WHI",
+        "id": "whi-stopping",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 21,
+        "indexh": 4,
+        "indexv": 4,
+        "title": "Nonresponse Sharpener",
+        "id": "nc1-app",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 22,
+        "indexh": 5,
+        "indexv": 0,
+        "title": "Appendix",
+        "id": "appendix",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 23,
+        "indexh": 5,
+        "indexv": 1,
+        "title": "Live Sensitivity Calculator",
+        "id": "sensitivity-webr",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 24,
+        "indexh": 5,
+        "indexv": 2,
+        "title": "Cornfield’s Balance Table",
+        "id": "hunt-internal",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 25,
+        "indexh": 5,
+        "indexv": 3,
+        "title": "Patching the Hypothesis",
+        "id": "hunt-patches",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 26,
+        "indexh": 5,
+        "indexv": 4,
+        "title": "The Lung Health Study",
+        "id": "encouragement",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 27,
+        "indexh": 5,
+        "indexv": 5,
+        "title": "Intent to Treat",
+        "id": "encouragement-itt",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 28,
+        "indexh": 5,
+        "indexv": 6,
+        "title": "How Effective Was the Encouragement?",
+        "id": "encouragement-compliance",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 29,
+        "indexh": 5,
+        "indexv": 7,
+        "title": "From the Offer to Quitting",
+        "id": "encouragement-iv",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 30,
+        "indexh": 5,
+        "indexv": 8,
+        "title": "Two Kinds of Power",
+        "id": "iv-two-powers",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      },
+      {
+        "index": 31,
+        "indexh": 5,
+        "indexv": 9,
+        "title": "Live IV Simulator",
+        "id": "iv-webr",
+        "fragmentSteps": 0,
+        "frames": 1,
+        "sourceLine": null,
+        "sourceLineIsHeading": null
+      }
+    ],
+    "variant": "slides",
+    "map": "static/book/decks/validity-dec03.html"
   },
   {
     "width": 1041,

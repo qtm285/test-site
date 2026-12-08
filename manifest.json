@@ -43,7 +43,7 @@
           "format": "qmd"
         }
       ],
-      "pages": 125,
+      "pages": 130,
       "pageFiles": [
         "static/index.html",
         "static/book/index.html",
@@ -73,10 +73,13 @@
         "static/book/readers/decks/candy-oct27.html",
         "static/book/readers/decks/georgia-oct29.html",
         "static/book/readers/decks/nsw-identification-nov03.html",
+        "static/book/readers/decks/nsw-precision-nov05.html",
         "static/book/homework/homework-06.html",
         "static/book/readers/decks/conditioning-nov12.html",
         "static/book/homework/homework-07.html",
         "static/book/readers/decks/ordinary-sampling-ii-nov17.html",
+        "static/book/readers/decks/validity-dec01.html",
+        "static/book/readers/decks/validity-dec03.html",
         "static/book/readers/decks/chapter-many-groups-slides.html",
         "static/book/readers/decks/chapter-multivariate-adjustment-slides.html",
         "static/book/homework/homework-conditioning.html",
@@ -153,8 +156,10 @@
         "static/book/decks/conditioning-nov12.html",
         "static/book/decks/georgia-oct29.html",
         "static/book/decks/nsw-identification-nov03.html",
+        "static/book/decks/nsw-precision-nov05.html",
         "static/book/decks/ordinary-sampling-ii-nov17.html",
         "static/book/decks/validity-dec01.html",
+        "static/book/decks/validity-dec03.html",
         "static/book/exams/practice-midterm-1-solutions.html",
         "static/book/homework/homework-06-solutions.html",
         "static/book/homework/homework-bootstrap-solutions.html",

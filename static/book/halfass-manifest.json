@@ -289,6 +289,15 @@
       }
     },
     {
+      "file": "readers/decks/nsw-precision-nov05.html",
+      "source": {
+        "type": "project-source",
+        "format": "qmd",
+        "file": "decks/nsw-precision-nov05.qmd"
+      },
+      "title": "Randomization: Precision and Power"
+    },
+    {
       "file": "homework/homework-06.html",
       "title": "HW6: Variance of Comparisons",
       "kind": "homework",
@@ -329,6 +338,24 @@
         "format": "qmd",
         "file": "decks/ordinary-sampling-ii-nov17.qmd"
       }
+    },
+    {
+      "file": "readers/decks/validity-dec01.html",
+      "source": {
+        "type": "project-source",
+        "format": "qmd",
+        "file": "decks/validity-dec01.qmd"
+      },
+      "title": "Why Was It So Hard to Prove Smoking Causes Cancer?"
+    },
+    {
+      "file": "readers/decks/validity-dec03.html",
+      "source": {
+        "type": "project-source",
+        "format": "qmd",
+        "file": "decks/validity-dec03.qmd"
+      },
+      "title": "Internal Validity"
     },
     {
       "file": "readers/decks/chapter-many-groups-slides.html",
