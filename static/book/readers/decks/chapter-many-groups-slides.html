@@ -2534,10 +2534,8 @@ The survey includes some location information for some people, but as you can se
 </section>
 <section id="summarization" class="level2">
 <h2 class="anchored" data-anchor-id="summarization">Summarization</h2>
-<div id="fig-reader-1" class="image-toggle" data-layout="pin" data-mode="steps" data-steps=".reader-step-1">
-<div class="image-toggle-frame">
-<div class="reader-layers">
-<div class="reader-layer">
+<div class="r-stack">
+<div class="fragment fade-out" data-fragment-index="0">
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -2548,11 +2546,7 @@ The survey includes some location information for some people, but as you can se
 </div>
 </div>
 </div>
-</div>
-</div>
-<div class="image-toggle-frame">
-<div class="reader-layers">
-<div class="reader-layer">
+<div class="fragment current-visible" data-fragment-index="0">
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -2564,17 +2558,13 @@ The survey includes some location information for some people, but as you can se
 </div>
 </div>
 </div>
-</div>
-</div>
-<div class="reader-step-1">
 <ul>
 <li>Looking at the dots alone, we can get rough answers to some simple questions.</li>
 <li>We can see that <span class="twocolor-green">people with four-year-degrees</span> tend to earn more than <span class="twocolor-red">people without them.</span></li>
 <li>But it’s hard to be precise just eyeballing things. It helps to look at numerical summaries.</li>
 <li>We can, e.g., overlay the mean income <span class="math inline">\pm</span> one standard deviation for each group. <span class="step-cue" data-label="Show summaries"></span></li>
 </ul>
-</div>
-<div class="reader-step-1">
+<div class="fragment current-visible" data-fragment-index="0">
 <ul>
 <li>That’s shown by the dot’s position and its ‘arms’ on the y-axis.</li>
 <li>Its position on the x-axis shows the <em>mean years of schooling</em> within the group.</li>
@@ -3066,7 +3056,7 @@ A <span class="pink">sum over columns</span> of <span class="teal">sums over the
 \begin{aligned}
 \frac{\sum\limits_{j:x_j \in 8 \ldots 12} y_j}{\sum\limits_{j:x_j \in 8 \ldots 12} 1}
 &amp;= \frac{\textcolor{#EF476F}{\sum\limits_{x \in 8 \ldots 12}}\textcolor{#118AB2}{\sum\limits_{j:x_j=x}} y_j}{\textcolor{#EF476F}{\sum\limits_{x \in 8 \ldots 12}}\textcolor{#118AB2}{\sum\limits_{j:x_j=x}} 1}
-= \frac{\textcolor{#EF476F}{\sum\limits_{x \in 8 \ldots 12}} \textcolor{#EF476F}{m_x} \times \textcolor{#118AB2}{\frac{1}{m_x}}\textcolor{#118AB2}{\sum\limits_{j:x_j=x}} y_j}{\textcolor{#EF476F}{\sum}\limits_{x \in 8 \ldots 12}\textcolor{#118AB2}{m_x}} \\
+= \frac{\textcolor{#EF476F}{\sum\limits_{x \in 8 \ldots 12}} \textcolor{#EF476F}{m_x} \times \textcolor{#118AB2}{\frac{1}{m_x}}\textcolor{#118AB2}{\sum\limits_{j:x_j=x}} y_j}{\textcolor{#EF476F}{\sum\limits_{x \in 8 \ldots 12}}\textcolor{#118AB2}{m_x}} \\
 &amp;= \textcolor{#EF476F}{\sum\limits_{x \in 8 \ldots 12}} p_x \times \textcolor{#118AB2}{\mu(x)}  \quad \text{ for } \quad p_x = \frac{\textcolor{#EF476F}{m_x}}{\textcolor{#EF476F}{\sum\limits_{x \in 8 \ldots 12}\textcolor{#118AB2}{m_x}}}.
 \end{aligned}
 </span></p>
