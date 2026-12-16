@@ -177,7 +177,9 @@
     function select(value) {
       current = Math.max(-1, Math.min(count - 1, value));
       for (const { el, step } of steppedLayers) {
-        const show = el.classList.contains('fade-out') ? current < step :
+        // The veil opens all block answers together. Stacked variants still step.
+        const show = el.matches('.reader-frosted-box > .answer') ? open :
+          el.classList.contains('fade-out') ? current < step :
           el.matches('.current-visible,.fade-in-then-out') ? current === step : current >= step;
         el.classList.toggle('reader-shown', show);
         el.classList.toggle('reader-hidden', !show);
