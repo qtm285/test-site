@@ -201,30 +201,6 @@
     "anchor": "statistical-inference"
   },
   {
-    "title": "Point Estimates",
-    "level": "subsubsection",
-    "page": 3,
-    "anchor": "point-estimates"
-  },
-  {
-    "title": "Interval Estimates",
-    "level": "subsubsection",
-    "page": 3,
-    "anchor": "interval-estimates"
-  },
-  {
-    "title": "Simulated Samples",
-    "level": "subsubsection",
-    "page": 3,
-    "anchor": "simulated-samples"
-  },
-  {
-    "title": "Our Estimate’s Distribution",
-    "level": "subsubsection",
-    "page": 3,
-    "anchor": "our-estimates-distribution"
-  },
-  {
     "title": "Causality",
     "level": "subsection",
     "page": 3,
@@ -518,6 +494,12 @@
     "level": "subsection",
     "page": 8,
     "anchor": "fake-data-simulation"
+  },
+  {
+    "title": "Visualizing the Sampling Distribution",
+    "level": "subsection",
+    "page": 8,
+    "anchor": "visualizing-the-sampling-distribution-1"
   },
   {
     "title": "Sampling Distributions in Real Studies",

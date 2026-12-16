@@ -421,6 +421,9 @@ ul.task-list li input[type="checkbox"] {
 \providecommand{\Cov}{\operatorname{Cov}}
 \providecommand{\argmin}{\operatorname*{argmin}}
 \providecommand{\qqtext}[1]{\quad\text{#1}\quad}
+\providecommand{\qwhere}{\quad\text{where}\quad}
+\providecommand{\qfor}{\quad\text{for}\quad}
+\providecommand{\qand}{\quad\text{and}\quad}
 \providecommand{\sb}[1]{[#1]}
 \providecommand{\p}[1]{(#1)}
 \providecommand{\cb}[1]{\{#1\}}
@@ -1674,11 +1677,11 @@ eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJmaWctaGVpZ2h0
 </div>
 </div>
 </div>
-<p>We will taste the same two candies, with a different prime: coconut milk chocolate. One shuffle of the whole class’s cards picks six people to eat it — the groups are randomly assigned, which is what makes this an experiment.</p>
-<p>Again our <span class="step-cue" data-step="0" data-label="estimate">estimate</span> is the difference in the two sample means. <span class="math display">\hat\Delta=\textcolor{#00BFC4}{\hat\mu(1)}-\textcolor{#F8766D}{\hat\mu(0)}.</span></p>
+</div>
+</div>
+<p>We will taste the same two candies, with a different prime: coconut milk chocolate. <span class="step-cue" data-step="0" data-label="shuffle">One shuffle</span> of the whole class’s cards picks six people to eat it — the groups are randomly assigned, which is what makes this an experiment.</p>
+<p>Again our <span class="step-cue" data-step="1" data-label="estimate">estimate</span> is the difference in the two sample means. <span class="math display">\hat\Delta=\textcolor{#00BFC4}{\hat\mu(1)}-\textcolor{#F8766D}{\hat\mu(0)}.</span></p>
 <p>How do you calibrate a confidence interval? We simulate our study.</p>
-</div>
-</div>
 </section>
 <section id="repeating-the-experiment" class="level2 nostretch">
 <h2 class="nostretch anchored" data-anchor-id="repeating-the-experiment">Repeating the experiment</h2>
@@ -4164,7 +4167,7 @@ if (new URLSearchParams(window.location.search).has("_tldaShape")) {
     }
     function start() {
       var style = document.createElement('style');
-      style.textContent = ".tlda-preview-eye{appearance:none;border:0;background:transparent;padding:0 2px;font-size:10px;line-height:1;cursor:pointer;opacity:0;transition:opacity 120ms ease;user-select:none;}\n.tlda-preview-eye::before{content:'\\1F441';}\n:hover>.tlda-preview-eye{opacity:0.55;}\n.tlda-preview-eye:hover{opacity:1;}\n@media (hover:none){.tlda-preview-eye{opacity:0.55;}}";
+      style.textContent = ".tlda-preview-eye{appearance:none;border:0;background:transparent;padding:0 2px;font-family:'Noto Sans Egyptian Hieroglyphs','Noto Sans EgyptHiero',sans-serif;font-size:10px;font-style:normal;font-weight:normal;line-height:1;color:currentColor;cursor:pointer;opacity:0.4;user-select:none;}\n.tlda-preview-eye::before{content:'\\13079';}\n.tlda-preview-eye:hover{opacity:0.9;}\npre .tlda-preview-eye,code .tlda-preview-eye{display:inline-block;width:0;padding:0;position:relative;}\npre .tlda-preview-eye::before,code .tlda-preview-eye::before{position:absolute;right:0;bottom:0.55em;font-size:9px;}";
       (document.head || document.documentElement).appendChild(style);
       insert(document.body);
       new MutationObserver(function(records) {

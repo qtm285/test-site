@@ -177,7 +177,9 @@
     function select(value) {
       current = Math.max(-1, Math.min(count - 1, value));
       for (const { el, step } of steppedLayers) {
-        const show = el.classList.contains('fade-out') ? current < step :
+        // The veil opens all block answers together. Stacked variants still step.
+        const show = el.matches('.reader-frosted-box > .answer') ? open :
+          el.classList.contains('fade-out') ? current < step :
           el.matches('.current-visible,.fade-in-then-out') ? current === step : current >= step;
         el.classList.toggle('reader-shown', show);
         el.classList.toggle('reader-hidden', !show);
@@ -266,7 +268,8 @@
 
       let lastBottom = -Infinity;
       for (const item of cueItems) {
-        const lines = mergeLineRects(item.span.getClientRects()).map(r => ({
+        const rects = item.span.getClientRects();
+        const lines = mergeLineRects(rects).map(r => ({
           left: r.left - cRect.left,
           right: r.right - cRect.left,
           top: r.top - cRect.top,
@@ -276,12 +279,15 @@
         }));
         item.lines = lines;
         item.segEls = [];
-        if (!lines.length) continue;
+        if (!rects.length) continue;
 
-        let top = Math.round(lines[0].top - 1);
+        // An empty cue anchors a margin button on its line without an underline.
+        const anchor = lines[0]?.top ?? rects[0].top - cRect.top;
+        let top = Math.round(anchor - 1);
         if (top < lastBottom + 4) top = Math.round(lastBottom + 4);
         item.marginRow.style.top = top + 'px';
         lastBottom = top + item.marginRow.offsetHeight;
+        if (!lines.length) continue;
 
         const l = lines[0];
         const y = Math.round((l.bottom + 1.5) * 2) / 2;
